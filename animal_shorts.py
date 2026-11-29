@@ -84,6 +84,9 @@ DEFAULTS = {
     # Burned-in text: 'any' refuses every clip with editor text on it (owner, 28 Nov). 'credit' refuses only text
     # that credits someone (an @handle, channel name, app or website) and lets a creator's own caption through.
     'refuse_captions': 'credit',  # owner chose this on 29 Nov
+    # 29 Nov: when the laptop loses its internet the search or download cannot even connect. That used to count as
+    # a normal cycle (next try 4 h later) and marked every candidate as used. Now the cycle is tried again this soon.
+    'offline_retry_minutes': 5,
 }
 
 
@@ -718,6 +721,31 @@ def download(c, folder):
 BLOCK_SIGNS = ('confirm you', 'not a bot', '429', 'too many requests', 'rate-limit')
 
 
+# The laptop itself could not reach the internet (no DNS, no route). Nothing about the Short is wrong.
+OFFLINE_SIGNS = ('nameresolutionerror', 'failed to resolve', 'getaddrinfo failed', 'name or service not known',
+                 'temporary failure in name resolution', 'nodename nor servname', 'unable to find the server at',
+                 'failed to establish a new connection', 'network is unreachable', 'no route to host',
+                 'errno 11001', 'errno 11002', 'winerror 10051', 'winerror 10065')
+
+
+def offline(exc):
+    import socket
+    if isinstance(exc, socket.gaierror) or type(exc).__name__ in ('ServerNotFoundError', 'NameResolutionError'):
+        return True
+    text = str(exc).casefold()
+    return any(sign in text for sign in OFFLINE_SIGNS)
+
+
+def went_offline(state, animal, number, exc):
+    """Undo this cycle so the same search runs again in a few minutes, once the internet is back."""
+    import scheduled_clips as sc
+    animal['cycles'] = number
+    animal.setdefault('offline_since', time.time())
+    sc.save(sc.WORK / 'state.json', state)
+    sc.progress(state, 'queued', 'The laptop is offline; searching again in a few minutes')
+    return {'status': 'offline', 'error': str(exc)[:200]}
+
+
 def youtube_blocked(exc):
     text = str(exc).casefold()
     return any(sign in text for sign in BLOCK_SIGNS)
@@ -810,6 +838,8 @@ def cycle(state, config, run_now=False, yt=None):
     every_minutes = config.get('scan_minutes', 240)
     if animal.get('empty_since'):  # the last cycle found nothing: search again sooner instead of losing 4 h
         every_minutes = min(every_minutes, cfg['empty_retry_minutes'])
+    if animal.get('offline_since'):  # the last cycle could not reach the internet at all
+        every_minutes = min(every_minutes, cfg['offline_retry_minutes'])
     if not run_now and time.time() - animal.get('last_cycle_at', 0) < every_minutes * 60:
         return {'status': 'cycle_not_due'}
     wait = youtube_rules.spacing_wait(state, config)
@@ -824,8 +854,14 @@ def cycle(state, config, run_now=False, yt=None):
     long = bool(every) and number % every == every - 1
     library = footage_library(state)
     drops = {}
-    query, ranked = discover(yt, cfg, number, set(animal['used']), own_channel, long=long,
-                             avoid_channels=recent_channels(state, cfg['recent_channel_gap']), drops=drops)
+    try:
+        query, ranked = discover(yt, cfg, number, set(animal['used']), own_channel, long=long,
+                                 avoid_channels=recent_channels(state, cfg['recent_channel_gap']), drops=drops)
+    except Exception as exc:
+        if offline(exc):
+            return went_offline(state, animal, number, exc)
+        raise
+    animal.pop('offline_since', None)
     errors = []
     for c in ranked[:6]:
         source = {'channel': c['channel'], 'channel_id': c['channel_id'], 'game': 'animals', 'url': c['url'],
@@ -860,6 +896,8 @@ def cycle(state, config, run_now=False, yt=None):
                                 check=lambda t: youtube_rules.title_problem(t, source, state, config, ROOT))
             video, duration, frame_info = render(src, twist, folder, cfg['caption_seconds'])
         except Exception as exc:  # any per-candidate failure: try the next Short
+            if offline(exc):  # the internet dropped mid-cycle: keep this Short for the retry
+                return went_offline(state, animal, number, exc)
             if youtube_blocked(exc):  # a temporary bot check / rate limit says nothing about this Short
                 animal['blocked_at'] = time.time()
                 sc.save(sc.WORK / 'state.json', state)
