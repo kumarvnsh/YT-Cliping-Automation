@@ -35,7 +35,7 @@ def upload_tags(meta):
     if kind != 'animal':
         return {'categoryId': BABY_CATEGORY, 'tags': PEOPLE_TAGS[kind]}
     return {'categoryId': CATEGORY, 'tags': ['funny animals', 'funny animal video', 'animals', 'Shorts', 'Shotsnip']}
-MAX_SECONDS = 59.0
+MAX_SECONDS = 60.5  # a whole Short up to a minute is posted uncut (owner, 29 Nov)
 
 DEFAULTS = {
     # Owner (27 Nov): real pets being funny, above all kids and pets together. Cats and dogs first, a few other
@@ -55,10 +55,15 @@ DEFAULTS = {
                 # and animal brainrot memes (real footage only; the AI and cartoon checks still apply).
                 'smart dog tricks', 'genius cat', 'intelligent animals', 'clever crow', 'smart parrot',
                 'dog figures it out', 'animals being derps', 'dumb dog moments', 'cat being stupid',
-                'animals doing weird things', 'calming animal video', 'satisfying animal moments',
-                'cute animal sleeping', 'baby animals cute', 'animal friendship unlikely', 'otter holding hands',
-                'capybara chilling', 'quokka smiling', 'red panda funny', 'penguin funny', 'goat screaming funny',
-                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat'],
+                'animals doing weird things',
+                # 29 Nov: calming and cute-only searches ('calming animal video', 'cute animal sleeping', 'capybara
+                # chilling' and so on) were taken out. They only find clips where nothing funny happens, which the
+                # funny check below now refuses, so they wasted searches.
+                'red panda funny', 'penguin funny', 'goat screaming funny',
+                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat',
+                # Owner's reference clips (29 Nov): quick, laugh-out-loud animal Shorts.
+                'funny animal video 😂', 'try not to laugh animals', 'ranking the funniest animal moments',
+                'animal comedy shorts', 'funniest animal fails', 'animals being idiots'],
     # Owner (29 Nov): Shotsnip also posts funny and dumb kids and people failing at things. Each search comes from
     # one group, and query_mix says how often each group gets a turn. The owner chose an equal split.
     'query_mix': {'animals': 1, 'kids': 1, 'fails': 1},
@@ -68,7 +73,10 @@ DEFAULTS = {
                     'funny kids', 'dumb kid moments', 'kids being kids funny', 'kid logic funny', 'kid fails funny',
                     'kids say the funniest things', 'kid caught lying funny', 'little kid reaction funny',
                     'kids dancing funny', 'brother and sister funny', 'kid tries food first time',
-                    'kid outsmarts parents', 'toddler argues with mom'],
+                    'kid outsmarts parents', 'toddler argues with mom',
+                    # Owner's reference clips (29 Nov): baby attitude and dad-and-kid moments
+                    'baby attitude funny', 'ranking funniest baby reactions', 'baby eating dad food funny',
+                    'dad and baby funny', 'baby side eye funny'],
     # Owner (29 Nov): injury fails and breaking-things fails are in too. Only graphic clips are refused (blood, a
     # wound, someone lying still), since YouTube age-restricts those and an age-restricted Short gets no reach.
     'fail_queries': ['funny fails', 'people fail funny', 'epic fail funny', 'instant regret funny',
@@ -78,14 +86,17 @@ DEFAULTS = {
                      'cake fail funny', 'people being dumb funny', 'fail of the day', 'when you try to be smart fail',
                      'injury fails', 'painful fails', 'that had to hurt', 'skateboard fail', 'bike fail funny',
                      'trampoline fail', 'breaking things fail', 'he broke it instantly', 'expensive fail',
-                     'smashing things funny', 'broke the tv fail', 'oops i broke it', 'glass breaking fail'],
+                     'smashing things funny', 'broke the tv fail', 'oops i broke it', 'glass breaking fail',
+                     # Owner's reference clips (29 Nov)
+                     'crazy epic fails', 'try not to laugh fails', 'fails of the week shorts', 'quick fails'],
     'search_orders': ['viewCount', 'relevance'],  # alternate, so it is not always the same most-viewed few
     'min_views': 500_000,  # owner, 29 Nov: 1M left too few candidates
     # Quality: a reupload farm's clip has views but few likes. Below this like share it is skipped (when likes show).
     'min_like_ratio': 0.01,
-    # Recycled formats, not a funny moment of their own: ranking/tier-list edits and compilations cut to a Short.
-    'skip_title_words': ['ranking', 'ranked', 'tier list', 'top 10', 'top 5', 'compilation', 'part 2', 'part 3',
-                         'minecraft', 'roblox', 'beamng', 'ai generated', 'stick figure',
+    # Owner (29 Nov): the reference clips the owner called funny were mostly quick multi-moment Shorts ("Ranking
+    # the funniest animal moments", "Crazy epic fails EP 151", "part 12"), so rankings, parts and compilations
+    # under a minute are allowed now. The funny check decides, not the title.
+    'skip_title_words': ['tier list', 'minecraft', 'roblox', 'beamng', 'ai generated', 'stick figure',
                          'died', 'death'],
     'recent_channel_gap': 15,     # never take a creator again within their last 15 animal uploads
     'max_source_seconds': 60,
@@ -95,10 +106,29 @@ DEFAULTS = {
     'windows_days': [0, 30, 7],   # rotate: all-time, last 30 days, last 7 days (0 = all time)
     'max_channel_subscribers': 5_000_000,  # big media channels Content-ID everything; their clips only get blocked
     'skip_channels': [],
-    'long_form_every': 3,         # every 3rd turn of each group clips the most-replayed moment of a long compilation (0 = never)
+    # Owner (29 Nov): a Short is posted whole, as it is, whatever its length up to a minute. Long funny videos are
+    # still used every 3rd turn of each group, cut to the one replayed moment and never over a minute (0 = never).
+    'long_form_every': 3,
     'long_min_views': 500_000,
-    'long_clip_seconds': 30,
-    'vision_model': 'qwen3-vl:4b-instruct',
+    'long_clip_seconds': 60,      # the most a long-video cut can run (owner, 29 Nov: max 1 min)
+    # 8B reads a funny moment from frames far better than 4B and still fits the laptop's 8 GB of VRAM (about 6 GB).
+    # Until `ollama pull qwen3-vl:8b-instruct` is run, the 4B model is used instead.
+    'vision_model': 'qwen3-vl:8b-instruct',
+    'vision_fallback': 'qwen3-vl:4b-instruct',
+    'vision_frames': 8,
+    # Owner (29 Nov): two clips in a row were just a baby or an animal doing nothing funny, because only people
+    # clips had to be funny. Now every clip, animal and baby included, has to pass the funny check (funny_problem).
+    'min_funny_score': 7,         # the vision model's 0-10 "would people laugh" score that passes on its own
+    'laugh_comments': 40,         # top comments read per candidate (one API unit per candidate)
+    'min_comments': 10,           # fewer comments than this says nothing either way
+    'min_laugh_share': 0.15,      # share of top comments laughing (😂 💀 lol lmao haha) that counts as funny
+    'no_laugh_share': 0.05,       # below this, with enough comments, the clip is skipped before download
+    # Owner (29 Nov): when Shotsnip is not sure a clip is funny, send 2 or 3 of them to Telegram and post the one
+    # the owner picks, only after the pick. False = unsure clips are simply refused.
+    'ask_owner': True,
+    'pick_options': 3,            # unsure clips gathered before asking (at least 2 when the search allows)
+    'pick_wait_hours': 10,        # no answer by then: drop them and keep searching (never posted unapproved)
+    'histold_code': r'D:\YT-Automation',  # where the Telegram bot's code lives
     # Owner (27 Nov): no spoken intro and no blurred frame. The clip fills the 9:16 screen and one short line of
     # text sits at the bottom center for the first few seconds. 0 = no text at all.
     'caption_seconds': 5,
@@ -264,10 +294,70 @@ def repost_words(title, description='', tags=()):
     return words + [p for p in REPOST_PHRASES if p in text]
 
 
+# ---------- is it actually funny ----------
+
+# What a viewer types when a clip made them laugh. Read from the top comments, which YouTube already sorts by likes.
+# 😭 and "I'm crying" are left out on purpose: people use them just as much for "so cute" and sad clips.
+LAUGH_EMOJI = ('😂', '🤣', '💀', '😆', '😹', '☠')
+LAUGH_RE = re.compile(r"\b(lo+l+|lmf?a+o+|(ha){2,}h?|(he){2,}|rofl|hilarious|funniest|so funny|i'?m dying|"
+                      r"i'?m dead|bro what|nah+ bro)\b", re.IGNORECASE)
+
+
+def laughs(text):
+    """True when a comment is someone laughing."""
+    text = str(text or '')
+    return any(e in text for e in LAUGH_EMOJI) or bool(LAUGH_RE.search(text))
+
+
+def laugh_signal(yt, video_id, count=40):
+    """{'comments': n, 'laughing': k, 'share': k / n} from the clip's top comments, or None when comments are off
+    or the API call fails (then the vision check decides alone).
+
+    A newborn photoshoot or a dog just sitting there gets "so cute" and "beautiful"; a funny clip gets 😂 and
+    "lmao". That difference is the most reliable funny signal Shotsnip can read without watching the clip."""
+    try:
+        items = yt.commentThreads().list(part='snippet', videoId=video_id, maxResults=min(int(count), 100),
+                                         order='relevance', textFormat='plainText').execute().get('items', [])
+    except Exception:
+        return None
+    texts = [((i.get('snippet') or {}).get('topLevelComment') or {}).get('snippet', {}).get('textDisplay', '')
+             for i in items]
+    texts = [t for t in texts if t]
+    if not texts:
+        return None
+    k = sum(laughs(t) for t in texts)
+    return {'comments': len(texts), 'laughing': k, 'share': round(k / len(texts), 3)}
+
+
+def no_laughs(signal, cfg):
+    """Why a candidate is skipped before it is even downloaded: plenty of comments and almost nobody laughing."""
+    if signal and signal['comments'] >= cfg['min_comments'] and signal['share'] < cfg['no_laugh_share']:
+        return f"not funny: {signal['laughing']} of {signal['comments']} top comments laugh"
+    return None
+
+
+def funny_problem(look, signal, cfg):
+    """None when the clip is funny enough to post, else why not. Applies to every clip: animals, babies, kids and
+    fails alike (owner, 29 Nov: 'not funny, just random animal or baby video').
+
+    Two signals: the vision model's 0-10 funny score, and how many of the top comments are laughing. Either one
+    strong enough passes, as long as the other does not clearly disagree. With neither signal there is no post."""
+    score = look.get('funny_score')
+    share = signal['share'] if signal and signal['comments'] >= cfg['min_comments'] else None
+    need = cfg['min_funny_score']
+    if score is not None and score >= need and (share is None or share >= cfg['no_laugh_share']):
+        return None
+    if share is not None and share >= cfg['min_laugh_share'] and (score is None or score >= need - 2):
+        return None
+    if share is not None and share >= 2 * cfg['min_laugh_share'] and (score is None or score >= need - 4):
+        return None
+    said = [f'funny score {score}/10' if score is not None else 'no vision score']
+    said.append(f"{signal['laughing']} of {signal['comments']} top comments laugh" if signal else 'no comments')
+    return f"not funny enough ({', '.join(said)}): {look.get('punchline') or look.get('seen', '')[:100]}"
+
+
 def discover(yt, cfg, cycle, used, own_channel, long=False, avoid_channels=(), drops=None):
     group, query, days, order = search_plan(cfg, cycle)
-    if group != 'animals':  # owner, 29 Nov: fail and kid compilations are welcome, animal ones stay skipped
-        cfg = {**cfg, 'skip_title_words': [w for w in cfg.get('skip_title_words', []) if w != 'compilation']}
     if long:
         query += ' compilation'
     params = dict(part='id', q=query, type='video', order=order,
@@ -288,52 +378,241 @@ def discover(yt, cfg, cycle, used, own_channel, long=False, avoid_channels=(), d
                        drops=drops)
 
 
+def maybe_funny(look, signal, cfg):
+    """True for a clip that missed the funny bar but not by much: worth showing the owner instead of throwing away.
+    Clearly flat clips (score 0-2, or a big comment section where nobody laughs) are never sent."""
+    score = look.get('funny_score')
+    if score is not None and score <= 2:
+        return False
+    if no_laughs(signal, cfg):
+        return False
+    share = signal['share'] if signal and signal['comments'] >= cfg['min_comments'] else None
+    return ((score is not None and score >= cfg['min_funny_score'] - 3)
+            or (share is not None and share >= cfg['no_laugh_share'] * 1.6))
+
+
+# ---------- asking the owner on Telegram ----------
+
+PICKS = WORK / 'picks'
+
+
+def preview(video, folder):
+    """A small copy for Telegram (bots may upload 50 MB; a finished Short can be bigger)."""
+    from live_clipper import ffmpeg
+    out = folder / 'preview.mp4'
+    r = subprocess.run([ffmpeg(), '-y', '-v', 'error', '-i', str(video), '-vf', 'scale=540:-2', '-c:v', 'libx264',
+                        '-preset', 'veryfast', '-crf', '30', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart',
+                        str(out)], capture_output=True, timeout=300)
+    return out if r.returncode == 0 and out.is_file() else Path(video)
+
+
+def telegram(cfg):
+    """The Telegram bot's control module from the Histold repo on the same laptop, or None when it is not there."""
+    import importlib
+    import sys
+    code = str(Path(cfg['histold_code']))
+    if not (Path(code) / 'src' / 'telegram_control.py').is_file():
+        return None
+    if code not in sys.path:
+        sys.path.insert(0, code)
+    return importlib.import_module('src.telegram_control')
+
+
+def _html(text):
+    from html import escape
+    return escape(str(text or ''))
+
+
+def ask_owner(options, query, cfg, send=None):
+    """Write a pick request and send the clips to the owner's Telegram with Post 1 / 2 / 3 / Skip buttons.
+
+    Returns the pick record, or None when the owner could not be asked (bot missing or Telegram failed): then
+    nothing waits and the unsure clips are simply not posted."""
+    pick_id = f"{datetime.now():%Y%m%d-%H%M%S}-{uuid.uuid4().hex[:6]}"
+    PICKS.mkdir(parents=True, exist_ok=True)
+    request = PICKS / f'{pick_id}.json'
+    record = {'id': pick_id, 'query': query, 'created_at': time.time(), 'options': options}
+    request.write_text(__import__('json').dumps(record, indent=2, ensure_ascii=False), encoding='utf-8')
+    videos = []
+    for n, o in enumerate(options, 1):
+        laughs = o['source'].get('laughs') or {}
+        said = (f"{laughs['laughing']} of {laughs['comments']} top comments laugh" if laughs else 'comments off')
+        score = o['source'].get('funny_score')
+        videos.append((Path(o['preview']), f"<b>{n}. {_html(o['title'])}</b>\n{_html(o.get('punchline') or o.get('seen', '')[:160])}\n"
+                       f"Funny score {score if score is not None else '?'}/10, {said}, "
+                       f"{o['source'].get('views', 0):,} views"))
+    text = ("🐾 <b>Shotsnip is not sure these are funny enough.</b>\nWhich one should go out? Nothing posts until "
+            f"you choose. If you do not answer in {cfg['pick_wait_hours']} hours they are dropped.")
+    offers = [('shotsnip_pick', {'id': pick_id, 'choice': str(n)}, f'✅ Post {n}') for n in range(1, len(options) + 1)]
+    offers.append(('shotsnip_pick', {'id': pick_id, 'choice': 'skip'}, '⏭ Skip all'))
+    if send is None:
+        tc = telegram(cfg)
+        if tc is None:
+            request.unlink(missing_ok=True)
+            return None
+        send = tc.notify_videos
+    status = send(videos, text, offers)
+    if status != 'sent':
+        request.unlink(missing_ok=True)
+        return None
+    return {'id': pick_id, 'asked_at': time.time(), 'count': len(options)}
+
+
+def pick_answer(pick, cfg):
+    """('waiting' | 'skip' | 'expired' | 'chosen', option or None) for an open pick."""
+    import json
+    request, answer = PICKS / f"{pick['id']}.json", PICKS / f"{pick['id']}.choice.json"
+    try:
+        options = json.loads(request.read_text(encoding='utf-8'))['options']
+    except (OSError, ValueError, KeyError):
+        return 'expired', None
+    try:
+        choice = str(json.loads(answer.read_text(encoding='utf-8')).get('choice'))
+    except (OSError, ValueError):
+        choice = None
+    if choice is None:
+        late = time.time() - pick['asked_at'] > cfg['pick_wait_hours'] * 3600
+        return ('expired', None) if late else ('waiting', None)
+    if choice == 'skip':
+        return 'skip', None
+    if choice.isdigit() and 1 <= int(choice) <= len(options):
+        return 'chosen', options[int(choice) - 1]
+    return 'skip', None
+
+
+def settle_pick(state, animal, cfg):
+    """Act on the owner's answer: the chosen clip becomes the next one to post, in its normal slot."""
+    import scheduled_clips as sc
+    pick = animal.get('pick')
+    if not pick:
+        return None
+    outcome, option = pick_answer(pick, cfg)
+    if outcome == 'waiting':
+        return 'waiting'
+    if outcome == 'chosen':
+        if animal.get('ready'):
+            return 'waiting'  # a clip is already queued; the chosen one goes right after it
+        if not Path(option['file']).is_file():
+            outcome = 'missing'
+        else:
+            animal['ready'] = {k: option[k] for k in ('file', 'sha256', 'source', 'title')}
+            sc.progress(state, 'queued', f"Owner picked \"{option['title']}\"; it posts in the next slot")
+    for name in (f"{pick['id']}.json", f"{pick['id']}.choice.json"):
+        (PICKS / name).unlink(missing_ok=True)
+    animal.pop('pick')
+    if outcome != 'chosen':
+        sc.progress(state, 'queued', f'Unsure clips not posted ({outcome}); searching again')
+    sc.save(sc.WORK / 'state.json', state)
+    return outcome
+
+
 # ---------- long-form: the most-replayed moment ----------
 
-def best_window(heatmap, duration, clip):
-    """Start second of the `clip`-long window with the highest summed most-replayed value.
+def replay_peak(heatmap, duration):
+    """The second viewers replay most, from YouTube's most-replayed graph; None when the video has no graph.
 
-    The opening is skipped: everyone watches it, so it always looks "most replayed"."""
-    best, score = None, -1.0
+    That spike is nearly always the punchline: people drag back to watch the fall or the reaction again. Each
+    point is smoothed with its neighbours so one noisy bar does not win. The opening is skipped, because everyone
+    watches it, so it always looks "most replayed"."""
+    points = sorted(heatmap or [], key=lambda h: h['start_time'])
+    if not points:
+        return None
     intro = min(60.0, duration * 0.05)
-    for h in heatmap or []:
-        start = max(intro, min(float(h['start_time']), duration - clip))
-        total = sum(x['value'] for x in heatmap if x['start_time'] < start + clip and x['end_time'] > start)
-        if total > score:
-            best, score = start, total
+    best, top = None, -1.0
+    for n, h in enumerate(points):
+        if h['end_time'] <= intro:
+            continue
+        near = points[max(0, n - 1):n + 2]
+        value = h['value'] * 2 + sum(x['value'] for x in near) - h['value']
+        if value > top:
+            best, top = (h['start_time'] + h['end_time']) / 2, value
     return best
 
 
 def long_window(c, cfg):
-    """Pick the moment viewers replay most; None when YouTube shows no replay graph."""
+    """(start, end, peak) of the part of a long funny video to download, at most a minute: the replay peak sits
+    three quarters of the way in, so the setup comes before it and the reaction after. cut_to_punchline then
+    trims it to the one clip that holds the peak. None when YouTube shows no replay graph."""
     import yt_dlp
     opts = {'quiet': True, 'skip_download': True}
     if (ROOT / 'cookies.txt').exists():
         opts['cookiefile'] = str(ROOT / 'cookies.txt')
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(c['url'], download=False)
-    start = best_window(info.get('heatmap'), info.get('duration') or c['seconds'], cfg['long_clip_seconds'])
-    if start is None:
+    duration = info.get('duration') or c['seconds']
+    peak = replay_peak(info.get('heatmap'), duration)
+    if peak is None:
         return None
-    start = round(start)
-    return start, start + cfg['long_clip_seconds']
+    clip = min(cfg['long_clip_seconds'], 60)
+    start = max(0, round(peak - 0.75 * clip))
+    return start, min(round(duration), start + clip), round(peak, 1)
+
+
+def scene_cuts(src, threshold=0.3):
+    """Seconds where the picture hard-cuts to a new shot. In a compilation that is where one clip ends."""
+    from live_clipper import ffmpeg
+    r = subprocess.run([ffmpeg(), '-v', 'info', '-i', str(src), '-vf', f"select='gt(scene,{threshold})',showinfo",
+                        '-an', '-f', 'null', '-'], capture_output=True, timeout=300)
+    text = r.stderr.decode(errors='replace')
+    return sorted({round(float(t), 2) for t in re.findall(r'pts_time:([0-9.]+)', text)})
+
+
+def punchline_span(cuts, peak, length, clip=60, min_len=8, after=2.0):
+    """(start, end) of the one compilation clip that holds the replay peak, so the post is a single funny moment
+    with its own setup and payoff instead of 30 seconds that start mid-clip and end in the next one.
+
+    The span runs from the last cut before the peak to the first cut at least `after` seconds past it (the
+    reaction). Very short clips borrow the next one, and nothing runs past `clip` seconds (owner: max 1 min), with
+    the peak three quarters of the way in when it has to be shortened."""
+    cuts = [x for x in cuts if 0 < x < length]
+    start = max([0.0] + [x for x in cuts if x <= peak - 0.5])
+    later = [x for x in cuts if x >= peak + after]
+    end = later[0] if later else float(length)
+    for x in later[1:]:
+        if end - start >= min_len:
+            break
+        end = x
+    if end - start < min_len:
+        start = max(0.0, end - min_len)
+    if end - start > clip:
+        start = max(start, peak - 0.75 * clip)
+        end = min(end, start + clip)
+    return round(start, 2), round(end, 2)
+
+
+def cut_to_punchline(src, peak, folder, clip=60):
+    """The downloaded window trimmed to the single clip around the replay peak (see punchline_span)."""
+    from commentary import media_seconds
+    from live_clipper import ffmpeg
+    length = media_seconds(src)
+    start, end = punchline_span(scene_cuts(src), peak, length, clip)
+    if start <= 0.05 and end >= length - 0.05:
+        return src, (start, end)
+    out = folder / 'moment.mp4'
+    r = subprocess.run([ffmpeg(), '-y', '-v', 'error', '-ss', f'{start:.2f}', '-i', str(src), '-t', f'{end - start:.2f}',
+                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-c:a', 'aac', '-b:a', '192k', str(out)],
+                       capture_output=True, timeout=300)
+    if r.returncode != 0 or not out.is_file():
+        return src, (0.0, length)  # a failed trim keeps the full window rather than losing the clip
+    return out, (start, end)
 
 
 # ---------- twist ----------
 
-def describe_clip(src, model, frames=4):
-    """What happens in the clip and whether it is real camera footage, from a local vision model.
+def describe_clip(src, model, frames=8, title='', fallback=None):
+    """What happens in the clip, whether it is real camera footage and how funny it is, from a local vision model.
 
     Returns {'seen': '3 sentences', 'footage': 'real' | 'cartoon' | 'ai' | 'object' | 'game' | '',
-    'watermark': True | False, 'caption': True | False, 'marks': 'the logo, name or caption it read'}. Everything is empty or False when the model is
-    unavailable, so a missing model never blocks a clip."""
+    'watermark': True | False, 'caption': True | False, 'marks': 'the logo, name or caption it read',
+    'funny_score': 0-10 or None, 'punchline': 'the moment that gets the laugh'}. Everything is empty, False or None
+    when the model is unavailable; the funny check then needs the comments to show people laughing."""
     import base64
     import json
     import requests
     from commentary import media_seconds
     from live_clipper import ffmpeg
     empty = {'seen': '', 'footage': '', 'watermark': False, 'caption': False, 'marks': '', 'funny': None,
-             'graphic': False}
+             'funny_score': None, 'punchline': '', 'graphic': False}
     try:
         seconds = media_seconds(src)
         images = []
@@ -345,33 +624,49 @@ def describe_clip(src, model, frames=4):
                 images.append(base64.b64encode(r.stdout).decode())
         if not images:
             return empty
-        response = requests.post('http://127.0.0.1:11434/api/generate', json={
-            'model': model, 'images': images, 'stream': False, 'keep_alive': '60s', 'format': 'json',
-            'prompt': ('These are frames, in order, from one short funny video. Reply with ONLY a JSON object:\n'
-                       '{"what": "at most 3 sentences: which animals, babies, kids, people or characters, what they do, and the funny '
-                       'moment. Plain facts only.",\n'
-                       ' "footage": "real" if this is real camera footage of real animals or real people; "cartoon" if it is a '
-                       'drawn, 2D or 3D animation (Pixar-like characters, big glossy eyes, toy-like colours); "ai" if '
-                       'it looks AI-generated (too smooth, melting details, impossible scenes, an animal far '
-                       'bigger than real life or made of grass, plants, food or another material); "object" if the '
-                       'only animal is a statue, sculpture, toy, costume, inflatable or plush, or the only baby is a doll; '
-                       '"game" if it is a video game. Answer "real" ONLY for a living animal or a real person '
-                       'filmed with a camera.",\n'
-                       ' "watermark": true if ANY frame shows a watermark or logo burned into the video (TikTok, '
-                       'Instagram, CapCut, Kwai or any app or channel logo, often small and semi-transparent in a '
-                       'corner or moving around), or an @username, channel name or website written on the video; '
-                       'false otherwise,\n'
-                       ' "caption": true if ANY frame has words added on top of the video by an editor (a caption, '
-                       'subtitle, quote, meme text or title in any language); false if the only text is part of the '
-                       'real scene, such as a sign, a label or a T-shirt,\n'
-                       ' "funny": true if there is a clear funny, dumb, clumsy or surprising moment (a fail, a silly '
-                       'reaction, a kid being dramatic); false if it is ordinary footage where nothing funny happens,\n'
-                       ' "graphic": true ONLY for gore: blood, an open wound, a bone sticking out, or someone lying '
-                       'still or unconscious; false for falls, slams, painful landings and things breaking,\n'
-                       ' "marks": "the exact logo, @username, channel name or caption text you read, or empty"}'),
-            'options': {'temperature': 0.1, 'num_predict': 300, 'num_ctx': 8192}}, timeout=240)
-        response.raise_for_status()
-        raw = response.json().get('response', '')
+        context = (f'The uploader titled it "{str(title)[:120]}" (titles often oversell; judge the frames).\n'
+                   if title else '')
+        prompt = (f'These are {len(images)} frames, in order, from one short video. {context}'
+                  'Reply with ONLY a JSON object:\n'
+                  '{"what": "at most 3 sentences: which animals, babies, kids, people or characters, what they do, and the funny '
+                  'moment if there is one. Plain facts only.",\n'
+                  ' "footage": "real" if this is real camera footage of real animals or real people; "cartoon" if it is a '
+                  'drawn, 2D or 3D animation (Pixar-like characters, big glossy eyes, toy-like colours); "ai" if '
+                  'it looks AI-generated (too smooth, melting details, impossible scenes, an animal far '
+                  'bigger than real life or made of grass, plants, food or another material); "object" if the '
+                  'only animal is a statue, sculpture, toy, costume, inflatable or plush, or the only baby is a doll; '
+                  '"game" if it is a video game. Answer "real" ONLY for a living animal or a real person '
+                  'filmed with a camera.",\n'
+                  ' "watermark": true if ANY frame shows a watermark or logo burned into the video (TikTok, '
+                  'Instagram, CapCut, Kwai or any app or channel logo, often small and semi-transparent in a '
+                  'corner or moving around), or an @username, channel name or website written on the video; '
+                  'false otherwise,\n'
+                  ' "caption": true if ANY frame has words added on top of the video by an editor (a caption, '
+                  'subtitle, quote, meme text or title in any language); false if the only text is part of the '
+                  'real scene, such as a sign, a label or a T-shirt,\n'
+                  ' "punchline": "one sentence: the exact moment that makes people laugh, or empty if none",\n'
+                  ' "funny_score": 0 to 10, how hard a stranger scrolling Shorts would laugh. 0-2: nothing funny '
+                  'happens (a baby photoshoot, a pet sitting or sleeping, a cute animal, a calm or pretty scene, '
+                  'someone just smiling or waving). 3-5: mildly amusing or just cute. 6: a small funny moment. 7-8: '
+                  'a clear funny, dumb, clumsy or shocking moment (a fail, a pet doing something stupid, a kid '
+                  'being dramatic, a perfectly timed reaction). 9-10: laugh-out-loud. Cute is NOT funny. Be strict.,\n'
+                  ' "funny": true only when funny_score is 7 or more,\n'
+                  ' "graphic": true ONLY for gore: blood, an open wound, a bone sticking out, or someone lying '
+                  'still or unconscious; false for falls, slams, painful landings and things breaking,\n'
+                  ' "marks": "the exact logo, @username, channel name or caption text you read, or empty"}')
+        raw = None
+        for name in [model] + ([fallback] if fallback and fallback != model else []):
+            response = requests.post('http://127.0.0.1:11434/api/generate', json={
+                'model': name, 'images': images, 'stream': False, 'keep_alive': '60s', 'format': 'json',
+                'prompt': prompt, 'options': {'temperature': 0.1, 'num_predict': 400, 'num_ctx': 12288}},
+                timeout=300)
+            if response.status_code == 404:  # that model is not pulled on this laptop: try the fallback
+                continue
+            response.raise_for_status()
+            raw = response.json().get('response', '')
+            break
+        if raw is None:
+            return empty
         try:
             data = json.loads(raw)
         except ValueError:
@@ -382,9 +677,19 @@ def describe_clip(src, model, frames=4):
         mark = _yes(data.get('watermark'))
         return {'seen': seen, 'footage': footage if footage in ('real', 'cartoon', 'ai', 'object', 'game') else '',
                 'watermark': bool(mark or brand_marks(marks)), 'caption': _yes(data.get('caption')), 'marks': marks,
-                'funny': _yes(data.get('funny')) if 'funny' in data else None, 'graphic': _yes(data.get('graphic'))}
+                'funny': _yes(data.get('funny')) if 'funny' in data else None, 'graphic': _yes(data.get('graphic')),
+                'funny_score': _score(data.get('funny_score')),
+                'punchline': ' '.join(str(data.get('punchline') or '').split())[:200]}
     except Exception:
         return empty
+
+
+def _score(value):
+    """The model's 0-10 score as a number, or None when it gave none."""
+    try:
+        return max(0.0, min(10.0, float(str(value).split('/')[0])))
+    except (TypeError, ValueError):
+        return None
 
 
 def _yes(value):
@@ -433,8 +738,9 @@ def real_footage(look):
         return f"too graphic ({', '.join(gore) or 'vision check'}): {look.get('seen', '')[:100]}"
     if shows_animals(look.get('seen')) or shows_babies(look.get('seen')):
         return None
-    if shows_people(look.get('seen')) and look.get('funny'):
-        return None
+    score = look.get('funny_score')
+    if shows_people(look.get('seen')) and (look.get('funny') or (score is not None and score >= 4)):
+        return None  # how funny is then up to funny_problem, which can still send a near miss to the owner
     return 'no animals or babies, and no clear funny moment with people: ' + look.get('seen', '')[:120]
 
 
@@ -920,6 +1226,7 @@ def cycle(state, config, run_now=False, yt=None):
     yt = yt or sc.youtube()
     own_channel = sc.read(ROOT / 'channel.json', {}).get('channel_id')
 
+    settle_pick(state, animal, cfg)  # the owner answered on Telegram: the chosen clip becomes the next post
     if animal.get('ready'):  # a finished clip waits for its posting slot (direct-to-public mode)
         return publish_ready(yt, state, config, animal)
 
@@ -992,6 +1299,10 @@ def cycle(state, config, run_now=False, yt=None):
         raise
     animal.pop('offline_since', None)
     errors = []
+    # Unsure clips wait at most a day for enough company to be shown to the owner (and only while no pick is open).
+    asking = bool(cfg['ask_owner']) and not animal.get('pick')
+    animal['unsure'] = [o for o in animal.get('unsure') or []
+                        if time.time() - o.get('at', 0) < 86400 and Path(o['file']).is_file()]
     for c in ranked[:6]:
         source = {'channel': c['channel'], 'channel_id': c['channel_id'], 'game': 'animals', 'url': c['url'],
                   'video': c['id'], 'views': c['views'], 'query': query, 'mix': group}
@@ -1002,28 +1313,56 @@ def cycle(state, config, run_now=False, yt=None):
         folder = WORK / f"{datetime.now():%Y%m%d-%H%M%S}-{c['id']}"
         folder.mkdir(parents=True, exist_ok=True)
         try:
+            signal = laugh_signal(yt, c['id'], cfg['laugh_comments'])
+            source['laughs'] = signal
+            skip = no_laughs(signal, cfg)
+            if skip:  # the comments already say nobody laughed: not worth downloading
+                raise RuntimeError(skip)
             if c['long']:
                 window = long_window(c, cfg)
                 if not window:
                     raise RuntimeError('no most-replayed graph on this video')
-                c['start'], c['end'] = window
+                c['start'], c['end'], c['peak'] = window
                 c['url'] = f"{c['url']}&t={c['start']}s"
-                source.update(url=c['url'], start=c['start'])
+                source.update(url=c['url'], start=c['start'], peak=c['peak'])
             sc.progress(state, 'capturing', f"Downloading {c['views']:,}-view Short by {c['channel']}")
             src = download(c, folder)
+            if c['long']:  # keep only the one compilation clip that holds the replayed moment
+                src, span = cut_to_punchline(src, c['peak'] - c['start'], folder, cfg['long_clip_seconds'])
+                source['moment'] = [round(c['start'] + span[0], 1), round(c['start'] + span[1], 1)]
             hashes = fp.fingerprint(src)
             twin = library.duplicate_of(hashes, skip=c['id'])
             if twin:  # same footage re-uploaded by another channel: never post it again
                 raise RuntimeError(f'same footage as {twin}, which Shotsnip already used')
             sc.progress(state, 'finishing', 'Checking the footage and writing the title')
-            look = describe_clip(src, cfg['vision_model'])
+            look = describe_clip(src, cfg['vision_model'], cfg['vision_frames'], c.get('title', ''),
+                                 cfg.get('vision_fallback'))
             c['seen'] = look['seen']
+            source['funny_score'] = look.get('funny_score')
             problem = real_footage(look) or clean_frame(look, cfg['refuse_captions'])
             if problem:
                 raise RuntimeError(problem)
+            unfunny = funny_problem(look, signal, cfg)
+            unsure = bool(unfunny) and asking and maybe_funny(look, signal, cfg)
+            if unfunny and not unsure:
+                raise RuntimeError(unfunny)
             twist = write_twist(c, avoid=youtube_rules.recent_titles(state, ROOT, 8)[-8:],
                                 check=lambda t: youtube_rules.title_problem(t, source, state, config, ROOT))
             video, duration, frame_info = render(src, twist, folder, cfg['caption_seconds'])
+            if unsure:  # not sure it is funny: keep it for the owner to choose on Telegram, never post it alone
+                meta = {'seen': c.get('seen', ''), 'footage': look['footage'], 'marks': look.get('marks', ''),
+                        'framing': frame_info, 'title': twist['title'], 'description': description(c, twist),
+                        'twist': twist, 'source': source, 'duration_seconds': duration, 'unsure': unfunny}
+                sc.save(folder / 'metadata.json', meta)
+                animal.setdefault('unsure', []).append({
+                    'file': str(video), 'sha256': hashlib.sha256(video.read_bytes()).hexdigest(), 'source': source,
+                    'title': twist['title'][:100], 'seen': look.get('seen', ''), 'punchline': look.get('punchline', ''),
+                    'preview': str(preview(video, folder)), 'at': time.time()})
+                animal['used'].append(c['id'])
+                errors.append(f"{c['id']}: kept for the owner to choose ({unfunny})"[:300])
+                if len(animal['unsure']) >= cfg['pick_options']:
+                    break
+                continue
         except Exception as exc:  # any per-candidate failure: try the next Short
             if offline(exc):  # the internet dropped mid-cycle: keep this Short for the retry
                 return went_offline(state, animal, number, exc)
@@ -1048,6 +1387,15 @@ def cycle(state, config, run_now=False, yt=None):
         animal['ready'] = {'file': str(video), 'sha256': digest, 'source': source, 'title': meta['title'][:100]}
         sc.save(sc.WORK / 'state.json', state)
         return publish_ready(yt, state, config, animal)
+    if asking and len(animal['unsure']) >= min(2, cfg['pick_options']):
+        options = animal['unsure'][:cfg['pick_options']]
+        pick = ask_owner(options, query, cfg)
+        animal['unsure'] = animal['unsure'][len(options):] if pick else []
+        if pick:
+            animal['pick'] = pick
+            sc.save(sc.WORK / 'state.json', state)
+            sc.progress(state, 'queued', f'Not sure these {len(options)} clips are funny; asked the owner on Telegram')
+            return {'status': 'asked_owner', 'pick': pick['id'], 'options': len(options)}
     animal.setdefault('empty_since', time.time())
     if drops:
         errors.append('skipped before download: ' + ', '.join(f'{k} {v}' for k, v in sorted(drops.items(), key=lambda x: -x[1])))

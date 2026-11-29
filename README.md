@@ -107,12 +107,20 @@ Set `"niche": "animals"` in `scheduler.json` (Studio HQ > Posting rules > Channe
 GTA stream clips to funny animal and brainrot Shorts. `animal_shorts.py` runs inside the normal scheduler tick:
 
 1. **Find**: YouTube search ordered by views, rotating queries (`animal_shorts.queries`) and time windows
-   (all-time / 30 days / 7 days). Every 3rd cycle (`long_form_every`) searches long compilations instead and cuts
-   their most-replayed 30 s (intro skipped). Channels over `max_channel_subscribers` (default 5M) and
+   (all-time / 30 days / 7 days). A Short is posted whole, at whatever length up to a minute. Every 3rd cycle
+   (`long_form_every`) searches long funny videos instead: the most-replayed spike (intro skipped) is the punchline,
+   and the post is the one compilation clip around it, found by scene cuts, never over 60 s. Channels over `max_channel_subscribers` (default 5M) and
    `skip_channels` are left out: big media channels Content-ID everything.
 2. **Check and edit**: sources whose title, description or tags say AI, animation, cartoon, Pixar and so on are
-   skipped before download. The local vision model (`qwen3-vl:4b-instruct`) then looks at four frames, says what
-   happens and whether it is real footage; cartoons, AI clips and games are refused even when they show an animal.
+   skipped before download. The local vision model (`qwen3-vl:8b-instruct`, or 4B until the 8B one is pulled)
+   then looks at eight frames, says what happens and whether it is real footage; cartoons, AI clips and games are
+   refused even when they show an animal.
+   **Funny check** (every clip, animals and babies too): the model gives a strict 0 to 10 funny score (cute is not
+   funny), and the top 40 comments are read for laughing (😂, lol, lmao, haha). A clip passes when either signal
+   is strong and the other does not disagree; a big comment section where nobody laughs is skipped before it is
+   even downloaded. Near misses are not posted on their own: once 2 or 3 have piled up they go to the owner's
+   Telegram as previews with Post 1 / 2 / 3 / Skip buttons, and only the chosen one is posted, in its normal slot.
+   No answer in `pick_wait_hours` (10) means none of them is posted.
    `qwen3:8b` writes the title and a 2 to 6 word hook. The clip fills the whole 9:16 frame with its own sound (no
    narration, no blurred border). Vertical sources are just scaled; wider ones are cropped to 9:16 around where the
    motion is, falling back to the center when the clip is calm. The hook shows at the bottom center, above the
