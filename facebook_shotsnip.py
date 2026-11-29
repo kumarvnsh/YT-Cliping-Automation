@@ -40,11 +40,13 @@ def _cfg(root=None) -> dict:
 
 
 def _token() -> str:
-    token=os.environ.get("SHOTSNIP_META_TOKEN", "").strip()
-    if not token and os.name=='nt':
-        # Read fresh user settings: setx does not update an existing worker's environment.
+    if os.name=='nt':
+        # Prefer the saved user setting: a long-running dashboard keeps the OLD token in its
+        # environment and hands it to every worker it starts, so a new token would be ignored.
         token=_user_token()
-    return token
+        if token:
+            return token
+    return os.environ.get("SHOTSNIP_META_TOKEN", "").strip()
 
 
 def _user_token():
