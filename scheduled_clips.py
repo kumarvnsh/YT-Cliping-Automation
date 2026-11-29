@@ -397,6 +397,8 @@ def attempt_tick(scan_only=False,run_now=False):
                 return {'status':'disabled'}
             if any(row['status'] in ('pending','uncertain') for row in state['uploads']):
                 raise RuntimeError('Unresolved upload in ledger; publishing held to prevent duplicates')
+            import instagram_shotsnip  # a clip that missed Instagram gets another go before anything new
+            instagram_shotsnip.retry_missed(state, lambda s: save(WORK/'state.json', s), ROOT)
             if setting(config,'niche')=='animals':  # animal & brainrot mode: most-viewed Shorts + twist + credit
                 import animal_shorts
                 return animal_shorts.cycle(state,config,run_now=run_now or retry)

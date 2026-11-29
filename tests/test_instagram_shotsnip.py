@@ -84,3 +84,63 @@ def test_crosspost_never_posts_twice(tmp_path, monkeypatch):
     record = {"instagram": {"status": "published", "media_id": "m1"}}
     ig.crosspost(record, tmp_path / "clip.mp4", "T", "B")
     assert record["instagram"]["media_id"] == "m1"
+
+
+def test_post_reel_tries_a_fresh_container_after_a_failed_upload(tmp_path, monkeypatch):
+    calls = []
+
+    def once(*a):
+        calls.append(1)
+        if len(calls) == 1:
+            raise ig._BeforePublish("IG reel upload failed (400): ProcessingFailedError")
+        return "m2"
+
+    monkeypatch.setattr(ig, "_post_reel_once", once)
+    monkeypatch.setattr(ig.time, "sleep", lambda s: None)
+    assert ig.post_reel(tmp_path / "clip.mp4", "cap") == "m2"
+    assert len(calls) == 2
+
+
+def test_post_reel_never_retries_after_publish_was_called(tmp_path, monkeypatch):
+    calls = []
+
+    def once(*a):
+        calls.append(1)
+        raise RuntimeError("IG media_publish failed")
+
+    monkeypatch.setattr(ig, "_post_reel_once", once)
+    with pytest.raises(RuntimeError):
+        ig.post_reel(tmp_path / "clip.mp4", "cap")
+    assert len(calls) == 1
+
+
+def _missed(tmp_path, **ig_extra):
+    from datetime import datetime, timezone
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"x")
+    (tmp_path / "metadata.json").write_text(json.dumps({"title": "Egg", "description": "Hook\n\n#funnyanimals"}))
+    return {"status": "uploaded", "title": "Egg", "file": str(video),
+            "finished_at": datetime.now(timezone.utc).isoformat(),
+            "facebook": {"status": "published"}, "instagram": {"status": "error", **ig_extra}}
+
+
+def test_retry_missed_posts_a_recent_clip_that_failed_on_instagram(tmp_path, monkeypatch):
+    monkeypatch.setattr(ig, "enabled", lambda root=None: True)
+    sent = []
+    monkeypatch.setattr(ig, "post_reel", lambda video, text, root=None: sent.append(text) or "m5")
+    state = {"uploads": [_missed(tmp_path)]}
+    saved = []
+    result = ig.retry_missed(state, saved.append)
+    assert result["instagram"] == "published"
+    assert state["uploads"][0]["instagram"]["media_id"] == "m5"
+    assert state["uploads"][0]["instagram"]["tries"] == 2
+    assert sent == ["Egg\n\nHook\n\n#funnyanimals"] and saved
+
+
+def test_retry_missed_gives_up_after_the_limit_and_skips_old_clips(tmp_path, monkeypatch):
+    monkeypatch.setattr(ig, "enabled", lambda root=None: True)
+    monkeypatch.setattr(ig, "post_reel", lambda *a, **k: pytest.fail("must not retry"))
+    old = _missed(tmp_path)
+    old["finished_at"] = "2026-01-01T00:00:00+00:00"
+    state = {"uploads": [_missed(tmp_path, tries=3), old, {**_missed(tmp_path), "instagram": None}]}
+    assert ig.retry_missed(state, lambda s: None) is None

@@ -84,16 +84,70 @@ def caption(title: str, description: str) -> str:
     return "\n\n".join(p for p in parts if p)[:CAPTION_LIMIT]
 
 
-def post_reel(video, text: str, root=None, timeout_s: int = 600) -> str:
-    """Publish `video` (path) as a Reel on the Shotsnip Instagram account. Returns the media id."""
+def post_reel(video, text: str, root=None, timeout_s: int = 600, tries: int = 2) -> str:
+    """Publish `video` (path) as a Reel on the Shotsnip Instagram account. Returns the media id.
+
+    Instagram sometimes rejects a resumable upload with a one-off ProcessingFailedError (29 Nov:
+    the "egg obsession" clip, while the clip before it went through). Nothing is published when
+    the upload or processing fails, so a fresh container is safe to try.
+    """
+    for attempt in range(tries):
+        try:
+            return _post_reel_once(video, text, root, timeout_s)
+        except _BeforePublish as exc:
+            if attempt == tries - 1:
+                raise RuntimeError(str(exc)) from None
+            time.sleep(30)
+
+
+class _BeforePublish(RuntimeError):
+    """Failed before media_publish was called, so nothing can be live on Instagram."""
+
+
+def _post_reel_once(video, text: str, root, timeout_s: int) -> str:
     token = fb._token()
     if not token:
         raise RuntimeError("SHOTSNIP_META_TOKEN is not set")
     ver = _ver(root)
     ig_id = account_id(token, root)
     auth = {"Authorization": "Bearer " + token}
-    data = Path(video).read_bytes()
+    data = _instagram_bytes(Path(video))
+    try:
+        container = _upload(ver, ig_id, token, auth, data, text, timeout_s)
+    except (RuntimeError, requests.RequestException) as exc:
+        raise _BeforePublish(f"{exc} [{len(data) // 1024} KB]") from None
 
+    # 4. publish
+    pub = requests.post(f"{GRAPH}/{ver}/{ig_id}/media_publish", headers=auth,
+                        data={"creation_id": container}, timeout=60)
+    fb._raise(pub, "IG media_publish")
+    return str(pub.json()["id"])
+
+
+def _instagram_bytes(video: Path) -> bytes:
+    """The clip with its audio at 48 kHz, Instagram's maximum. The picture is copied untouched.
+
+    Clips rendered before 29 Nov have 96 kHz audio, which Instagram can refuse with a
+    ProcessingFailedError. Falls back to the original file if ffmpeg is not available.
+    """
+    import subprocess
+    import tempfile
+    try:
+        from live_clipper import ffmpeg
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "instagram.mp4"
+            r = subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", str(video), "-map", "0:v:0", "-map", "0:a:0?",
+                                "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+                                "-movflags", "+faststart", str(out)], capture_output=True, timeout=300)
+            if r.returncode == 0 and out.is_file() and out.stat().st_size > 0:
+                return out.read_bytes()
+    except Exception:  # noqa: BLE001 — the original file is still worth trying
+        pass
+    return video.read_bytes()
+
+
+def _upload(ver, ig_id, token, auth, data, text, timeout_s) -> str:
+    """Steps 1 to 3: container, byte upload, wait for processing. Returns the container id."""
     # 1. container with resumable upload, so Meta takes the bytes from us instead of a URL
     r = requests.post(f"{GRAPH}/{ver}/{ig_id}/media", headers=auth, data={
         "media_type": "REELS", "upload_type": "resumable", "caption": text, "share_to_feed": "true",
@@ -123,12 +177,7 @@ def post_reel(video, text: str, root=None, timeout_s: int = 600) -> str:
         time.sleep(5)
     else:
         raise RuntimeError("IG reel did not finish processing in time")
-
-    # 4. publish
-    pub = requests.post(f"{GRAPH}/{ver}/{ig_id}/media_publish", headers=auth,
-                        data={"creation_id": container}, timeout=60)
-    fb._raise(pub, "IG media_publish")
-    return str(pub.json()["id"])
+    return container
 
 
 def crosspost(record: dict, video, title: str, description: str = "", root=None) -> None:
@@ -142,6 +191,58 @@ def crosspost(record: dict, video, title: str, description: str = "", root=None)
         record["instagram"] = {"status": "published", "media_id": media_id, "at": fb._now()}
     except Exception as exc:  # noqa: BLE001 — must not break the YouTube publish
         record["instagram"] = {"status": "error", "error": str(exc)[:250], "at": fb._now()}
+
+
+RETRY_HOURS = 24
+RETRY_LIMIT = 3
+
+
+def retry_missed(state: dict, save, root=None) -> dict | None:
+    """Post one recent clip that reached YouTube and Facebook but failed on Instagram.
+
+    Called once per scheduler tick under the worker lock. At most one clip per tick, at most
+    RETRY_LIMIT tries per clip, only clips from the last RETRY_HOURS. Never raises.
+    """
+    try:
+        if not enabled(root):
+            return None
+        from datetime import datetime, timedelta, timezone
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=RETRY_HOURS)
+        for record in reversed(state.get("uploads", [])):
+            ig = record.get("instagram") or {}
+            if (record.get("status") != "uploaded" or ig.get("status") != "error"
+                    or (record.get("facebook") or {}).get("status") != "published"
+                    or ig.get("tries", 1) >= RETRY_LIMIT):
+                continue
+            try:
+                if datetime.fromisoformat(record.get("finished_at", "")) < cutoff:
+                    continue
+            except ValueError:
+                continue
+            video = Path(record.get("file", ""))
+            if not video.is_file():
+                continue
+            title, text = _texts(record, video)
+            tries = ig.get("tries", 1) + 1
+            record.pop("instagram", None)
+            crosspost(record, video, title, text, root)
+            record["instagram"]["tries"] = tries
+            save(state)
+            return {"retried": record.get("title"), "instagram": record["instagram"]["status"]}
+    except Exception as exc:  # noqa: BLE001 — a retry must never stop the scheduler
+        return {"retry_error": str(exc)[:200]}
+    return None
+
+
+def _texts(record: dict, video: Path) -> tuple[str, str]:
+    """Title and description as they went to Facebook."""
+    import json
+    meta_path = video.parent / "metadata.json"
+    meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.is_file() else {}
+    if meta.get("twist"):
+        from animal_shorts import current_description
+        return record.get("title", ""), current_description(meta)
+    return record.get("title") or meta.get("title", ""), meta.get("description", "")
 
 
 def check(root=None) -> int:
