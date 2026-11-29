@@ -1,0 +1,86 @@
+import json
+
+import pytest
+
+import instagram_shotsnip as ig
+
+
+class _Resp:
+    def __init__(self, payload=None, status=200):
+        self._p = payload or {}
+        self.status_code = status
+        self.text = json.dumps(self._p)
+
+    def json(self):
+        return self._p
+
+
+def _setup(tmp_path, monkeypatch, **extra):
+    cfg = {"enabled": True, "page_id": "123", "api_version": "v21.0", "instagram": True, **extra}
+    (tmp_path / "facebook.json").write_text(json.dumps(cfg))
+    monkeypatch.setenv("SHOTSNIP_META_TOKEN", "sys-tok")
+
+
+def test_instagram_needs_its_own_flag_and_token(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch, instagram=False)
+    assert ig.enabled(tmp_path) is False
+    _setup(tmp_path, monkeypatch)
+    assert ig.enabled(tmp_path) is True
+    monkeypatch.delenv("SHOTSNIP_META_TOKEN")
+    monkeypatch.setattr(ig.fb, "_user_token", lambda: "")
+    assert ig.enabled(tmp_path) is False
+
+
+def test_caption_keeps_hook_drops_shorts_and_caps_hashtags():
+    text = ig.caption("Cat vs cucumber", "He was NOT ready\n\n#funnyanimals #cat #cats #pets #lol #wow #shorts")
+    assert text.startswith("Cat vs cucumber\n\nHe was NOT ready\n\n")
+    assert "#shorts" not in text
+    assert text.split("\n\n")[-1] == "#funnyanimals #cat #cats #pets #lol"
+
+
+def test_post_reel_uploads_bytes_and_publishes_to_linked_account(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"\x00\x01\x02")
+    posts = []
+
+    def fake_get(url, **kwargs):
+        if kwargs.get("params", {}).get("fields") == "instagram_business_account":
+            return _Resp({"instagram_business_account": {"id": "ig77"}})
+        return _Resp({"status_code": "FINISHED"})
+
+    def fake_post(url, **kwargs):
+        posts.append((url, kwargs))
+        if url.endswith("/ig77/media"):
+            return _Resp({"id": "c1", "uri": "https://rupload.facebook.com/ig-api-upload/v21.0/c1"})
+        if url.endswith("/media_publish"):
+            return _Resp({"id": "m9"})
+        return _Resp({"success": True})
+
+    monkeypatch.setattr(ig.requests, "get", fake_get)
+    monkeypatch.setattr(ig.requests, "post", fake_post)
+    assert ig.post_reel(video, "cap", root=tmp_path) == "m9"
+    container, upload, publish = posts
+    assert container[1]["data"]["upload_type"] == "resumable"
+    assert container[1]["data"]["media_type"] == "REELS"
+    assert upload[0].startswith("https://rupload.facebook.com/ig-api-upload/")
+    assert upload[1]["data"] == b"\x00\x01\x02"
+    assert upload[1]["headers"]["file_size"] == "3"
+    assert publish[1]["data"] == {"creation_id": "c1"}
+
+
+def test_crosspost_records_error_and_never_raises(tmp_path, monkeypatch):
+    monkeypatch.setattr(ig, "enabled", lambda root=None: True)
+    monkeypatch.setattr(ig, "post_reel", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no permission")))
+    record = {}
+    ig.crosspost(record, tmp_path / "clip.mp4", "T", "B")
+    assert record["instagram"]["status"] == "error"
+    assert "no permission" in record["instagram"]["error"]
+
+
+def test_crosspost_never_posts_twice(tmp_path, monkeypatch):
+    monkeypatch.setattr(ig, "enabled", lambda root=None: True)
+    monkeypatch.setattr(ig, "post_reel", lambda *a, **k: pytest.fail("already on Instagram"))
+    record = {"instagram": {"status": "published", "media_id": "m1"}}
+    ig.crosspost(record, tmp_path / "clip.mp4", "T", "B")
+    assert record["instagram"]["media_id"] == "m1"

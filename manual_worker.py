@@ -82,7 +82,7 @@ def publish_result(job,result,state):
         record=w.publish(video,metadata,result['source'],state,destinations=destinations,
             privacy=options['privacy'],manual=True,run_now=interval(job) is not None)
         return {'youtube_id':record['video_id'],'youtube_privacy':record.get('returned_privacy'),
-                'facebook':record.get('facebook')}
+                'facebook':record.get('facebook'),'instagram':record.get('instagram')}
     import facebook_shotsnip as fb
     if fb._cfg().get('page_id')!='1435307842999791' or not fb.enabled():
         raise RuntimeError('Shotsnip Facebook Page is not connected')

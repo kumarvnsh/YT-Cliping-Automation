@@ -321,6 +321,8 @@ def publish(video, metadata, source, state, destinations=None, privacy='public',
     import facebook_shotsnip as fb  # best-effort FB Page cross-post; never reverses the YT publish
     if destinations is None or 'facebook' in destinations:
         fb.crosspost(record, video, metadata.get('title',''), metadata.get('description',''), ROOT)
+        import instagram_shotsnip as ig  # same public clip as an Instagram Reel; best effort too
+        ig.crosspost(record, video, metadata.get('title',''), metadata.get('description',''), ROOT)
     save(WORK/'state.json', state)
     progress(state,'published','Clip published; waiting for the next posting window')
     return record

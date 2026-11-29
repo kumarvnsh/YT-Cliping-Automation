@@ -1,6 +1,6 @@
 """Cross-post a finished Shotsnip clip to the Shotsnip Facebook Page as a Reel.
 
-Facebook-only (no Instagram). Runs on the local Windows worker against the
+Instagram Reels live in instagram_shotsnip.py. Runs on the local Windows worker against the
 private repo, so it uploads the mp4 bytes directly to Facebook's resumable
 endpoint — no public URL / GitHub Release hosting (Histold's meta_uploader
 needs that only because it runs in CI on a public repo).
@@ -40,11 +40,13 @@ def _cfg(root=None) -> dict:
 
 
 def _token() -> str:
-    token=os.environ.get("SHOTSNIP_META_TOKEN", "").strip()
-    if not token and os.name=='nt':
-        # Read fresh user settings: setx does not update an existing worker's environment.
+    if os.name=='nt':
+        # Prefer the saved user setting: a long-running dashboard keeps the OLD token in its
+        # environment and hands it to every worker it starts, so a new token would be ignored.
         token=_user_token()
-    return token
+        if token:
+            return token
+    return os.environ.get("SHOTSNIP_META_TOKEN", "").strip()
 
 
 def _user_token():
