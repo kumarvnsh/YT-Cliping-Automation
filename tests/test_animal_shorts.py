@@ -629,7 +629,7 @@ class AskOwner(unittest.TestCase):
         self.assertEqual(sent['videos'][0][1], '<b>1</b> · Clip 1\n😂 2/20 laughing · funny 5/10 · 900K views')
         self.assertEqual([o[1]['choice'] for o in sent['offers']], ['1', '2', 'skip'])
         self.assertEqual([o[2] for o in sent['offers']], ['✅ 1', '✅ 2', '⏭ Skip'])
-        self.assertIn('Nothing posts without you', sent['text'])
+        self.assertIn('No answer in 30 min: I post the funniest', sent['text'])
         self.assertEqual([a._views(v) for v in (812_000, 1_530_000, 2_000_000, 950)], ['812K', '1.5M', '2M', '950'])
         self.assertTrue((self.tmp / 'picks' / f"{pick['id']}.json").is_file())
         # Telegram down: nobody was asked, so nothing is left waiting
@@ -650,14 +650,32 @@ class AskOwner(unittest.TestCase):
             self.assertEqual(state['animal']['ready']['title'], 'Clip 2')
             self.assertNotIn('pick', state['animal'])
             self.assertEqual(list((self.tmp / 'picks').glob('*')), [])
-            # skipped, or no answer in time: dropped, never posted
-            for answer in ('skip', None):
-                pick = a.ask_owner([self.option(3), self.option(4)], 'q', self.cfg, send=lambda *x: 'sent')
-                state = {'uploads': [], 'animal': {'pick': pick}}
-                if answer:
-                    (self.tmp / 'picks' / f"{pick['id']}.choice.json").write_text(json.dumps({'choice': answer}))
-                else:
-                    pick['asked_at'] = time.time() - (self.cfg['pick_wait_hours'] + 1) * 3600
-                self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), answer or 'expired')
-                self.assertNotIn('ready', state['animal'])
-                self.assertNotIn('pick', state['animal'])
+            # skipped: dropped, never posted
+            pick = a.ask_owner([self.option(3), self.option(4)], 'q', self.cfg, send=lambda *x: 'sent')
+            state = {'uploads': [], 'animal': {'pick': pick}}
+            (self.tmp / 'picks' / f"{pick['id']}.choice.json").write_text(json.dumps({'choice': 'skip'}))
+            self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), 'skip')
+            self.assertNotIn('ready', state['animal'])
+            self.assertNotIn('pick', state['animal'])
+
+    def test_no_answer_in_half_an_hour_posts_the_funniest_one(self):
+        import time
+        from unittest.mock import patch
+        import scheduled_clips
+        weak, best, viral = self.option(1), self.option(2), self.option(3)
+        best['source'] = {**best['source'], 'funny_score': 6}
+        viral['source'] = {**viral['source'], 'views': 9_000_000}  # more views, but less funny
+        self.assertIs(a.best_option([weak, best, viral]), best)
+        self.assertIs(a.best_option([weak, viral]), viral)  # same score and laughs: views decide
+        told = []
+        pick = a.ask_owner([weak, best, viral], 'q', self.cfg, send=lambda *x: 'sent')
+        state = {'uploads': [], 'animal': {'pick': pick}}
+        with patch.object(scheduled_clips, 'WORK', self.tmp), patch.object(scheduled_clips, 'progress', lambda *x: None), \
+                patch.object(a, 'tell_owner', lambda cfg, text: told.append(text)):
+            pick['asked_at'] = time.time() - 29 * 60
+            self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), 'waiting')
+            pick['asked_at'] = time.time() - 31 * 60
+            self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), 'auto')
+        self.assertEqual(state['animal']['ready']['title'], 'Clip 2')
+        self.assertIn('went with 2', told[0])
+        self.assertEqual(self.cfg['pick_wait_minutes'], 30)

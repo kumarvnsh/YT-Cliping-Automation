@@ -127,7 +127,9 @@ DEFAULTS = {
     # the owner picks, only after the pick. False = unsure clips are simply refused.
     'ask_owner': True,
     'pick_options': 3,            # unsure clips gathered before asking (at least 2 when the search allows)
-    'pick_wait_hours': 10,        # no answer by then: drop them and keep searching (never posted unapproved)
+    # Owner (30 Nov): no answer within half an hour -> post the best one: highest funny score, then most laughing
+    # comments, then most views. Skip all still means none of them.
+    'pick_wait_minutes': 30,
     'histold_code': r'D:\YT-Automation',  # where the Telegram bot's code lives
     # Owner (27 Nov): no spoken intro and no blurred frame. The clip fills the 9:16 screen and one short line of
     # text sits at the bottom center for the first few seconds. 0 = no text at all.
@@ -480,7 +482,7 @@ def ask_owner(options, query, cfg, send=None):
         videos.append((shown, f"<b>{n}</b> · {_html(o['title'])}\n{said} · funny {score}/10 · "
                        f"{_views(o['source'].get('views', 0))} views"))
     text = (f"🐾 <b>Shotsnip pick</b> · {len(options)} clips I'm not sure are funny\n"
-            f"Tap one to post it in the next slot. Nothing posts without you. Expires in {cfg['pick_wait_hours']} h.")
+            f"Tap one to post it in the next slot. No answer in {cfg['pick_wait_minutes']} min: I post the funniest.")
     offers = [('shotsnip_pick', {'id': pick_id, 'choice': str(n)}, f'✅ {n}') for n in range(1, len(options) + 1)]
     offers.append(('shotsnip_pick', {'id': pick_id, 'choice': 'skip'}, '⏭ Skip'))
     if send is None:
@@ -496,8 +498,19 @@ def ask_owner(options, query, cfg, send=None):
     return {'id': pick_id, 'asked_at': time.time(), 'count': len(options)}
 
 
+def best_option(options):
+    """The owner's rule when they do not pick in time: highest funny score, then most laughing comments, then most
+    views."""
+    def key(o):
+        src = o.get('source') or {}
+        laughs = src.get('laughs') or {}
+        return (src.get('funny_score') or 0, laughs.get('share') or 0, src.get('views') or 0)
+    return max(options, key=key) if options else None
+
+
 def pick_answer(pick, cfg):
-    """('waiting' | 'skip' | 'expired' | 'chosen', option or None) for an open pick."""
+    """('waiting' | 'skip' | 'expired' | 'chosen' | 'auto', option or None) for an open pick. 'auto' is the best
+    option once the owner has not answered in pick_wait_minutes."""
     import json
     request, answer = PICKS / f"{pick['id']}.json", PICKS / f"{pick['id']}.choice.json"
     try:
@@ -509,13 +522,32 @@ def pick_answer(pick, cfg):
     except (OSError, ValueError):
         choice = None
     if choice is None:
-        late = time.time() - pick['asked_at'] > cfg['pick_wait_hours'] * 3600
-        return ('expired', None) if late else ('waiting', None)
+        late = time.time() - pick['asked_at'] > cfg['pick_wait_minutes'] * 60
+        return ('auto', best_option(options)) if late else ('waiting', None)
     if choice == 'skip':
         return 'skip', None
     if choice.isdigit() and 1 <= int(choice) <= len(options):
         return 'chosen', options[int(choice) - 1]
     return 'skip', None
+
+
+def pick_number(pick, option):
+    """'2' for the second option of a pick, read back from the pick request."""
+    import json
+    try:
+        options = json.loads((PICKS / f"{pick['id']}.json").read_text(encoding='utf-8'))['options']
+        return str(next(n for n, o in enumerate(options, 1) if o.get('file') == option.get('file')))
+    except Exception:
+        return f'"{option.get("title", "")}"'
+
+
+def tell_owner(cfg, text):
+    """A plain Telegram note to the owner. Never raises: a missed note must not stop a post."""
+    try:
+        tc = telegram(cfg)
+        return tc.notify(text) if tc else 'not_configured'
+    except Exception as exc:
+        return 'failed: ' + type(exc).__name__
 
 
 def settle_pick(state, animal, cfg):
@@ -527,18 +559,22 @@ def settle_pick(state, animal, cfg):
     outcome, option = pick_answer(pick, cfg)
     if outcome == 'waiting':
         return 'waiting'
-    if outcome == 'chosen':
+    if outcome in ('chosen', 'auto'):
         if animal.get('ready'):
             return 'waiting'  # a clip is already queued; the chosen one goes right after it
         if not Path(option['file']).is_file():
             outcome = 'missing'
         else:
             animal['ready'] = {k: option[k] for k in ('file', 'sha256', 'source', 'title')}
-            sc.progress(state, 'queued', f"Owner picked \"{option['title']}\"; it posts in the next slot")
+            who = 'Owner picked' if outcome == 'chosen' else 'No answer in time; auto-picked'
+            sc.progress(state, 'queued', f"{who} \"{option['title']}\"; it posts in the next slot")
+            if outcome == 'auto':
+                tell_owner(cfg, f"🐾 Shotsnip pick · no answer in {cfg['pick_wait_minutes']} min, so I went with "
+                                f"{pick_number(pick, option)} (funniest). It posts in the next slot.")
     for name in (f"{pick['id']}.json", f"{pick['id']}.choice.json"):
         (PICKS / name).unlink(missing_ok=True)
     animal.pop('pick')
-    if outcome != 'chosen':
+    if outcome not in ('chosen', 'auto'):
         sc.progress(state, 'queued', f'Unsure clips not posted ({outcome}); searching again')
     sc.save(sc.WORK / 'state.json', state)
     return outcome
