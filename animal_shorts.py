@@ -83,7 +83,7 @@ DEFAULTS = {
     'empty_retry_minutes': 20,  # owner, 29 Nov
     # Burned-in text: 'any' refuses every clip with editor text on it (owner, 28 Nov). 'credit' refuses only text
     # that credits someone (an @handle, channel name, app or website) and lets a creator's own caption through.
-    'refuse_captions': 'any',
+    'refuse_captions': 'credit',  # owner chose this on 29 Nov
 }
 
 
