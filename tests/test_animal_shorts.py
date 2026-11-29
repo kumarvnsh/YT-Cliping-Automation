@@ -134,7 +134,8 @@ class Animals(unittest.TestCase):
     def test_searches_lean_on_kids_and_pets(self):
         queries = a.settings({})['queries']
         self.assertGreaterEqual(sum(any(k in q for k in ('kid', 'baby', 'toddler')) for q in queries), 10)
-        self.assertFalse(any(w in q for q in queries for w in ('wild', 'goat', 'cow', 'monkey', 'raccoon')))
+        # Owner, 29 Nov: any funny, smart or calming animal now, so wild and farm animals are allowed again.
+        self.assertTrue(any('smart' in q for q in queries) and any('calming' in q for q in queries))
 
 
 class Framing(unittest.TestCase):

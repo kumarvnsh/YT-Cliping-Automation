@@ -35,14 +35,22 @@ DEFAULTS = {
                 'funny parrot talking', 'funny hamster', 'funny bunny',
                 # Owner (27 Nov): the gecko clip is the channel's most viewed, so small odd pets get their own slots.
                 'funny gecko', 'gecko licking eye', 'gecko screaming', 'pet lizard funny', 'bearded dragon funny',
-                'funny pet frog', 'funny hedgehog', 'funny ferret'],
+                'funny pet frog', 'funny hedgehog', 'funny ferret',
+                # Owner (29 Nov): any animal clip that is funny, dumb, smart, calming or makes people curious,
+                # and animal brainrot memes (real footage only; the AI and cartoon checks still apply).
+                'smart dog tricks', 'genius cat', 'intelligent animals', 'clever crow', 'smart parrot',
+                'dog figures it out', 'animals being derps', 'dumb dog moments', 'cat being stupid',
+                'animals doing weird things', 'calming animal video', 'satisfying animal moments',
+                'cute animal sleeping', 'baby animals cute', 'animal friendship unlikely', 'otter holding hands',
+                'capybara chilling', 'quokka smiling', 'red panda funny', 'penguin funny', 'goat screaming funny',
+                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat'],
     'search_orders': ['viewCount', 'relevance'],  # alternate, so it is not always the same most-viewed few
     'min_views': 500_000,  # owner, 29 Nov: 1M left too few candidates
     # Quality: a reupload farm's clip has views but few likes. Below this like share it is skipped (when likes show).
     'min_like_ratio': 0.01,
     # Recycled formats, not a funny moment of their own: ranking/tier-list edits and compilations cut to a Short.
     'skip_title_words': ['ranking', 'ranked', 'tier list', 'top 10', 'top 5', 'compilation', 'part 2', 'part 3',
-                         'brainrot', 'minecraft', 'roblox', 'beamng', 'ai generated', 'stick figure'],
+                         'minecraft', 'roblox', 'beamng', 'ai generated', 'stick figure'],
     'recent_channel_gap': 15,     # never take a creator again within their last 15 animal uploads
     'max_source_seconds': 60,
     'private_first': False,       # owner (24 Nov): upload straight to public in its slot; owner handles claims
@@ -397,7 +405,7 @@ ANIMAL_WORDS = SPECIFIC_ANIMALS | set('''animal animals pet pets creature creatu
 buffalo bison bull ox yak gecko iguana chameleon cheetah leopard jaguar wolf wolves hyena meerkat lemur orangutan
 chimpanzee chimp ape baboon peacock pigeon swan ostrich emu flamingo toucan eagle hawk seagull gull octopus bee
 cattle moose elk reindeer boar guinea chinchilla skunk possum opossum badger beaver walrus puppy kitten insect
-spider bat cub cubs calf foal goat lamb'''.split())
+spider bat cub cubs calf foal goat lamb quokka redpanda'''.split())
 
 
 def shows_animals(seen):
