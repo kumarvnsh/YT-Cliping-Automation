@@ -365,3 +365,52 @@ class Babies(unittest.TestCase):
     def test_baby_searches_are_in_the_mix(self):
         queries = a.settings({})['queries']
         self.assertGreaterEqual(sum('baby' in q or 'toddler' in q for q in queries), 15)
+
+
+class Offline(unittest.TestCase):
+    def run_cycle(self, animal, discover=None, download=None):
+        import tempfile
+        from unittest.mock import patch
+        import scheduled_clips
+        tmp = tempfile.mkdtemp()
+        state = {'uploads': [], 'animal': animal}
+        found = [{'id': 'abc', 'channel': 'Cats', 'channel_id': 'UC1', 'url': 'https://youtu.be/abc', 'views': 900_000,
+                  'long': False}]
+        with patch.object(scheduled_clips, 'WORK', Path(tmp)), patch.object(scheduled_clips, 'progress', lambda *a: None), \
+                patch.object(scheduled_clips, 'read', lambda *a: {}), patch.object(a, 'WORK', Path(tmp)), \
+                patch.object(youtube_rules, 'spacing_wait', lambda *a: None), \
+                patch.object(youtube_rules, 'streamer_problem', lambda *a: None), \
+                patch.object(a, 'recent_channels', lambda *a: set()), \
+                patch.object(a, 'footage_library', lambda st: None), \
+                patch.object(a, 'discover', discover or (lambda *_a, **_k: ('funny cats', found))), \
+                patch.object(a, 'download', download or (lambda *_a: None)):
+            return a.cycle(state, {'scan_minutes': 240}, yt=object()), state
+
+    def test_dns_errors_are_offline_and_clip_problems_are_not(self):
+        import socket
+        self.assertTrue(a.offline(RuntimeError("HTTPSConnectionPool(host='www.googleapis.com', port=443): Max retries "
+                                               "exceeded (Caused by NameResolutionError(\"Failed to resolve\"))")))
+        self.assertTrue(a.offline(socket.gaierror(11001, 'getaddrinfo failed')))
+        self.assertTrue(a.offline(RuntimeError('ERROR: Unable to download webpage: <urlopen error [Errno 11001] getaddrinfo failed>')))
+        self.assertFalse(a.offline(RuntimeError('same footage as xyz, which Shotsnip already used')))
+        self.assertFalse(a.offline(RuntimeError('HTTP Error 429: Too Many Requests')))
+
+    def test_a_search_with_no_internet_is_tried_again_in_minutes_not_hours(self):
+        import socket, time
+        def no_dns(*_a, **_k):
+            raise socket.gaierror(11001, 'getaddrinfo failed')
+        result, state = self.run_cycle({'used': [], 'hashes': [], 'cycles': 7}, discover=no_dns)
+        self.assertEqual(result['status'], 'offline')
+        self.assertEqual(state['animal']['cycles'], 7)  # the same search runs again
+        self.assertIn('offline_since', state['animal'])
+        later = {**state['animal'], 'last_cycle_at': time.time() - 6 * 60}
+        result, state = self.run_cycle(later)  # back online 6 minutes later: the cycle runs instead of waiting 4 h
+        self.assertNotEqual(result['status'], 'cycle_not_due')
+        self.assertNotIn('offline_since', state['animal'])
+
+    def test_a_download_cut_off_by_the_internet_keeps_the_short(self):
+        def cut(*_a):
+            raise RuntimeError('ERROR: Unable to download webpage: <urlopen error [Errno 11001] getaddrinfo failed>')
+        result, state = self.run_cycle({'used': [], 'hashes': [], 'cycles': 2}, download=cut)
+        self.assertEqual(result['status'], 'offline')
+        self.assertNotIn('abc', state['animal']['used'])
