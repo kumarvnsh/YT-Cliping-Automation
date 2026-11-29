@@ -803,7 +803,8 @@ def cycle(state, config, run_now=False, yt=None):
             crosspost_facebook(record, state)
         sc.progress(state, 'published', f"Published \"{held['title']}\" (credit: {held['source']['channel']})")
         return {'status': 'published', 'video_id': held['video_id'],
-                'facebook': (record.get('facebook') or {}).get('status')}
+                'facebook': (record.get('facebook') or {}).get('status'),
+                'instagram': (record.get('instagram') or {}).get('status')}
 
     # 2. make the next clip, when a cycle is due
     every_minutes = config.get('scan_minutes', 240)
@@ -892,7 +893,7 @@ def cycle(state, config, run_now=False, yt=None):
 
 
 def crosspost_facebook(record, state):
-    """Post the published Short as a Reel on the Shotsnip Facebook Page (best effort, result kept on the record)."""
+    """Post the published Short as a Reel on the Shotsnip Facebook Page and Instagram (best effort, results kept on the record)."""
     import facebook_shotsnip as fb
     import scheduled_clips as sc
     video = Path(record['file'])
@@ -900,8 +901,12 @@ def crosspost_facebook(record, state):
     text = current_description(meta)
     fb.crosspost(record, video, record.get('title', ''), text, ROOT)
     sc.save(sc.WORK / 'state.json', state)
+    import instagram_shotsnip as ig  # and as an Instagram Reel, saved separately so a slow IG never hides the FB result
+    ig.crosspost(record, video, record.get('title', ''), text, ROOT)
+    sc.save(sc.WORK / 'state.json', state)
     if meta:
-        meta.update(uploaded=True, uploaded_video_id=record.get('video_id'), facebook=record.get('facebook'))
+        meta.update(uploaded=True, uploaded_video_id=record.get('video_id'), facebook=record.get('facebook'),
+                    instagram=record.get('instagram'))
         sc.save(video.parent / 'metadata.json', meta)
     return record.get('facebook')
 
@@ -957,7 +962,8 @@ def publish_ready(yt, state, config, animal):
     if privacy == 'public':
         crosspost_facebook(record, state)
     sc.progress(state, 'published', f"Published \"{ready['title']}\" (credit: {ready['source']['channel']})")
-    return {'status': 'published', 'video_id': video_id, 'facebook': (record.get('facebook') or {}).get('status')}
+    return {'status': 'published', 'video_id': video_id, 'facebook': (record.get('facebook') or {}).get('status'),
+                'instagram': (record.get('instagram') or {}).get('status')}
 
 
 def upload_private(yt, video, meta, digest, state, animal, c):

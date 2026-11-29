@@ -1,6 +1,6 @@
 """Cross-post a finished Shotsnip clip to the Shotsnip Facebook Page as a Reel.
 
-Facebook-only (no Instagram). Runs on the local Windows worker against the
+Instagram Reels live in instagram_shotsnip.py. Runs on the local Windows worker against the
 private repo, so it uploads the mp4 bytes directly to Facebook's resumable
 endpoint — no public URL / GitHub Release hosting (Histold's meta_uploader
 needs that only because it runs in CI on a public repo).
