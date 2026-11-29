@@ -58,6 +58,12 @@ DEFAULTS = {
     # Owner (27 Nov): no spoken intro and no blurred frame. The clip fills the 9:16 screen and one short line of
     # text sits at the bottom center for the first few seconds. 0 = no text at all.
     'caption_seconds': 5,
+    # 29 Nov: a cycle that found nothing used to wait the full scan_minutes (4 h) before searching again, so three
+    # empty cycles in a row meant 12 h with no post. After an empty cycle the next search comes this much sooner.
+    'empty_retry_minutes': 90,
+    # Burned-in text: 'any' refuses every clip with editor text on it (owner, 28 Nov). 'credit' refuses only text
+    # that credits someone (an @handle, channel name, app or website) and lets a creator's own caption through.
+    'refuse_captions': 'any',
 }
 
 
@@ -101,8 +107,14 @@ def score(views, likes):
     return math.log10(max(views, 1)) + 25 * min(ratio, 0.08)
 
 
-def rank(items, used, own_channel, cfg, subscribers=None, long=False, avoid_channels=()):
-    """Eligible Shorts (or long compilations when long=True), best first by views and like share."""
+def rank(items, used, own_channel, cfg, subscribers=None, long=False, avoid_channels=(), drops=None):
+    """Eligible Shorts (or long compilations when long=True), best first by views and like share.
+
+    drops, when given, counts why each search result was skipped, so an empty cycle says what emptied it."""
+    drops = {} if drops is None else drops
+
+    def drop(why):
+        drops[why] = drops.get(why, 0) + 1
     low, high = (240, 3 * 3600) if long else (1, cfg['max_source_seconds'])
     min_views = cfg['long_min_views'] if long else cfg['min_views']
     out, subscribers = [], subscribers or {}
@@ -111,20 +123,25 @@ def rank(items, used, own_channel, cfg, subscribers=None, long=False, avoid_chan
     for v in items:
         cid = v['snippet'].get('channelId')
         title = v['snippet'].get('title', '')
-        if (subscribers.get(cid, 0) > cfg['max_channel_subscribers']
-                or str(v['snippet'].get('channelTitle', '')).strip().casefold() in skip or cid in skip
-                or any(w in title.casefold() for w in bad_words)
-                or synthetic_words(title, v['snippet'].get('description', ''), v['snippet'].get('tags'))
-                or repost_words(title, v['snippet'].get('description', ''), v['snippet'].get('tags'))):
-            continue
+        description, tags = v['snippet'].get('description', ''), v['snippet'].get('tags')
         stats, status = v.get('statistics', {}), v.get('status', {})
         seconds = parse_duration(v.get('contentDetails', {}).get('duration'))
         views = int(stats.get('viewCount') or 0)
         likes = int(stats['likeCount']) if stats.get('likeCount') is not None else None
-        if (v['id'] in used or v['snippet'].get('channelId') == own_channel or status.get('madeForKids')
-                or not low <= seconds <= high or views < min_views):
-            continue
-        if likes is not None and views and likes / views < cfg.get('min_like_ratio', 0):
+        why = ('already used' if v['id'] in used
+               else 'own or made for kids' if cid == own_channel or status.get('madeForKids')
+               else 'channel too big' if subscribers.get(cid, 0) > cfg['max_channel_subscribers']
+               else 'creator posted recently' if (str(v['snippet'].get('channelTitle', '')).strip().casefold() in skip
+                                                  or cid in skip)
+               else 'skip word in title' if any(w in title.casefold() for w in bad_words)
+               else 'cartoon or AI words' if synthetic_words(title, description, tags)
+               else 'repost words' if repost_words(title, description, tags)
+               else 'wrong length' if not low <= seconds <= high
+               else 'under min views' if views < min_views
+               else 'low like share' if likes is not None and views and likes / views < cfg.get('min_like_ratio', 0)
+               else None)
+        if why:
+            drop(why)
             continue
         out.append({'id': v['id'], 'title': title,
                     'description': v['snippet'].get('description', ''), 'tags': v['snippet'].get('tags', []),
@@ -161,7 +178,7 @@ def repost_words(title, description='', tags=()):
     return words + [p for p in REPOST_PHRASES if p in text]
 
 
-def discover(yt, cfg, cycle, used, own_channel, long=False, avoid_channels=()):
+def discover(yt, cfg, cycle, used, own_channel, long=False, avoid_channels=(), drops=None):
     query, days, order = query_plan(cfg, cycle)
     if long:
         query += ' compilation'
@@ -179,7 +196,8 @@ def discover(yt, cfg, cycle, used, own_channel, long=False, avoid_channels=()):
     for n in range(0, len(channels), 50):
         for ch in yt.channels().list(part='statistics', id=','.join(channels[n:n + 50])).execute().get('items', []):
             subscribers[ch['id']] = int(ch.get('statistics', {}).get('subscriberCount') or 0)
-    return query, rank(items, used, own_channel, cfg, subscribers, long=long, avoid_channels=avoid_channels)
+    return query, rank(items, used, own_channel, cfg, subscribers, long=long, avoid_channels=avoid_channels,
+                       drops=drops)
 
 
 # ---------- long-form: the most-replayed moment ----------
@@ -288,10 +306,17 @@ def brand_marks(text):
             or bool(set(re.findall(r'[a-z0-9]+', text)) & ON_VIDEO_BRANDS))
 
 
-def clean_frame(look):
+CREDIT_PHRASES = ('credit', 'follow', 'subscribe', 'via ', 'dm ', 'repost')
+
+
+def clean_frame(look, captions='any'):
     """None when the video is clean, else why the clip is refused. Owner, 28 Nov: no watermark, logo or other
-    channel's name, and no caption burned in by whoever posted it first (a sure sign of a repost)."""
-    if look.get('caption'):
+    channel's name, and no caption burned in by whoever posted it first (a sure sign of a repost).
+
+    captions='credit' lets a plain caption through (a creator's own "Morning chat with my doggo") and still refuses
+    one that credits someone; the watermark check below catches handles, apps and websites either way."""
+    text = str(look.get('marks') or '').casefold()
+    if look.get('caption') and (captions != 'credit' or any(p in text for p in CREDIT_PHRASES)):
         return 'someone else\'s caption burned into the video: ' + (look.get('marks') or '')[:100]
     if look.get('watermark') or brand_marks(look.get('marks')) or brand_marks(look.get('seen')):
         return 'watermark or another channel\'s name on the video: ' + (look.get('marks') or look.get('seen', ''))[:100]
@@ -726,7 +751,10 @@ def cycle(state, config, run_now=False, yt=None):
                 'facebook': (record.get('facebook') or {}).get('status')}
 
     # 2. make the next clip, when a cycle is due
-    if not run_now and time.time() - animal.get('last_cycle_at', 0) < config.get('scan_minutes', 240) * 60:
+    every_minutes = config.get('scan_minutes', 240)
+    if animal.get('empty_since'):  # the last cycle found nothing: search again sooner instead of losing 4 h
+        every_minutes = min(every_minutes, cfg['empty_retry_minutes'])
+    if not run_now and time.time() - animal.get('last_cycle_at', 0) < every_minutes * 60:
         return {'status': 'cycle_not_due'}
     wait = youtube_rules.spacing_wait(state, config)
     lead = cfg['check_minutes'] + 60 if cfg['private_first'] else cfg['ready_lead_minutes']
@@ -739,8 +767,9 @@ def cycle(state, config, run_now=False, yt=None):
     every = cfg['long_form_every']
     long = bool(every) and number % every == every - 1
     library = footage_library(state)
+    drops = {}
     query, ranked = discover(yt, cfg, number, set(animal['used']), own_channel, long=long,
-                             avoid_channels=recent_channels(state, cfg['recent_channel_gap']))
+                             avoid_channels=recent_channels(state, cfg['recent_channel_gap']), drops=drops)
     errors = []
     for c in ranked[:6]:
         source = {'channel': c['channel'], 'channel_id': c['channel_id'], 'game': 'animals', 'url': c['url'],
@@ -768,7 +797,7 @@ def cycle(state, config, run_now=False, yt=None):
             sc.progress(state, 'finishing', 'Checking the footage and writing the title')
             look = describe_clip(src, cfg['vision_model'])
             c['seen'] = look['seen']
-            problem = real_footage(look) or clean_frame(look)
+            problem = real_footage(look) or clean_frame(look, cfg['refuse_captions'])
             if problem:
                 raise RuntimeError(problem)
             twist = write_twist(c, avoid=youtube_rules.recent_titles(state, ROOT, 8)[-8:],
@@ -785,6 +814,7 @@ def cycle(state, config, run_now=False, yt=None):
             errors.append(f"{c['id']}: {exc}"[:300])
             continue
         library.add(c['id'], hashes, channel=c['channel'])
+        animal.pop('empty_since', None)
         digest = hashlib.sha256(video.read_bytes()).hexdigest()
         meta = {'seen': c.get('seen', ''), 'footage': look['footage'], 'marks': look.get('marks', ''), 'framing': frame_info, 'title': twist['title'],
                 'description': description(c, twist), 'twist': twist, 'source': source, 'duration_seconds': duration}
@@ -795,9 +825,15 @@ def cycle(state, config, run_now=False, yt=None):
         animal['ready'] = {'file': str(video), 'sha256': digest, 'source': source, 'title': meta['title'][:100]}
         sc.save(sc.WORK / 'state.json', state)
         return publish_ready(yt, state, config, animal)
+    animal.setdefault('empty_since', time.time())
+    if drops:
+        errors.append('skipped before download: ' + ', '.join(f'{k} {v}' for k, v in sorted(drops.items(), key=lambda x: -x[1])))
+    # Every attempt's reasons are kept (the log only shows the last of the three attempts in a tick).
+    animal['refusals'] = (animal.get('refusals') or [])[-29:] + [{'at': sc.now(), 'query': query, 'errors': errors[-7:]}]
     sc.save(sc.WORK / 'state.json', state)
-    sc.progress(state, 'queued', f'No usable Short for "{query}" this cycle')
-    return {'status': 'no_quality_clip', 'query': query, 'errors': errors[-5:]}
+    sc.progress(state, 'queued', f'No usable Short for "{query}" this cycle; searching again in about '
+                f"{min(config.get('scan_minutes', 240), cfg['empty_retry_minutes'])} min")
+    return {'status': 'no_quality_clip', 'query': query, 'errors': errors[-7:]}
 
 
 def crosspost_facebook(record, state):
