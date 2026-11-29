@@ -120,7 +120,8 @@ GTA stream clips to funny animal and brainrot Shorts. `animal_shorts.py` runs in
    is strong and the other does not disagree; a big comment section where nobody laughs is skipped before it is
    even downloaded. Near misses are not posted on their own: once 2 or 3 have piled up they go to the owner's
    Telegram as previews with Post 1 / 2 / 3 / Skip buttons, and only the chosen one is posted, in its normal slot.
-   No answer in `pick_wait_hours` (10) means none of them is posted.
+   No answer in `pick_wait_minutes` (30) means the best one is posted (highest funny score, then most laughing
+   comments, then most views) and the owner gets a note saying which. Skip means none of them.
    `qwen3:8b` writes the title and a 2 to 6 word hook. The clip fills the whole 9:16 frame with its own sound (no
    narration, no blurred border). Vertical sources are just scaled; wider ones are cropped to 9:16 around where the
    motion is, falling back to the center when the clip is calm. The hook shows at the bottom center, above the
