@@ -406,6 +406,36 @@ def preview(video, folder):
     return out if r.returncode == 0 and out.is_file() else Path(video)
 
 
+NUMBER_ASS = """[Script Info]
+ScriptType: v4.00+
+PlayResX: 540
+PlayResY: 960
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: N,Arial,150,&H0000FFFF,&H0000FFFF,&H00000000,&H99000000,1,0,0,0,100,100,0,0,3,14,0,7,28,28,28,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,9:59:59.00,N,,0,0,0,,{number}
+"""
+
+
+def numbered_preview(video, number, folder):
+    """The small Telegram copy with a big yellow number in the top-left corner for the whole clip, so in the album
+    it is always clear which clip is 1, 2 or 3 (owner, 30 Nov: captions alone were confusing). Falls back to the
+    plain preview when the number cannot be drawn."""
+    from live_clipper import ffmpeg
+    folder = Path(folder)
+    (folder / f'pick{number}.ass').write_text(NUMBER_ASS.replace('{number}', str(number)), encoding='utf-8')
+    out = folder / f'pick{number}.mp4'
+    r = subprocess.run([ffmpeg(), '-y', '-v', 'error', '-i', str(Path(video).resolve()),
+                        '-vf', f'scale=540:-2,ass=pick{number}.ass', '-c:v', 'libx264', '-preset', 'veryfast',
+                        '-crf', '30', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out.name],
+                       cwd=folder, capture_output=True, timeout=300)  # relative .ass name: no Windows path escaping
+    return out if r.returncode == 0 and out.is_file() else preview(video, folder)
+
+
 def telegram(cfg):
     """The Telegram bot's control module from the Histold repo on the same laptop, or None when it is not there."""
     import importlib
@@ -445,7 +475,9 @@ def ask_owner(options, query, cfg, send=None):
         said = f"😂 {laughs['laughing']}/{laughs['comments']} laughing" if laughs else '😂 comments off'
         score = o['source'].get('funny_score')
         score = f'{score:g}' if isinstance(score, (int, float)) else '?'
-        videos.append((Path(o['preview']), f"<b>{n}</b> · {_html(o['title'])}\n{said} · funny {score}/10 · "
+        clip = Path(o['file'])
+        shown = numbered_preview(clip, n, clip.parent) if clip.is_file() else Path(o['preview'])
+        videos.append((shown, f"<b>{n}</b> · {_html(o['title'])}\n{said} · funny {score}/10 · "
                        f"{_views(o['source'].get('views', 0))} views"))
     text = (f"🐾 <b>Shotsnip pick</b> · {len(options)} clips I'm not sure are funny\n"
             f"Tap one to post it in the next slot. Nothing posts without you. Expires in {cfg['pick_wait_hours']} h.")
