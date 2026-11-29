@@ -14,7 +14,7 @@
   "replay_lookback_hours": 8,
   "capture_max_height": 1080,
   "commentary": {
-    "enabled": true,
+    "enabled": false,
     "mode": "intro",
     "voice": "chatterbox:0.7:0.4",
     "rate": "+0%"
@@ -41,8 +41,8 @@
     "by": "owner"
   },
   "youtube_rules": {
-    "min_gap_minutes": 300,
-    "max_per_day": 4,
+    "min_gap_minutes": 120,
+    "max_per_day": 6,
     "same_streamer_hours": 8,
     "recent_titles": 60,
     "similar_titles": 0.7
@@ -54,6 +54,7 @@
   "niche": "animals",
   "animal_shorts": {
     "min_views": 500000,
-    "check_minutes": 30
+    "check_minutes": 30,
+    "refuse_captions": "credit"
   }
 }
