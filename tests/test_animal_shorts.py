@@ -49,7 +49,7 @@ class Rank(unittest.TestCase):
     def test_low_like_share_and_recycled_formats_are_skipped(self):
         cfg = a.settings({})
         dead = video('dead', 9_000_000); dead['statistics']['likeCount'] = '20000'   # 0.2 %
-        tier = video('tier', 9_000_000); tier['snippet']['title'] = 'Ranking Funniest Cat Prank Moments'
+        tier = video('tier', 9_000_000); tier['snippet']['title'] = 'Cat Tier List: Funniest Pranks'
         hidden = video('hidden', 2_000_000)  # likes hidden: not judged on them
         self.assertEqual([c['id'] for c in a.rank([dead, tier, hidden], set(), 'OWN', cfg)], ['hidden'])
 
@@ -134,8 +134,9 @@ class Animals(unittest.TestCase):
     def test_searches_lean_on_kids_and_pets(self):
         queries = a.settings({})['queries']
         self.assertGreaterEqual(sum(any(k in q for k in ('kid', 'baby', 'toddler')) for q in queries), 10)
-        # Owner, 29 Nov: any funny, smart or calming animal now, so wild and farm animals are allowed again.
-        self.assertTrue(any('smart' in q for q in queries) and any('calming' in q for q in queries))
+        # Owner, 29 Nov: any funny or smart animal, wild and farm ones too. Calming-only searches were dropped
+        # the same day because every clip now has to be funny.
+        self.assertTrue(any('smart' in q for q in queries) and not any('calming' in q for q in queries))
 
 
 class Framing(unittest.TestCase):
@@ -164,10 +165,102 @@ class LongForm(unittest.TestCase):
         self.assertEqual([c['id'] for c in ranked], ['a'])
         self.assertEqual(ranked[0]['url'], 'https://www.youtube.com/watch?v=a')
 
-    def test_best_window_finds_the_most_replayed_moment(self):
+    def test_replay_peak_finds_the_most_replayed_moment_and_skips_the_intro(self):
         heat = [{'start_time': t, 'end_time': t + 10, 'value': 1.0 if 300 <= t < 330 else 0.1} for t in range(0, 600, 10)]
-        self.assertEqual(a.best_window(heat, 600, 30), 300)
-        self.assertIsNone(a.best_window([], 600, 30))
+        self.assertEqual(a.replay_peak(heat, 600), 315)
+        heat[0]['value'] = 5.0  # everyone watches the opening; that is not the punchline
+        self.assertEqual(a.replay_peak(heat, 600), 315)
+        self.assertIsNone(a.replay_peak([], 600))
+
+    def test_the_cut_is_the_one_compilation_clip_that_holds_the_punchline(self):
+        # cuts at 4, 12.5, 21 and 27; the replayed fall is at 18: post 12.5 to 21, its own setup and reaction
+        self.assertEqual(a.punchline_span([4, 12.5, 21, 27], 18, 34), (12.5, 21))
+        # the reaction runs on: the cut 0.8 s after the peak is skipped so the payoff is not chopped
+        self.assertEqual(a.punchline_span([4, 12.5, 18.8, 27], 18, 34), (12.5, 27))
+        # a 3 s clip borrows the next one so the post is never a blink
+        self.assertEqual(a.punchline_span([10, 11, 13, 20], 10.5, 34), (10, 20))
+        # one continuous 90 s shot: capped at 60 s (owner: max 1 min) with the peak three quarters in
+        self.assertEqual(a.punchline_span([], 70, 90), (25, 85))
+        self.assertEqual(a.punchline_span([], 70, 90, clip=30), (47.5, 77.5))
+
+    def test_shorts_are_posted_whole_and_long_cuts_stay_under_a_minute(self):
+        cfg = a.settings({})
+        self.assertEqual(cfg['long_form_every'], 3)
+        self.assertLessEqual(cfg['long_clip_seconds'], 60)
+        self.assertGreaterEqual(a.MAX_SECONDS, 60)  # a 60 s Short is not trimmed to 59
+
+
+class Funny(unittest.TestCase):
+    cfg = a.settings({})
+
+    @staticmethod
+    def comments(*texts):
+        class Call:
+            def __init__(self, items):
+                self.items = items
+
+            def execute(self):
+                return {'items': self.items}
+
+        class Threads:
+            def list(self, **kw):
+                return Call([{'snippet': {'topLevelComment': {'snippet': {'textDisplay': t}}}} for t in texts])
+
+        class YT:
+            def commentThreads(self):
+                return Threads()
+        return YT()
+
+    def test_laughs_reads_laughing_comments_not_cute_ones(self):
+        for t in ['😂😂😂', 'Superman cat lol', 'So funny!', 'LMAOOO', 'hahaha the face', 'bro what 💀',
+                  'Haha the baby\'s face', 'That serious face is hilarious!']:
+            self.assertTrue(a.laughs(t), t)
+        for t in ['So cute ❤', 'so cute I can\'t 😭😭', 'beautiful baby', 'I want this dog', 'Que lindo',
+                  'Hello', 'solo trip', 'Dead cute']:
+            self.assertFalse(a.laughs(t), t)
+
+    def test_laugh_signal_counts_the_top_comments(self):
+        yt = self.comments('😂😂', 'So cute', 'lol', 'nice', '')
+        self.assertEqual(a.laugh_signal(yt, 'x'), {'comments': 4, 'laughing': 2, 'share': 0.5})
+        self.assertIsNone(a.laugh_signal(object(), 'x'))  # comments off or API error: no signal
+        self.assertIsNone(a.laugh_signal(self.comments(), 'x'))
+
+    def test_a_cute_clip_with_no_laughs_is_skipped_before_download(self):
+        cute = {'comments': 30, 'laughing': 1, 'share': 0.033}
+        self.assertIn('not funny', a.no_laughs(cute, self.cfg))
+        self.assertIsNone(a.no_laughs({'comments': 5, 'laughing': 0, 'share': 0.0}, self.cfg))  # too few to say
+        self.assertIsNone(a.no_laughs(None, self.cfg))
+
+    def test_every_clip_must_be_funny_babies_and_animals_too(self):
+        # 29 Nov: a newborn photoshoot and an egg-obsessed pet both got posted because only people had to be funny
+        photoshoot = {'seen': 'A newborn baby sleeps wrapped in a blanket during a photoshoot.', 'footage': 'real',
+                      'funny_score': 1}
+        self.assertIsNone(a.real_footage(photoshoot))  # real footage, fine on that count
+        self.assertIn('not funny enough', a.funny_problem(photoshoot, {'comments': 25, 'laughing': 1, 'share': 0.04}, self.cfg))
+        self.assertIn('not funny enough', a.funny_problem(photoshoot, None, self.cfg))
+        egg = {'seen': 'A small dog sniffs and licks an egg on the floor.', 'footage': 'real', 'funny_score': 4}
+        self.assertIn('not funny enough', a.funny_problem(egg, {'comments': 20, 'laughing': 2, 'share': 0.1}, self.cfg))
+
+    def test_a_clearly_funny_clip_passes_on_either_signal(self):
+        fall = {'seen': 'A panda swings on a rope swing and flips off it into the grass.', 'footage': 'real',
+                'funny_score': 8}
+        self.assertIsNone(a.funny_problem(fall, None, self.cfg))  # comments off: the vision score is enough
+        self.assertIsNone(a.funny_problem(fall, {'comments': 40, 'laughing': 10, 'share': 0.25}, self.cfg))
+        # the owner's reference clips: about a quarter of the top comments laugh
+        baby = {'seen': 'A baby pouts at her dad eating samosas.', 'footage': 'real', 'funny_score': 5}
+        self.assertIsNone(a.funny_problem(baby, {'comments': 33, 'laughing': 7, 'share': 0.21}, self.cfg))
+        # the model scores low but the comments are all laughing: the crowd wins
+        self.assertIsNone(a.funny_problem({**fall, 'funny_score': 3}, {'comments': 40, 'laughing': 30, 'share': 0.75}, self.cfg))
+        # the model loves it but nobody in a big comment section laughs: refused
+        self.assertIn('not funny', a.funny_problem(fall, {'comments': 40, 'laughing': 1, 'share': 0.025}, self.cfg))
+        # no vision and no comments: no post
+        self.assertIn('not funny', a.funny_problem({'seen': '', 'footage': '', 'funny_score': None}, None, self.cfg))
+
+    def test_score_parsing(self):
+        self.assertEqual(a._score('7/10'), 7.0)
+        self.assertEqual(a._score(12), 10.0)
+        self.assertIsNone(a._score(None))
+        self.assertIsNone(a._score('high'))
 
 
 class Twist(unittest.TestCase):
@@ -400,15 +493,18 @@ class KidsAndFails(unittest.TestCase):
         self.assertIn('graphic', a.real_footage({**ouch, 'graphic': True}))
         self.assertIn('blood', a.real_footage({**ouch, 'seen': ouch['seen'] + ' There is blood on his knee.'}))
 
-    def test_fail_searches_take_compilations_and_animal_searches_do_not(self):
+    def test_rankings_parts_and_compilations_are_allowed_like_the_owners_references(self):
         cfg = a.settings({})
-        item = video('comp', 9_000_000)
-        item['snippet']['title'] = 'Breaking things fails compilation'
+        for title in ['Breaking things fails compilation', 'Ranking The Funniest Animal Moments',
+                      'Crazy epic fails 😂 | EP 151', 'जानवरों के Gajab कारनाम part 12']:
+            item = video('comp', 9_000_000)
+            item['snippet']['title'] = title
+            self.assertEqual([c['id'] for c in a.rank([item], set(), 'OWN', cfg)], ['comp'], title)
+        item['snippet']['title'] = 'Roblox funny moments'
         self.assertEqual(a.rank([item], set(), 'OWN', cfg), [])
-        loose = {**cfg, 'skip_title_words': [w for w in cfg['skip_title_words'] if w != 'compilation']}
-        self.assertEqual([c['id'] for c in a.rank([item], set(), 'OWN', loose)], ['comp'])
         self.assertTrue(any('injury' in q for q in cfg['fail_queries']))
         self.assertTrue(any('break' in q for q in cfg['fail_queries']))
+        self.assertFalse(any('calming' in q or 'sleeping' in q for q in cfg['queries']))
 
     def test_kid_and_fail_titles_get_their_own_style(self):
         self.assertIn('failing at things', a.title_style(kind='fail'))
@@ -463,3 +559,75 @@ class Offline(unittest.TestCase):
         result, state = self.run_cycle({'used': [], 'hashes': [], 'cycles': 2}, download=cut)
         self.assertEqual(result['status'], 'offline')
         self.assertNotIn('abc', state['animal']['used'])
+
+
+class AskOwner(unittest.TestCase):
+    cfg = a.settings({})
+
+    def setUp(self):
+        import tempfile
+        from unittest.mock import patch
+        self.tmp = Path(tempfile.mkdtemp())
+        self.patches = [patch.object(a, 'PICKS', self.tmp / 'picks')]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in self.patches:
+            p.stop()
+
+    def option(self, n):
+        clip = self.tmp / f'short{n}.mp4'
+        clip.write_bytes(b'x')
+        return {'file': str(clip), 'sha256': 'h', 'title': f'Clip {n}', 'preview': str(clip), 'seen': 'a dog',
+                'source': {'views': 900_000, 'funny_score': 5, 'laughs': {'comments': 20, 'laughing': 2, 'share': 0.1}}}
+
+    def test_only_near_misses_are_shown_to_the_owner(self):
+        self.assertTrue(a.maybe_funny({'funny_score': 5}, None, self.cfg))
+        self.assertTrue(a.maybe_funny({'funny_score': None}, {'comments': 20, 'laughing': 2, 'share': 0.1}, self.cfg))
+        self.assertFalse(a.maybe_funny({'funny_score': 1}, {'comments': 20, 'laughing': 9, 'share': 0.45}, self.cfg))
+        self.assertFalse(a.maybe_funny({'funny_score': 6}, {'comments': 30, 'laughing': 0, 'share': 0.0}, self.cfg))
+        self.assertFalse(a.maybe_funny({'funny_score': None}, None, self.cfg))
+
+    def test_the_owner_gets_every_option_and_post_buttons(self):
+        sent = {}
+
+        def send(videos, text, offers):
+            sent.update(videos=videos, text=text, offers=offers)
+            return 'sent'
+        pick = a.ask_owner([self.option(1), self.option(2)], 'funny cats', self.cfg, send=send)
+        self.assertEqual(pick['count'], 2)
+        self.assertEqual(len(sent['videos']), 2)
+        self.assertIn('2 of 20 top comments laugh', sent['videos'][0][1])
+        self.assertEqual([o[1]['choice'] for o in sent['offers']], ['1', '2', 'skip'])
+        self.assertIn('Nothing posts until', sent['text'])
+        self.assertTrue((self.tmp / 'picks' / f"{pick['id']}.json").is_file())
+        # Telegram down: nobody was asked, so nothing is left waiting
+        self.assertIsNone(a.ask_owner([self.option(3)], 'q', self.cfg, send=lambda *x: 'failed: Timeout'))
+        self.assertEqual(len(list((self.tmp / 'picks').glob('*.json'))), 1)
+
+    def test_the_chosen_clip_becomes_the_next_post_and_nothing_posts_without_a_choice(self):
+        import json, time
+        from unittest.mock import patch
+        import scheduled_clips
+        pick = a.ask_owner([self.option(1), self.option(2)], 'q', self.cfg, send=lambda *x: 'sent')
+        state = {'uploads': [], 'animal': {'pick': pick}}
+        with patch.object(scheduled_clips, 'WORK', self.tmp), patch.object(scheduled_clips, 'progress', lambda *x: None):
+            self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), 'waiting')
+            self.assertNotIn('ready', state['animal'])
+            (self.tmp / 'picks' / f"{pick['id']}.choice.json").write_text(json.dumps({'choice': '2'}))
+            self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), 'chosen')
+            self.assertEqual(state['animal']['ready']['title'], 'Clip 2')
+            self.assertNotIn('pick', state['animal'])
+            self.assertEqual(list((self.tmp / 'picks').glob('*')), [])
+            # skipped, or no answer in time: dropped, never posted
+            for answer in ('skip', None):
+                pick = a.ask_owner([self.option(3), self.option(4)], 'q', self.cfg, send=lambda *x: 'sent')
+                state = {'uploads': [], 'animal': {'pick': pick}}
+                if answer:
+                    (self.tmp / 'picks' / f"{pick['id']}.choice.json").write_text(json.dumps({'choice': answer}))
+                else:
+                    pick['asked_at'] = time.time() - (self.cfg['pick_wait_hours'] + 1) * 3600
+                self.assertEqual(a.settle_pick(state, state['animal'], self.cfg), answer or 'expired')
+                self.assertNotIn('ready', state['animal'])
+                self.assertNotIn('pick', state['animal'])
