@@ -53,7 +53,7 @@
   "posted_cleanup_hours": 6,
   "niche": "animals",
   "animal_shorts": {
-    "min_views": 1000000,
+    "min_views": 500000,
     "check_minutes": 30
   }
 }

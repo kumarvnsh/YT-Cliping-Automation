@@ -106,6 +106,23 @@ class Animals(unittest.TestCase):
         self.assertIn('caption', a.clean_frame({**clean, 'caption': True, 'marks': 'Sorry Mom, I didnt mean to'}))
         self.assertTrue(a._yes('true') and a._yes(True) and not a._yes('false') and not a._yes(None))
 
+    def test_credit_mode_lets_a_creators_own_caption_through(self):
+        # 29 Nov: the strict caption rule refused every clip for 12 h. In 'credit' mode only text that credits
+        # someone is refused; a handle is still caught as a watermark.
+        clean = {'seen': 'A toddler chats with a beagle.', 'footage': 'real', 'watermark': False, 'marks': ''}
+        own = {**clean, 'caption': True, 'marks': 'Morning conversation between my todler and my doggo'}
+        self.assertIsNotNone(a.clean_frame(own))
+        self.assertIsNone(a.clean_frame(own, 'credit'))
+        self.assertIsNotNone(a.clean_frame({**clean, 'caption': True, 'marks': '@KEVINYAAP'}, 'credit'))
+        self.assertIsNotNone(a.clean_frame({**clean, 'caption': True, 'marks': 'Follow for more'}, 'credit'))
+
+    def test_rank_counts_why_results_were_skipped(self):
+        cfg = a.settings({})
+        drops = {}
+        small, used = video('small', 20_000), video('used', 5_000_000)
+        self.assertEqual(a.rank([small, used], {'used'}, 'OWN', cfg, drops=drops), [])
+        self.assertEqual(drops, {'under min views': 1, 'already used': 1})
+
     def test_sources_reposted_from_tiktok_or_another_creator_are_skipped_before_download(self):
         cfg = a.settings({})
         tok = video('tok', 9_000_000); tok['snippet']['tags'] = ['funny cat', 'tiktok']
@@ -117,7 +134,8 @@ class Animals(unittest.TestCase):
     def test_searches_lean_on_kids_and_pets(self):
         queries = a.settings({})['queries']
         self.assertGreaterEqual(sum(any(k in q for k in ('kid', 'baby', 'toddler')) for q in queries), 10)
-        self.assertFalse(any(w in q for q in queries for w in ('wild', 'goat', 'cow', 'monkey', 'raccoon')))
+        # Owner, 29 Nov: any funny, smart or calming animal now, so wild and farm animals are allowed again.
+        self.assertTrue(any('smart' in q for q in queries) and any('calming' in q for q in queries))
 
 
 class Framing(unittest.TestCase):
@@ -297,3 +315,31 @@ class Gate(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class EmptyCycle(unittest.TestCase):
+    def run_cycle(self, animal, found=()):
+        import tempfile, time
+        from unittest.mock import patch
+        import scheduled_clips
+        tmp = tempfile.mkdtemp()
+        state = {'uploads': [], 'animal': animal}
+        def fake_discover(*_a, drops=None, **_k):
+            drops['under min views'] = 12
+            return 'funny cats', list(found)
+        with patch.object(scheduled_clips, 'WORK', Path(tmp)), patch.object(scheduled_clips, 'progress', lambda *a: None), \
+                patch.object(scheduled_clips, 'read', lambda *a: {}), \
+                patch.object(youtube_rules, 'spacing_wait', lambda *a: None), \
+                patch.object(a, 'footage_library', lambda st: None), patch.object(a, 'discover', fake_discover):
+            return a.cycle(state, {'scan_minutes': 240}, yt=object()), state
+
+    def test_an_empty_cycle_searches_again_after_20_minutes_not_4_hours(self):
+        import time
+        base = {'used': [], 'hashes': [], 'cycles': 5, 'last_cycle_at': time.time() - 30 * 60}
+        result, _ = self.run_cycle(dict(base))
+        self.assertEqual(result['status'], 'cycle_not_due')  # a normal cycle still waits the full 4 h
+        result, state = self.run_cycle({**base, 'empty_since': time.time() - 3600})
+        self.assertEqual(result['status'], 'no_quality_clip')
+        self.assertIn('under min views 12', result['errors'][-1])
+        self.assertEqual(state['animal']['refusals'][-1]['query'], 'funny cats')
+        self.assertIn('empty_since', state['animal'])
