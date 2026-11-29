@@ -353,7 +353,7 @@ class Babies(unittest.TestCase):
         self.assertEqual(a.upload_tags(baby)['categoryId'], a.BABY_CATEGORY)
         self.assertIn('ai', a.real_footage({**baby, 'footage': 'ai'}))
 
-    def test_an_older_kid_or_adult_with_no_animal_is_still_refused(self):
+    def test_an_older_kid_or_adult_with_nothing_funny_is_still_refused(self):
         self.assertIn('no animals', a.real_footage({'seen': 'A young boy waves at a yellow school bus.', 'footage': 'real'}))
 
     def test_baby_with_a_dog_stays_an_animal_clip(self):
@@ -363,8 +363,57 @@ class Babies(unittest.TestCase):
         self.assertIn('#funnybaby', a.description({'seen': 'A baby laughs at bubbles.'}, {'hook': 'Wait', 'hashtags': []}))
 
     def test_baby_searches_are_in_the_mix(self):
-        queries = a.settings({})['queries']
-        self.assertGreaterEqual(sum('baby' in q or 'toddler' in q for q in queries), 15)
+        queries = a.settings({})['kid_queries']
+        self.assertGreaterEqual(sum('baby' in q or 'toddler' in q for q in queries), 12)
+
+
+class KidsAndFails(unittest.TestCase):
+    def test_animals_kids_and_fails_take_equal_turns(self):
+        cfg = a.settings({})
+        groups = [a.search_plan(cfg, n)[0] for n in range(30)]
+        self.assertEqual({g: groups.count(g) for g in set(groups)}, {'animals': 10, 'kids': 10, 'fails': 10})
+        self.assertNotEqual(groups[0], groups[1])  # spread out, not ten animal searches in a row
+
+    def test_each_group_uses_every_one_of_its_queries_before_repeating(self):
+        cfg = a.settings({})
+        fails = [q for g, q, _, _ in (a.search_plan(cfg, n) for n in range(3 * len(cfg['fail_queries']))) if g == 'fails']
+        self.assertEqual(sorted(fails), sorted(cfg['fail_queries']))
+
+    def test_mix_is_configurable_and_a_flat_config_stays_all_animals(self):
+        cfg = {**a.settings({}), 'query_mix': {'animals': 3, 'kids': 1, 'fails': 1}}
+        self.assertEqual(sorted(a.mix_sequence(cfg)), ['animals'] * 3 + ['fails', 'kids'])
+        self.assertEqual(a.mix_sequence({**cfg, 'query_mix': {'animals': 1, 'fails': 0}}), ['animals'])
+        self.assertEqual(a.mix_sequence({'queries': ['x']}), ['animals'])
+
+    def test_a_funny_fail_passes_and_ordinary_people_footage_does_not(self):
+        fail = {'seen': 'A man tries to jump over a fence, trips and lands in the mud.', 'footage': 'real', 'funny': True}
+        self.assertIsNone(a.real_footage(fail))
+        self.assertEqual(a.clip_kind(fail['seen']), 'fail')
+        self.assertEqual(a.upload_tags(fail)['categoryId'], a.BABY_CATEGORY)
+        self.assertIn('#funnyfails', a.description(fail, {'hook': 'Wait', 'hashtags': []}))
+        self.assertIn('no clear funny moment', a.real_footage({**fail, 'funny': False}))
+
+    def test_injury_fails_pass_but_gore_is_refused(self):
+        ouch = {'seen': 'A boy on a skateboard slams into a rail and falls hard.', 'footage': 'real', 'funny': True}
+        self.assertIsNone(a.real_footage(ouch))
+        self.assertEqual(a.clip_kind(ouch['seen']), 'kid')
+        self.assertIn('graphic', a.real_footage({**ouch, 'graphic': True}))
+        self.assertIn('blood', a.real_footage({**ouch, 'seen': ouch['seen'] + ' There is blood on his knee.'}))
+
+    def test_fail_searches_take_compilations_and_animal_searches_do_not(self):
+        cfg = a.settings({})
+        item = video('comp', 9_000_000)
+        item['snippet']['title'] = 'Breaking things fails compilation'
+        self.assertEqual(a.rank([item], set(), 'OWN', cfg), [])
+        loose = {**cfg, 'skip_title_words': [w for w in cfg['skip_title_words'] if w != 'compilation']}
+        self.assertEqual([c['id'] for c in a.rank([item], set(), 'OWN', loose)], ['comp'])
+        self.assertTrue(any('injury' in q for q in cfg['fail_queries']))
+        self.assertTrue(any('break' in q for q in cfg['fail_queries']))
+
+    def test_kid_and_fail_titles_get_their_own_style(self):
+        self.assertIn('failing at things', a.title_style(kind='fail'))
+        self.assertIn('funny and dumb kids', a.title_style(kind='kid'))
+        self.assertIn('NEVER the species', a.title_style())
 
 
 class Offline(unittest.TestCase):
