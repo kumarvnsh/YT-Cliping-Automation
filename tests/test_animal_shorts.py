@@ -598,9 +598,11 @@ class AskOwner(unittest.TestCase):
         pick = a.ask_owner([self.option(1), self.option(2)], 'funny cats', self.cfg, send=send)
         self.assertEqual(pick['count'], 2)
         self.assertEqual(len(sent['videos']), 2)
-        self.assertIn('2 of 20 top comments laugh', sent['videos'][0][1])
+        self.assertEqual(sent['videos'][0][1], '<b>1</b> · Clip 1\n😂 2/20 laughing · funny 5/10 · 900K views')
         self.assertEqual([o[1]['choice'] for o in sent['offers']], ['1', '2', 'skip'])
-        self.assertIn('Nothing posts until', sent['text'])
+        self.assertEqual([o[2] for o in sent['offers']], ['✅ 1', '✅ 2', '⏭ Skip'])
+        self.assertIn('Nothing posts without you', sent['text'])
+        self.assertEqual([a._views(v) for v in (812_000, 1_530_000, 2_000_000, 950)], ['812K', '1.5M', '2M', '950'])
         self.assertTrue((self.tmp / 'picks' / f"{pick['id']}.json").is_file())
         # Telegram down: nobody was asked, so nothing is left waiting
         self.assertIsNone(a.ask_owner([self.option(3)], 'q', self.cfg, send=lambda *x: 'failed: Timeout'))
