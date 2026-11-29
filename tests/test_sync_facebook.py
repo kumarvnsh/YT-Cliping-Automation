@@ -88,3 +88,8 @@ def test_tracked_reels_are_deduplicated_and_linked_to_youtube(tmp_path,monkeypat
     assert result['videos'][0]['youtube_id']=='yt1'
     assert result['videos'][0]['title']=='Creator | GTA 6 | Reaction'
     assert 'private-page-token' not in json.dumps(result)
+
+
+def test_like_and_comment_summaries_are_counts_or_none():
+    assert collector.summary_count({'data':[],'summary':{'total_count':4}})==4
+    assert collector.summary_count({'data':[]}) is None and collector.summary_count(None) is None

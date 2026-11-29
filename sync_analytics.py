@@ -115,6 +115,14 @@ def _sync():
             sync_fb()
     except Exception:
         save(ROOT/'work/dashboard/facebook-health.json',{'status':'error','checked_at':datetime.now(timezone.utc).isoformat()})
+    try:
+        import instagram_shotsnip
+        if instagram_shotsnip.enabled():
+            from sync_instagram import sync as sync_ig
+            sync_ig()
+    except Exception as exc:
+        save(ROOT/'work/dashboard/instagram-health.json',{'status':'error','error':str(exc)[:250],
+            'checked_at':datetime.now(timezone.utc).isoformat()})
     config = json.loads((ROOT / 'channel.json').read_text(encoding='utf-8'))
     snapshot = public_snapshot(config)
     if (ROOT / 'analytics_token.json').exists():
