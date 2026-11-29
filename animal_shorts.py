@@ -20,6 +20,14 @@ import uuid
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / 'work' / 'animals'
 CATEGORY = '15'  # Pets & Animals
+BABY_CATEGORY = '23'  # Comedy: funny baby clips are not pets
+
+
+def upload_tags(meta):
+    """YouTube category and tags for the upload; a baby clip with no animal is filed under Comedy."""
+    if is_baby_clip(meta.get('seen')):
+        return {'categoryId': BABY_CATEGORY, 'tags': ['funny baby', 'funny babies', 'baby', 'Shorts', 'Shotsnip']}
+    return {'categoryId': CATEGORY, 'tags': ['funny animals', 'funny animal video', 'animals', 'Shorts', 'Shotsnip']}
 MAX_SECONDS = 59.0
 
 DEFAULTS = {
@@ -43,7 +51,11 @@ DEFAULTS = {
                 'animals doing weird things', 'calming animal video', 'satisfying animal moments',
                 'cute animal sleeping', 'baby animals cute', 'animal friendship unlikely', 'otter holding hands',
                 'capybara chilling', 'quokka smiling', 'red panda funny', 'penguin funny', 'goat screaming funny',
-                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat'],
+                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat',
+                # Owner (29 Nov): funny baby clips in the mix too (real babies and toddlers, no animal needed).
+                'funny baby', 'funny babies', 'baby laughing', 'baby reaction funny', 'toddler funny moments',
+                'baby first taste lemon', 'baby dancing', 'toddler being dramatic', 'baby fails', 'twins funny',
+                'baby vs mirror', 'toddler logic', 'baby sneezing funny', 'toddler tantrum funny'],
     'search_orders': ['viewCount', 'relevance'],  # alternate, so it is not always the same most-viewed few
     'min_views': 500_000,  # owner, 29 Nov: 1M left too few candidates
     # Quality: a reupload farm's clip has views but few likes. Below this like share it is skipped (when likes show).
@@ -267,14 +279,15 @@ def describe_clip(src, model, frames=4):
         response = requests.post('http://127.0.0.1:11434/api/generate', json={
             'model': model, 'images': images, 'stream': False, 'keep_alive': '60s', 'format': 'json',
             'prompt': ('These are frames, in order, from one short funny video. Reply with ONLY a JSON object:\n'
-                       '{"what": "at most 3 sentences: which animals or characters, what they do, and the funny '
+                       '{"what": "at most 3 sentences: which animals, babies, kids or characters, what they do, and the funny '
                        'moment. Plain facts only.",\n'
-                       ' "footage": "real" if this is real camera footage of real animals; "cartoon" if it is a '
+                       ' "footage": "real" if this is real camera footage of real animals or real babies and kids; "cartoon" if it is a '
                        'drawn, 2D or 3D animation (Pixar-like characters, big glossy eyes, toy-like colours); "ai" if '
                        'it looks AI-generated (too smooth, melting details, impossible scenes, an animal far '
                        'bigger than real life or made of grass, plants, food or another material); "object" if the '
-                       'only animal is a statue, sculpture, toy, costume, inflatable or plush; "game" if it is a '
-                       'video game. Answer "real" ONLY for a living animal filmed with a camera.",\n'
+                       'only animal is a statue, sculpture, toy, costume, inflatable or plush, or the only baby is a doll; '
+                       '"game" if it is a video game. Answer "real" ONLY for a living animal or a real baby or child '
+                       'filmed with a camera.",\n'
                        ' "watermark": true if ANY frame shows a watermark or logo burned into the video (TikTok, '
                        'Instagram, CapCut, Kwai or any app or channel logo, often small and semi-transparent in a '
                        'corner or moving around), or an @username, channel name or website written on the video; '
@@ -339,9 +352,25 @@ def real_footage(look):
     fake = synthetic_words(look.get('seen', ''))  # the model said "animated" or "cartoon" in its own words
     if fake:
         return f"not real footage ({', '.join(fake)}): {look.get('seen', '')[:100]}"
-    if not shows_animals(look.get('seen')):
-        return 'no animals in the clip: ' + look.get('seen', '')[:120]
+    if not shows_animals(look.get('seen')) and not shows_babies(look.get('seen')):
+        return 'no animals or babies in the clip: ' + look.get('seen', '')[:120]
     return None
+
+
+# Babies and toddlers only: a clip of an older kid or an adult with no animal is still refused (the 28 Nov
+# school-bus clip of a boy waving must not pass as a "baby clip").
+BABY_WORDS = set('''baby babies infant infants toddler toddlers newborn newborns twins'''.split())
+
+
+def shows_babies(seen):
+    """True when the vision model saw a baby, toddler or kid (owner, 29 Nov: funny baby clips are in the mix)."""
+    found = {w for w in re.findall(r"[a-z]+", str(seen or '').casefold())}
+    return bool(found & BABY_WORDS)
+
+
+def is_baby_clip(seen):
+    """A clip with babies or kids and no animal: written, tagged and filed as a funny baby clip."""
+    return bool(seen) and shows_babies(seen) and not shows_animals(seen)
 
 
 # Shotsnip titles stay broad ("funny animal clips", "ragebaiting pets"), never naming the species or a narrow
@@ -366,8 +395,24 @@ TITLE_EXAMPLES = [
 ]
 
 
-def title_style(rng=None):
+BABY_TITLE_EXAMPLES = [
+    'This baby has zero chill 😭', 'Toddlers are a different species', 'The little one said NO',
+    'Babies testing their parents patience', 'Who taught this baby that', 'This kid is running the house',
+    'Baby logic is undefeated', 'He was not ready for that 😂',
+]
+
+
+def title_style(rng=None, baby=False):
     import random
+    if baby:
+        examples = (rng or random).sample(BABY_TITLE_EXAMPLES, 4)
+        return (
+            '"title": "a broad, catchy scroll-stopping title, 25-60 chars, in the style of a channel that posts funny '
+            'baby and toddler clips: say this baby, the little one, toddlers, this kid, no names and no narrow '
+            'details of the clip; carry it with an energy word or a punchline about the vibe of THIS clip (style '
+            'only, never copy these: ' + ' / '.join(examples) + '), max one emoji at the end, NOT the source '
+            'title, no hashtags, and sharing no phrase with the recent or refused titles listed above"'
+        )
     examples = (rng or random).sample(TITLE_EXAMPLES, 4)
     return (
         '"title": "a broad, catchy scroll-stopping title, 25-60 chars, in the style of a channel that posts funny '
@@ -387,17 +432,18 @@ def twist_prompt(c, avoid=(), refused=()):
         recent += ('Titles you already wrote for this clip that were REFUSED (write something with completely '
                    'different words, not the same line with another emoji):\n'
                    + '\n'.join(f'- {t}' for t in refused) + '\n')
+    baby = is_baby_clip(c.get('seen'))
     return (
         "You are the writer for Shotsnip, a Shorts channel that re-shares viral funny clips of real pets "
-        "(cats, dogs and other pets, often with kids), full screen with one short line of text.\n"
+        "(cats, dogs and other pets, often with kids) and funny babies, full screen with one short line of text.\n"
         f"{seen}Source title: {c['title']}\nSource description: {c['description'][:300]}\n"
         f"Tags: {', '.join(c['tags'][:12])}\n{recent}\n"
         "Base the hook on what happens. Reply with ONLY a JSON object:\n"
-        '{' + title_style() + ',\n'
+        '{' + title_style(baby=baby) + ',\n'
         ' "hook": "2 to 6 words of on-screen text shown at the bottom of the video for the first seconds: a '
         'teaser that makes people keep watching without spoiling the moment, e.g. Wait for it... / He was so '
         'confident / Nobody expected this",\n'
-        ' "hashtags": ["3 to 5 hashtags like #funnyanimals"]}'
+        ' "hashtags": ["3 to 5 hashtags like ' + ('#funnybaby' if baby else '#funnyanimals') + '"]}'
     )
 
 
@@ -468,7 +514,8 @@ def write_twist(c, ask=None, tries=5, avoid=(), check=None):
 
 def description(c, twist):
     """Hook, then hashtags. No source credit, by the owner's choice."""
-    tags = ' '.join(dict.fromkeys(['#funnyanimals'] + twist['hashtags'] + ['#shorts']))
+    lead = '#funnybaby' if is_baby_clip(c.get('seen')) else '#funnyanimals'
+    tags = ' '.join(dict.fromkeys([lead] + twist['hashtags'] + ['#shorts']))
     return f"{twist['hook']}\n\n{tags}"
 
 
@@ -476,7 +523,7 @@ def current_description(meta):
     """The description to send now. Clips rendered before a layout change are rebuilt from their twist, so a
     clip waiting in the queue goes out with today's layout rather than the one saved when it was cut."""
     if meta.get('twist') and (meta.get('source') or {}).get('channel'):
-        return description(meta['source'], meta['twist'])
+        return description({**meta['source'], 'seen': meta.get('seen', '')}, meta['twist'])
     return meta.get('description', '')
 
 
@@ -862,8 +909,7 @@ def crosspost_facebook(record, state):
 def insert(yt, video, meta, privacy):
     from googleapiclient.http import MediaFileUpload
     return yt.videos().insert(part='snippet,status', body={
-        'snippet': {'title': meta['title'][:100], 'description': current_description(meta), 'categoryId': CATEGORY,
-                    'tags': ['funny animals', 'funny animal video', 'animals', 'Shorts', 'Shotsnip']},
+        'snippet': {'title': meta['title'][:100], 'description': current_description(meta), **upload_tags(meta)},
         'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False}},
         media_body=MediaFileUpload(str(video), mimetype='video/mp4', resumable=True)).execute(num_retries=0)['id']
 
@@ -925,8 +971,7 @@ def upload_private(yt, video, meta, digest, state, animal, c):
     sc.progress(state, 'uploading', 'Uploading privately for YouTube\'s copyright check')
     try:
         result = yt.videos().insert(part='snippet,status', body={
-            'snippet': {'title': meta['title'][:100], 'description': current_description(meta), 'categoryId': CATEGORY,
-                        'tags': ['funny animals', 'funny animal video', 'animals', 'Shorts', 'Shotsnip']},
+            'snippet': {'title': meta['title'][:100], 'description': current_description(meta), **upload_tags(meta)},
             'status': {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False}},
             media_body=MediaFileUpload(str(video), mimetype='video/mp4', resumable=True)).execute(num_retries=0)
     except Exception as exc:

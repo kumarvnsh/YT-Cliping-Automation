@@ -343,3 +343,25 @@ class EmptyCycle(unittest.TestCase):
         self.assertIn('under min views 12', result['errors'][-1])
         self.assertEqual(state['animal']['refusals'][-1]['query'], 'funny cats')
         self.assertIn('empty_since', state['animal'])
+
+
+class Babies(unittest.TestCase):
+    def test_a_real_baby_clip_passes_without_an_animal(self):
+        baby = {'seen': 'A toddler tastes a lemon and makes a sour face.', 'footage': 'real'}
+        self.assertIsNone(a.real_footage(baby))
+        self.assertTrue(a.is_baby_clip(baby['seen']))
+        self.assertEqual(a.upload_tags(baby)['categoryId'], a.BABY_CATEGORY)
+        self.assertIn('ai', a.real_footage({**baby, 'footage': 'ai'}))
+
+    def test_an_older_kid_or_adult_with_no_animal_is_still_refused(self):
+        self.assertIn('no animals', a.real_footage({'seen': 'A young boy waves at a yellow school bus.', 'footage': 'real'}))
+
+    def test_baby_with_a_dog_stays_an_animal_clip(self):
+        seen = 'A baby giggles while a dog licks her face.'
+        self.assertFalse(a.is_baby_clip(seen))
+        self.assertEqual(a.upload_tags({'seen': seen})['categoryId'], a.CATEGORY)
+        self.assertIn('#funnybaby', a.description({'seen': 'A baby laughs at bubbles.'}, {'hook': 'Wait', 'hashtags': []}))
+
+    def test_baby_searches_are_in_the_mix(self):
+        queries = a.settings({})['queries']
+        self.assertGreaterEqual(sum('baby' in q or 'toddler' in q for q in queries), 15)
