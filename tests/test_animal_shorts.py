@@ -589,6 +589,17 @@ class AskOwner(unittest.TestCase):
         self.assertFalse(a.maybe_funny({'funny_score': 6}, {'comments': 30, 'laughing': 0, 'share': 0.0}, self.cfg))
         self.assertFalse(a.maybe_funny({'funny_score': None}, None, self.cfg))
 
+    def test_each_preview_carries_its_own_number(self):
+        from unittest.mock import patch
+        drawn = []
+        with patch.object(a, 'numbered_preview', lambda clip, n, folder: drawn.append(n) or Path(f'pick{n}.mp4')):
+            sent = {}
+            a.ask_owner([self.option(1), self.option(2), self.option(3)], 'q', self.cfg,
+                        send=lambda videos, text, offers: sent.update(videos=videos) or 'sent')
+        self.assertEqual(drawn, [1, 2, 3])
+        self.assertEqual([str(v[0]) for v in sent['videos']], ['pick1.mp4', 'pick2.mp4', 'pick3.mp4'])
+        self.assertIn('{number}', a.NUMBER_ASS)
+
     def test_the_owner_gets_every_option_and_post_buttons(self):
         sent = {}
 
