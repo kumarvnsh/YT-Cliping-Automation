@@ -297,3 +297,33 @@ class Gate(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RetrySoon(unittest.TestCase):
+    def run_cycle(self, animal):
+        import tempfile, time
+        from unittest.mock import patch
+        import scheduled_clips
+        tmp = tempfile.mkdtemp()
+        state = {'uploads': [], 'animal': animal}
+        with patch.object(scheduled_clips, 'WORK', Path(tmp)), patch.object(scheduled_clips, 'progress', lambda *x: None), \
+                patch.object(scheduled_clips, 'read', lambda *x, **k: {}), \
+                patch.object(a, 'discover', lambda *x, **k: ('funny cats', [])), \
+                patch.object(a, 'footage_library', lambda st: None), \
+                patch.object(youtube_rules, 'spacing_wait', lambda *x: None):
+            return a.cycle(state, {'scan_minutes': 240}, yt=object()), state
+
+    def test_a_cycle_with_nothing_usable_looks_again_in_20_minutes(self):
+        import time
+        result, state = self.run_cycle({'used': [], 'hashes': [], 'cycles': 0})
+        self.assertEqual(result['status'], 'no_quality_clip')
+        self.assertAlmostEqual(state['animal']['retry_at'], time.time() + 20 * 60, delta=5)
+        early, _ = self.run_cycle({**state['animal']})
+        self.assertEqual(early['status'], 'cycle_not_due')
+        due = {**state['animal'], 'retry_at': time.time() - 1}
+        again, after = self.run_cycle(due)
+        self.assertEqual(again['status'], 'no_quality_clip')  # ran well before the 4-hour scan_minutes
+        self.assertGreater(after['animal']['retry_at'], time.time())
+
+    def test_view_floor_is_500k(self):
+        self.assertEqual(a.DEFAULTS['min_views'], 500_000)

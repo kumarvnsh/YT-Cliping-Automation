@@ -37,7 +37,8 @@ DEFAULTS = {
                 'funny gecko', 'gecko licking eye', 'gecko screaming', 'pet lizard funny', 'bearded dragon funny',
                 'funny pet frog', 'funny hedgehog', 'funny ferret'],
     'search_orders': ['viewCount', 'relevance'],  # alternate, so it is not always the same most-viewed few
-    'min_views': 1_000_000,
+    'min_views': 500_000,         # owner (29 Nov): 1M left too few candidates; 12+ hours without a post
+    'retry_minutes': 20,          # owner (29 Nov): a cycle that finds nothing usable tries again this soon
     # Quality: a reupload farm's clip has views but few likes. Below this like share it is skipped (when likes show).
     'min_like_ratio': 0.01,
     # Recycled formats, not a funny moment of their own: ranking/tier-list edits and compilations cut to a Short.
@@ -726,13 +727,16 @@ def cycle(state, config, run_now=False, yt=None):
                 'facebook': (record.get('facebook') or {}).get('status')}
 
     # 2. make the next clip, when a cycle is due
-    if not run_now and time.time() - animal.get('last_cycle_at', 0) < config.get('scan_minutes', 240) * 60:
+    retry_at = animal.get('retry_at')
+    retry_due = bool(retry_at) and time.time() >= retry_at
+    if not run_now and not retry_due and time.time() - animal.get('last_cycle_at', 0) < config.get('scan_minutes', 240) * 60:
         return {'status': 'cycle_not_due'}
     wait = youtube_rules.spacing_wait(state, config)
     lead = cfg['check_minutes'] + 60 if cfg['private_first'] else cfg['ready_lead_minutes']
     if wait and not run_now and wait - time.time() > lead * 60:
         return {'status': 'cycle_not_due', 'until': wait}
     animal['last_cycle_at'] = time.time()
+    animal.pop('retry_at', None)
     number = animal['cycles']
     animal['cycles'] = number + 1
     sc.progress(state, 'scanning', 'Looking for the best funny animal Shorts not posted yet')
@@ -795,8 +799,10 @@ def cycle(state, config, run_now=False, yt=None):
         animal['ready'] = {'file': str(video), 'sha256': digest, 'source': source, 'title': meta['title'][:100]}
         sc.save(sc.WORK / 'state.json', state)
         return publish_ready(yt, state, config, animal)
+    if cfg['retry_minutes']:  # nothing usable: look again soon instead of waiting a whole scan_minutes
+        animal['retry_at'] = time.time() + cfg['retry_minutes'] * 60
     sc.save(sc.WORK / 'state.json', state)
-    sc.progress(state, 'queued', f'No usable Short for "{query}" this cycle')
+    sc.progress(state, 'queued', f'No usable Short for "{query}" this cycle; trying again in {cfg["retry_minutes"]} min')
     return {'status': 'no_quality_clip', 'query': query, 'errors': errors[-5:]}
 
 
