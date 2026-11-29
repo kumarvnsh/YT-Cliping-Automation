@@ -7,6 +7,12 @@ import facebook_shotsnip as fb
 
 ROOT=Path(__file__).resolve().parent
 REEL_METRICS=('fb_reels_total_plays','blue_reels_play_count','fb_reels_replay_count')
+ENGAGEMENT='likes.summary(true).limit(0),comments.summary(true).limit(0)'
+
+
+def summary_count(value):
+    count=(value or {}).get('summary',{}).get('total_count') if isinstance(value,dict) else None
+    return count if isinstance(count,int) and count>=0 else None
 
 
 def metric_values(report):
@@ -65,8 +71,15 @@ def sync():
         'view_definition':'Reel plays include initial plays and replays. Initial plays exclude replays. These are not three-second views or unique viewers.',
         'window_view_definition':'Page video views: plays of at least 3 seconds, over the reported daily window; differs from Reel plays.'}
     ids={}; after=None
+    fields='id,title,description,created_time,permalink_url,'+ENGAGEMENT
     for _ in range(4):
-        response=get(cfg['page_id']+'/videos',fields='id,title,description,created_time,permalink_url',limit=50,after=after)
+        try:response=get(cfg['page_id']+'/videos',fields=fields,limit=50,after=after)
+        except RuntimeError as exc:
+            if fields.endswith(ENGAGEMENT):
+                # Likes and comments are a bonus; never lose the play counts over them.
+                fields=fields[:-len(ENGAGEMENT)-1];result['errors'].append('Likes and comments unavailable: '+str(exc))
+                response=get(cfg['page_id']+'/videos',fields=fields,limit=50,after=after)
+            else:raise
         for row in response.get('data',[]): ids[row['id']]=row
         after=response.get('paging',{}).get('cursors',{}).get('after')
         if not response.get('paging',{}).get('next') or not after: break
@@ -90,6 +103,7 @@ def sync():
     for video in ids.values():
         video['title']=video.get('title') or (video.get('description') or '').split('\n')[0] or 'Shotsnip Reel '+video['id']
         video.pop('description',None)
+        video['likes']=summary_count(video.get('likes'));video['comments']=summary_count(video.get('comments'))
         row=video_metrics(get,video)
         row['created_time_source']='meta' if video['id'] in meta_created_ids else 'unverified'
         row['checked_at']=now.isoformat()
