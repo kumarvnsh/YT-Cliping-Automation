@@ -650,7 +650,7 @@ def describe_clip(src, model, frames=8, title='', fallback=None):
     from commentary import media_seconds
     from live_clipper import ffmpeg
     empty = {'seen': '', 'footage': '', 'watermark': False, 'caption': False, 'marks': '', 'funny': None,
-             'funny_score': None, 'punchline': '', 'graphic': False}
+             'funny_score': None, 'punchline': '', 'graphic': False, 'caption_where': set()}
     try:
         seconds = media_seconds(src)
         images = []
@@ -682,6 +682,8 @@ def describe_clip(src, model, frames=8, title='', fallback=None):
                   ' "caption": true if ANY frame has words added on top of the video by an editor (a caption, '
                   'subtitle, quote, meme text or title in any language); false if the only text is part of the '
                   'real scene, such as a sign, a label or a T-shirt,\n'
+                  ' "caption_where": where that added text sits in the frame: "top", "middle", "bottom", '
+                  '"top and bottom", or "none" when there is no added text,\n'
                   ' "punchline": "one sentence: the exact moment that makes people laugh, or empty if none",\n'
                   ' "funny_score": 0 to 10, how hard a stranger scrolling Shorts would laugh. 0-2: nothing funny '
                   'happens (a baby photoshoot, a pet sitting or sleeping, a cute animal, a calm or pretty scene, '
@@ -717,9 +719,28 @@ def describe_clip(src, model, frames=8, title='', fallback=None):
                 'watermark': bool(mark or brand_marks(marks)), 'caption': _yes(data.get('caption')), 'marks': marks,
                 'funny': _yes(data.get('funny')) if 'funny' in data else None, 'graphic': _yes(data.get('graphic')),
                 'funny_score': _score(data.get('funny_score')),
+                'caption_where': text_spots(data.get('caption_where')) if _yes(data.get('caption')) else set(),
                 'punchline': ' '.join(str(data.get('punchline') or '').split())[:200]}
     except Exception:
         return empty
+
+
+def text_spots(where):
+    """{'top', 'middle', 'bottom'} from the vision model's answer; {'unknown'} when it gave none it can name."""
+    found = {w for w in ('top', 'middle', 'bottom') if w in str(where or '').casefold()}
+    return found or {'unknown'}
+
+
+def hook_place(look):
+    """Where our short line goes so it never covers the creator's own burned-in text (owner, 30 Nov: on the cat
+    clip both texts sat on top of each other and neither could be read). 'bottom' as usual, 'top' when the
+    creator's text is at the bottom, None (no line at all) when both spots are taken or we cannot tell where."""
+    spots = look.get('caption_where') or set()
+    if not look.get('caption') or not spots or spots == {'middle'}:
+        return 'bottom'
+    if 'unknown' in spots or {'top', 'bottom'} <= spots:
+        return None
+    return 'top' if 'bottom' in spots else 'bottom'
 
 
 def _score(value):
@@ -1017,19 +1038,22 @@ def _stamp(seconds):
 # sits just above that band, centered, with side margins wide enough to clear the button rail.
 TEXT_BOTTOM_MARGIN = 470
 TEXT_SIDE_MARGIN = 150
+TEXT_TOP_MARGIN = 260  # below the Shorts/Reels top bar, used when the creator's own text is at the bottom
 
 
-def overlay_ass(twist, duration, caption_seconds=5):
-    """One short line at the bottom center for the opening seconds, fading out. None when there is no text."""
-    if not caption_seconds or not twist.get('hook'):
+def overlay_ass(twist, duration, caption_seconds=5, place='bottom'):
+    """One short line at the bottom center (or top center, see hook_place) for the opening seconds, fading out.
+    None when there is no text."""
+    if not caption_seconds or not twist.get('hook') or place is None:
         return None
+    align, margin = (8, TEXT_TOP_MARGIN) if place == 'top' else (2, TEXT_BOTTOM_MARGIN)
     end = min(duration, float(caption_seconds))
     head = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n'
             'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, '
             'Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, '
             'Alignment, MarginL, MarginR, MarginV, Encoding\n'
-            f'Style: Hook,Arial Black,64,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,6,3,2,'
-            f'{TEXT_SIDE_MARGIN},{TEXT_SIDE_MARGIN},{TEXT_BOTTOM_MARGIN},1\n\n'
+            f'Style: Hook,Arial Black,64,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,6,3,{align},'
+            f'{TEXT_SIDE_MARGIN},{TEXT_SIDE_MARGIN},{margin},1\n\n'
             '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
     return head + f"Dialogue: 1,{_stamp(0)},{_stamp(end)},Hook,,0,0,0,,{{\\fad(150,400)}}{_ass_escape(twist['hook'])}\n"
 
@@ -1129,13 +1153,13 @@ def framing(src, seconds):
     return fill_filter(width, height, center), {'mode': mode, 'center': round(center, 3), 'source': [width, height]}
 
 
-def render(src, twist, folder, caption_seconds=5):
+def render(src, twist, folder, caption_seconds=5, place='bottom'):
     """1080x1920 full screen: the clip cropped to fill 9:16, its own sound, and one bottom-center line of text."""
     from commentary import media_seconds
     from live_clipper import ffmpeg
     duration = min(media_seconds(src), MAX_SECONDS)
     fill, frame_info = framing(src, duration)
-    ass = overlay_ass(twist, duration, caption_seconds)
+    ass = overlay_ass(twist, duration, caption_seconds, place)
     chain = f'[0:v]{fill},fps=30,setsar=1'
     if ass:
         (folder / 'overlay.ass').write_text(ass, encoding='utf-8')
@@ -1386,7 +1410,7 @@ def cycle(state, config, run_now=False, yt=None):
                 raise RuntimeError(unfunny)
             twist = write_twist(c, avoid=youtube_rules.recent_titles(state, ROOT, 8)[-8:],
                                 check=lambda t: youtube_rules.title_problem(t, source, state, config, ROOT))
-            video, duration, frame_info = render(src, twist, folder, cfg['caption_seconds'])
+            video, duration, frame_info = render(src, twist, folder, cfg['caption_seconds'], hook_place(look))
             if unsure:  # not sure it is funny: keep it for the owner to choose on Telegram, never post it alone
                 meta = {'seen': c.get('seen', ''), 'footage': look['footage'], 'marks': look.get('marks', ''),
                         'framing': frame_info, 'title': twist['title'], 'description': description(c, twist),

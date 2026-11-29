@@ -338,6 +338,23 @@ class Twist(unittest.TestCase):
         self.assertIsNone(a.overlay_ass(twist, duration=8.0, caption_seconds=0))
         self.assertNotIn('voice_line', a.twist_prompt(SOURCE))
 
+    def test_our_line_moves_off_the_creators_own_text(self):
+        twist = a.clean_twist(self.good, SOURCE)
+
+        def align(place):
+            ass = a.overlay_ass(twist, 8.0, 5, place)
+            return ass and next(l for l in ass.splitlines() if l.startswith('Style: Hook')).split(',')[18]
+        look = {'caption': True}
+        self.assertEqual(a.hook_place({'caption': False, 'caption_where': set()}), 'bottom')
+        self.assertEqual(a.hook_place({**look, 'caption_where': a.text_spots('bottom')}), 'top')
+        self.assertEqual(a.hook_place({**look, 'caption_where': a.text_spots('top')}), 'bottom')
+        self.assertEqual(a.hook_place({**look, 'caption_where': a.text_spots('middle')}), 'bottom')
+        self.assertIsNone(a.hook_place({**look, 'caption_where': a.text_spots('top and bottom')}))
+        self.assertIsNone(a.hook_place({**look, 'caption_where': a.text_spots('')}))  # cannot tell: no line
+        self.assertEqual(align('top'), '8')
+        self.assertEqual(align('bottom'), '2')
+        self.assertIsNone(a.overlay_ass(twist, 8.0, 5, None))
+
 
 class Facebook(unittest.TestCase):
     def test_published_short_is_cross_posted_with_its_description(self):
