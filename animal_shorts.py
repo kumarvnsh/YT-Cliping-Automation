@@ -423,6 +423,12 @@ def _html(text):
     return escape(str(text or ''))
 
 
+def _views(n):
+    """812000 -> 812K, 1530000 -> 1.5M."""
+    n = int(n or 0)
+    return f'{n / 1e6:.1f}'.rstrip('0').rstrip('.') + 'M' if n >= 1_000_000 else f'{n // 1000}K' if n >= 1000 else str(n)
+
+
 def ask_owner(options, query, cfg, send=None):
     """Write a pick request and send the clips to the owner's Telegram with Post 1 / 2 / 3 / Skip buttons.
 
@@ -434,17 +440,17 @@ def ask_owner(options, query, cfg, send=None):
     record = {'id': pick_id, 'query': query, 'created_at': time.time(), 'options': options}
     request.write_text(__import__('json').dumps(record, indent=2, ensure_ascii=False), encoding='utf-8')
     videos = []
-    for n, o in enumerate(options, 1):
+    for n, o in enumerate(options, 1):  # one short line per clip: the album shows the caption under each video
         laughs = o['source'].get('laughs') or {}
-        said = (f"{laughs['laughing']} of {laughs['comments']} top comments laugh" if laughs else 'comments off')
+        said = f"😂 {laughs['laughing']}/{laughs['comments']} laughing" if laughs else '😂 comments off'
         score = o['source'].get('funny_score')
-        videos.append((Path(o['preview']), f"<b>{n}. {_html(o['title'])}</b>\n{_html(o.get('punchline') or o.get('seen', '')[:160])}\n"
-                       f"Funny score {score if score is not None else '?'}/10, {said}, "
-                       f"{o['source'].get('views', 0):,} views"))
-    text = ("🐾 <b>Shotsnip is not sure these are funny enough.</b>\nWhich one should go out? Nothing posts until "
-            f"you choose. If you do not answer in {cfg['pick_wait_hours']} hours they are dropped.")
-    offers = [('shotsnip_pick', {'id': pick_id, 'choice': str(n)}, f'✅ Post {n}') for n in range(1, len(options) + 1)]
-    offers.append(('shotsnip_pick', {'id': pick_id, 'choice': 'skip'}, '⏭ Skip all'))
+        score = f'{score:g}' if isinstance(score, (int, float)) else '?'
+        videos.append((Path(o['preview']), f"<b>{n}</b> · {_html(o['title'])}\n{said} · funny {score}/10 · "
+                       f"{_views(o['source'].get('views', 0))} views"))
+    text = (f"🐾 <b>Shotsnip pick</b> · {len(options)} clips I'm not sure are funny\n"
+            f"Tap one to post it in the next slot. Nothing posts without you. Expires in {cfg['pick_wait_hours']} h.")
+    offers = [('shotsnip_pick', {'id': pick_id, 'choice': str(n)}, f'✅ {n}') for n in range(1, len(options) + 1)]
+    offers.append(('shotsnip_pick', {'id': pick_id, 'choice': 'skip'}, '⏭ Skip'))
     if send is None:
         tc = telegram(cfg)
         if tc is None:
