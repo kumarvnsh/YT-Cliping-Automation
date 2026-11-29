@@ -23,10 +23,17 @@ CATEGORY = '15'  # Pets & Animals
 BABY_CATEGORY = '23'  # Comedy: funny baby clips are not pets
 
 
+PEOPLE_TAGS = {'baby': ['funny baby', 'funny babies', 'baby', 'Shorts', 'Shotsnip'],
+               'kid': ['funny kids', 'kids being kids', 'funny kid', 'Shorts', 'Shotsnip'],
+               'fail': ['funny fails', 'fails', 'fail', 'funny', 'Shorts', 'Shotsnip']}
+LEAD_TAG = {'animal': '#funnyanimals', 'baby': '#funnybaby', 'kid': '#funnykids', 'fail': '#funnyfails'}
+
+
 def upload_tags(meta):
-    """YouTube category and tags for the upload; a baby clip with no animal is filed under Comedy."""
-    if is_baby_clip(meta.get('seen')):
-        return {'categoryId': BABY_CATEGORY, 'tags': ['funny baby', 'funny babies', 'baby', 'Shorts', 'Shotsnip']}
+    """YouTube category and tags for the upload; a clip with no animal (babies, kids, fails) is filed under Comedy."""
+    kind = clip_kind(meta.get('seen'))
+    if kind != 'animal':
+        return {'categoryId': BABY_CATEGORY, 'tags': PEOPLE_TAGS[kind]}
     return {'categoryId': CATEGORY, 'tags': ['funny animals', 'funny animal video', 'animals', 'Shorts', 'Shotsnip']}
 MAX_SECONDS = 59.0
 
@@ -51,18 +58,35 @@ DEFAULTS = {
                 'animals doing weird things', 'calming animal video', 'satisfying animal moments',
                 'cute animal sleeping', 'baby animals cute', 'animal friendship unlikely', 'otter holding hands',
                 'capybara chilling', 'quokka smiling', 'red panda funny', 'penguin funny', 'goat screaming funny',
-                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat',
-                # Owner (29 Nov): funny baby clips in the mix too (real babies and toddlers, no animal needed).
-                'funny baby', 'funny babies', 'baby laughing', 'baby reaction funny', 'toddler funny moments',
-                'baby first taste lemon', 'baby dancing', 'toddler being dramatic', 'baby fails', 'twins funny',
-                'baby vs mirror', 'toddler logic', 'baby sneezing funny', 'toddler tantrum funny'],
+                'wild animal funny moment', 'animal brainrot', 'cat meme real', 'dog meme real', 'chipi chipi cat'],
+    # Owner (29 Nov): Shotsnip also posts funny and dumb kids and people failing at things. Each search comes from
+    # one group, and query_mix says how often each group gets a turn. The owner chose an equal split.
+    'query_mix': {'animals': 1, 'kids': 1, 'fails': 1},
+    'kid_queries': ['funny baby', 'funny babies', 'baby laughing', 'baby reaction funny', 'toddler funny moments',
+                    'baby first taste lemon', 'baby dancing', 'toddler being dramatic', 'baby fails', 'twins funny',
+                    'baby vs mirror', 'toddler logic', 'baby sneezing funny', 'toddler tantrum funny',
+                    'funny kids', 'dumb kid moments', 'kids being kids funny', 'kid logic funny', 'kid fails funny',
+                    'kids say the funniest things', 'kid caught lying funny', 'little kid reaction funny',
+                    'kids dancing funny', 'brother and sister funny', 'kid tries food first time',
+                    'kid outsmarts parents', 'toddler argues with mom'],
+    # Owner (29 Nov): injury fails and breaking-things fails are in too. Only graphic clips are refused (blood, a
+    # wound, someone lying still), since YouTube age-restricts those and an age-restricted Short gets no reach.
+    'fail_queries': ['funny fails', 'people fail funny', 'epic fail funny', 'instant regret funny',
+                     'expectation vs reality funny', 'cooking fail funny', 'dance fail funny', 'wedding fail funny',
+                     'gym fail funny', 'diy fail funny', 'trying to look cool fail', 'magic trick fail',
+                     'dad fails funny', 'pool fail funny', 'slip fail funny', 'office fail funny',
+                     'cake fail funny', 'people being dumb funny', 'fail of the day', 'when you try to be smart fail',
+                     'injury fails', 'painful fails', 'that had to hurt', 'skateboard fail', 'bike fail funny',
+                     'trampoline fail', 'breaking things fail', 'he broke it instantly', 'expensive fail',
+                     'smashing things funny', 'broke the tv fail', 'oops i broke it', 'glass breaking fail'],
     'search_orders': ['viewCount', 'relevance'],  # alternate, so it is not always the same most-viewed few
     'min_views': 500_000,  # owner, 29 Nov: 1M left too few candidates
     # Quality: a reupload farm's clip has views but few likes. Below this like share it is skipped (when likes show).
     'min_like_ratio': 0.01,
     # Recycled formats, not a funny moment of their own: ranking/tier-list edits and compilations cut to a Short.
     'skip_title_words': ['ranking', 'ranked', 'tier list', 'top 10', 'top 5', 'compilation', 'part 2', 'part 3',
-                         'minecraft', 'roblox', 'beamng', 'ai generated', 'stick figure'],
+                         'minecraft', 'roblox', 'beamng', 'ai generated', 'stick figure',
+                         'died', 'death'],
     'recent_channel_gap': 15,     # never take a creator again within their last 15 animal uploads
     'max_source_seconds': 60,
     'private_first': False,       # owner (24 Nov): upload straight to public in its slot; owner handles claims
@@ -71,7 +95,7 @@ DEFAULTS = {
     'windows_days': [0, 30, 7],   # rotate: all-time, last 30 days, last 7 days (0 = all time)
     'max_channel_subscribers': 5_000_000,  # big media channels Content-ID everything; their clips only get blocked
     'skip_channels': [],
-    'long_form_every': 3,         # every 3rd cycle clips the most-replayed moment of a long compilation (0 = never)
+    'long_form_every': 3,         # every 3rd turn of each group clips the most-replayed moment of a long compilation (0 = never)
     'long_min_views': 500_000,
     'long_clip_seconds': 30,
     'vision_model': 'qwen3-vl:4b-instruct',
@@ -114,6 +138,45 @@ def query_plan(cfg, cycle):
     rnd, slot = divmod(cycle, len(queries))
     random.Random(rnd).shuffle(queries)
     return queries[slot], windows[rnd % len(windows)], orders[(rnd + slot) % len(orders)]
+
+
+GROUP_QUERIES = {'animals': 'queries', 'kids': 'kid_queries', 'fails': 'fail_queries'}
+
+
+def mix_sequence(cfg):
+    """One round of search groups, spread out evenly by weight (3:1:1 gives animals, kids, animals, fails, animals).
+    A group with no weight or no queries never gets a turn; with no mix at all every search is an animal search."""
+    from math import gcd
+    from functools import reduce
+    mix = {g: int(w) for g, w in (cfg.get('query_mix') or {'animals': 1}).items()
+           if g in GROUP_QUERIES and int(w or 0) > 0 and cfg.get(GROUP_QUERIES[g])}
+    if not mix:
+        return ['animals']
+    step = reduce(gcd, mix.values())
+    mix = {g: w // step for g, w in mix.items()}
+    total, credit, out = sum(mix.values()), {g: 0 for g in mix}, []
+    for _ in range(total):  # smooth weighted round robin
+        for g in mix:
+            credit[g] += mix[g]
+        best = max(credit, key=credit.get)
+        credit[best] -= total
+        out.append(best)
+    return out
+
+
+def group_turn(cfg, cycle):
+    """Which search group this cycle belongs to, and how many turns that group has had before it."""
+    seq = mix_sequence(cfg)
+    group = seq[cycle % len(seq)]
+    return group, (cycle // len(seq)) * seq.count(group) + seq[:cycle % len(seq)].count(group)
+
+
+def search_plan(cfg, cycle):
+    """(group, query, window days, sort order) for this cycle. Groups take turns by query_mix, and each group
+    walks through its own queries with query_plan, so no group repeats a search before using all of its own."""
+    group, turn = group_turn(cfg, cycle)
+    query, days, order = query_plan({**cfg, 'queries': cfg[GROUP_QUERIES[group]]}, turn)
+    return group, query, days, order
 
 
 def recent_channels(state, limit):
@@ -202,7 +265,9 @@ def repost_words(title, description='', tags=()):
 
 
 def discover(yt, cfg, cycle, used, own_channel, long=False, avoid_channels=(), drops=None):
-    query, days, order = query_plan(cfg, cycle)
+    group, query, days, order = search_plan(cfg, cycle)
+    if group != 'animals':  # owner, 29 Nov: fail and kid compilations are welcome, animal ones stay skipped
+        cfg = {**cfg, 'skip_title_words': [w for w in cfg.get('skip_title_words', []) if w != 'compilation']}
     if long:
         query += ' compilation'
     params = dict(part='id', q=query, type='video', order=order,
@@ -267,7 +332,8 @@ def describe_clip(src, model, frames=4):
     import requests
     from commentary import media_seconds
     from live_clipper import ffmpeg
-    empty = {'seen': '', 'footage': '', 'watermark': False, 'caption': False, 'marks': ''}
+    empty = {'seen': '', 'footage': '', 'watermark': False, 'caption': False, 'marks': '', 'funny': None,
+             'graphic': False}
     try:
         seconds = media_seconds(src)
         images = []
@@ -282,14 +348,14 @@ def describe_clip(src, model, frames=4):
         response = requests.post('http://127.0.0.1:11434/api/generate', json={
             'model': model, 'images': images, 'stream': False, 'keep_alive': '60s', 'format': 'json',
             'prompt': ('These are frames, in order, from one short funny video. Reply with ONLY a JSON object:\n'
-                       '{"what": "at most 3 sentences: which animals, babies, kids or characters, what they do, and the funny '
+                       '{"what": "at most 3 sentences: which animals, babies, kids, people or characters, what they do, and the funny '
                        'moment. Plain facts only.",\n'
-                       ' "footage": "real" if this is real camera footage of real animals or real babies and kids; "cartoon" if it is a '
+                       ' "footage": "real" if this is real camera footage of real animals or real people; "cartoon" if it is a '
                        'drawn, 2D or 3D animation (Pixar-like characters, big glossy eyes, toy-like colours); "ai" if '
                        'it looks AI-generated (too smooth, melting details, impossible scenes, an animal far '
                        'bigger than real life or made of grass, plants, food or another material); "object" if the '
                        'only animal is a statue, sculpture, toy, costume, inflatable or plush, or the only baby is a doll; '
-                       '"game" if it is a video game. Answer "real" ONLY for a living animal or a real baby or child '
+                       '"game" if it is a video game. Answer "real" ONLY for a living animal or a real person '
                        'filmed with a camera.",\n'
                        ' "watermark": true if ANY frame shows a watermark or logo burned into the video (TikTok, '
                        'Instagram, CapCut, Kwai or any app or channel logo, often small and semi-transparent in a '
@@ -298,6 +364,10 @@ def describe_clip(src, model, frames=4):
                        ' "caption": true if ANY frame has words added on top of the video by an editor (a caption, '
                        'subtitle, quote, meme text or title in any language); false if the only text is part of the '
                        'real scene, such as a sign, a label or a T-shirt,\n'
+                       ' "funny": true if there is a clear funny, dumb, clumsy or surprising moment (a fail, a silly '
+                       'reaction, a kid being dramatic); false if it is ordinary footage where nothing funny happens,\n'
+                       ' "graphic": true ONLY for gore: blood, an open wound, a bone sticking out, or someone lying '
+                       'still or unconscious; false for falls, slams, painful landings and things breaking,\n'
                        ' "marks": "the exact logo, @username, channel name or caption text you read, or empty"}'),
             'options': {'temperature': 0.1, 'num_predict': 300, 'num_ctx': 8192}}, timeout=240)
         response.raise_for_status()
@@ -311,7 +381,8 @@ def describe_clip(src, model, frames=4):
         marks = ' '.join(str(data.get('marks') or '').split())[:100]
         mark = _yes(data.get('watermark'))
         return {'seen': seen, 'footage': footage if footage in ('real', 'cartoon', 'ai', 'object', 'game') else '',
-                'watermark': bool(mark or brand_marks(marks)), 'caption': _yes(data.get('caption')), 'marks': marks}
+                'watermark': bool(mark or brand_marks(marks)), 'caption': _yes(data.get('caption')), 'marks': marks,
+                'funny': _yes(data.get('funny')) if 'funny' in data else None, 'graphic': _yes(data.get('graphic'))}
     except Exception:
         return empty
 
@@ -348,32 +419,64 @@ def clean_frame(look, captions='any'):
 
 
 def real_footage(look):
-    """None when the clip may be posted, else why not. Shotsnip posts real animals only: a cartoon, an AI clip
-    or a game is refused even when it shows an animal, and so is a clip whose description names no animal."""
+    """None when the clip may be posted, else why not. Shotsnip posts real footage only: a cartoon, an AI clip
+    or a game is refused even when it shows an animal. It posts animals, babies, and (owner, 29 Nov) funny kids and
+    people failing at things, injury fails included, but a clip of people only must show a funny moment (the 28 Nov
+    school-bus clip of a boy waving was just a boy waving), and nothing graphic (YouTube age-restricts gore)."""
     if look.get('footage') in ('cartoon', 'ai', 'object', 'game'):
         return f"not real footage ({look['footage']}): {look.get('seen', '')[:100]}"
     fake = synthetic_words(look.get('seen', ''))  # the model said "animated" or "cartoon" in its own words
     if fake:
         return f"not real footage ({', '.join(fake)}): {look.get('seen', '')[:100]}"
-    if not shows_animals(look.get('seen')) and not shows_babies(look.get('seen')):
-        return 'no animals or babies in the clip: ' + look.get('seen', '')[:120]
-    return None
+    gore = sorted(words(look.get('seen')) & GRAPHIC_WORDS)
+    if look.get('graphic') or gore:
+        return f"too graphic ({', '.join(gore) or 'vision check'}): {look.get('seen', '')[:100]}"
+    if shows_animals(look.get('seen')) or shows_babies(look.get('seen')):
+        return None
+    if shows_people(look.get('seen')) and look.get('funny'):
+        return None
+    return 'no animals or babies, and no clear funny moment with people: ' + look.get('seen', '')[:120]
 
 
-# Babies and toddlers only: a clip of an older kid or an adult with no animal is still refused (the 28 Nov
-# school-bus clip of a boy waving must not pass as a "baby clip").
+def words(text):
+    return set(re.findall(r"[a-z]+", str(text or '').casefold()))
+
+
+# Babies and toddlers: posted like an animal clip, no funny check needed.
 BABY_WORDS = set('''baby babies infant infants toddler toddlers newborn newborns twins'''.split())
+KID_WORDS = BABY_WORDS | set('''kid kids child children boy boys girl girls son daughter brother sister siblings
+schoolboy schoolgirl'''.split())
+PEOPLE_WORDS = KID_WORDS | set('''man men woman women person people guy guys lady ladies dad mom father mother
+grandma grandpa grandmother grandfather friend friends bride groom chef player teen teens teenager teenagers
+husband wife couple worker driver someone'''.split())
+# The vision model's own words for gore: refused even if its "graphic" answer came back false. A plain fall or
+# "seems hurt" is fine (owner, 29 Nov: injury fails are in).
+GRAPHIC_WORDS = set('''blood bloody bleeding wound wounds gore unconscious ambulance stretcher paramedic
+paramedics'''.split())
 
 
 def shows_babies(seen):
-    """True when the vision model saw a baby, toddler or kid (owner, 29 Nov: funny baby clips are in the mix)."""
-    found = {w for w in re.findall(r"[a-z]+", str(seen or '').casefold())}
-    return bool(found & BABY_WORDS)
+    """True when the vision model saw a baby or toddler (owner, 29 Nov: funny baby clips are in the mix)."""
+    return bool(words(seen) & BABY_WORDS)
+
+
+def shows_people(seen):
+    return bool(words(seen) & PEOPLE_WORDS)
+
+
+def clip_kind(seen):
+    """'animal', 'baby', 'kid' or 'fail': how the clip is titled, tagged and filed. Any animal makes it an
+    animal clip; otherwise babies, then older kids, then grown-ups failing at something."""
+    if not seen or shows_animals(seen):
+        return 'animal'
+    if shows_babies(seen):
+        return 'baby'
+    return 'kid' if words(seen) & KID_WORDS else 'fail'
 
 
 def is_baby_clip(seen):
-    """A clip with babies or kids and no animal: written, tagged and filed as a funny baby clip."""
-    return bool(seen) and shows_babies(seen) and not shows_animals(seen)
+    """A clip with babies and no animal: written, tagged and filed as a funny baby clip."""
+    return clip_kind(seen) == 'baby'
 
 
 # Shotsnip titles stay broad ("funny animal clips", "ragebaiting pets"), never naming the species or a narrow
@@ -405,13 +508,34 @@ BABY_TITLE_EXAMPLES = [
 ]
 
 
-def title_style(rng=None, baby=False):
+KID_TITLE_EXAMPLES = [
+    'Kids are built different 😭', 'This kid has zero chill', 'He really thought that would work',
+    'Kid logic is undefeated', 'She is running the house now', 'The confidence of this kid 💀',
+    'Parents were NOT ready for this', 'Kids will never stop surprising you',
+]
+
+FAIL_TITLE_EXAMPLES = [
+    'He really thought he had it 💀', 'Instant regret', 'Confidence was high, results were not',
+    'That did NOT go as planned', 'Expectation vs reality hits hard', 'Why would you even try that 😭',
+    'Bro chose the hardest way possible', 'The fail nobody saw coming',
+]
+
+PEOPLE_STYLE = {
+    'baby': (BABY_TITLE_EXAMPLES, 'baby and toddler clips: say this baby, the little one, toddlers, this kid'),
+    'kid': (KID_TITLE_EXAMPLES, 'clips of funny and dumb kids: say this kid, kids, the little one, bro, she, he'),
+    'fail': (FAIL_TITLE_EXAMPLES, 'clips of people failing at things: say bro, he, she, this guy, people'),
+}
+
+
+def title_style(rng=None, baby=False, kind=None):
     import random
-    if baby:
-        examples = (rng or random).sample(BABY_TITLE_EXAMPLES, 4)
+    kind = kind or ('baby' if baby else 'animal')
+    if kind in PEOPLE_STYLE:
+        pool, who = PEOPLE_STYLE[kind]
+        examples = (rng or random).sample(pool, 4)
         return (
             '"title": "a broad, catchy scroll-stopping title, 25-60 chars, in the style of a channel that posts funny '
-            'baby and toddler clips: say this baby, the little one, toddlers, this kid, no names and no narrow '
+            + who + ', no names and no narrow '
             'details of the clip; carry it with an energy word or a punchline about the vibe of THIS clip (style '
             'only, never copy these: ' + ' / '.join(examples) + '), max one emoji at the end, NOT the source '
             'title, no hashtags, and sharing no phrase with the recent or refused titles listed above"'
@@ -435,18 +559,19 @@ def twist_prompt(c, avoid=(), refused=()):
         recent += ('Titles you already wrote for this clip that were REFUSED (write something with completely '
                    'different words, not the same line with another emoji):\n'
                    + '\n'.join(f'- {t}' for t in refused) + '\n')
-    baby = is_baby_clip(c.get('seen'))
+    kind = clip_kind(c.get('seen'))
     return (
         "You are the writer for Shotsnip, a Shorts channel that re-shares viral funny clips of real pets "
-        "(cats, dogs and other pets, often with kids) and funny babies, full screen with one short line of text.\n"
+        "(cats, dogs and other pets, often with kids), funny babies and kids, and people failing at things, full "
+        "screen with one short line of text.\n"
         f"{seen}Source title: {c['title']}\nSource description: {c['description'][:300]}\n"
         f"Tags: {', '.join(c['tags'][:12])}\n{recent}\n"
         "Base the hook on what happens. Reply with ONLY a JSON object:\n"
-        '{' + title_style(baby=baby) + ',\n'
+        '{' + title_style(kind=kind) + ',\n'
         ' "hook": "2 to 6 words of on-screen text shown at the bottom of the video for the first seconds: a '
         'teaser that makes people keep watching without spoiling the moment, e.g. Wait for it... / He was so '
         'confident / Nobody expected this",\n'
-        ' "hashtags": ["3 to 5 hashtags like ' + ('#funnybaby' if baby else '#funnyanimals') + '"]}'
+        ' "hashtags": ["3 to 5 hashtags like ' + LEAD_TAG[kind] + '"]}'
     )
 
 
@@ -517,7 +642,7 @@ def write_twist(c, ask=None, tries=5, avoid=(), check=None):
 
 def description(c, twist):
     """Hook, then hashtags. No source credit, by the owner's choice."""
-    lead = '#funnybaby' if is_baby_clip(c.get('seen')) else '#funnyanimals'
+    lead = LEAD_TAG[clip_kind(c.get('seen'))]
     tags = ' '.join(dict.fromkeys([lead] + twist['hashtags'] + ['#shorts']))
     return f"{twist['hook']}\n\n{tags}"
 
@@ -851,9 +976,11 @@ def cycle(state, config, run_now=False, yt=None):
     animal['last_cycle_at'] = time.time()
     number = animal['cycles']
     animal['cycles'] = number + 1
-    sc.progress(state, 'scanning', 'Looking for the best funny animal Shorts not posted yet')
     every = cfg['long_form_every']
-    long = bool(every) and number % every == every - 1
+    # Every group's own 3rd turn cuts the most-replayed moment of a long compilation (fail compilations too, owner 29 Nov).
+    group, turn = group_turn(cfg, number)
+    long = bool(every) and turn % every == every - 1
+    sc.progress(state, 'scanning', f'Looking for the best funny {group} Shorts not posted yet')
     library = footage_library(state)
     drops = {}
     try:
@@ -867,7 +994,7 @@ def cycle(state, config, run_now=False, yt=None):
     errors = []
     for c in ranked[:6]:
         source = {'channel': c['channel'], 'channel_id': c['channel_id'], 'game': 'animals', 'url': c['url'],
-                  'video': c['id'], 'views': c['views'], 'query': query}
+                  'video': c['id'], 'views': c['views'], 'query': query, 'mix': group}
         problem = youtube_rules.streamer_problem(source, state, config)
         if problem:
             errors.append(problem)
