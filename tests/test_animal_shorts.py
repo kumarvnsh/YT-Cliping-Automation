@@ -343,3 +343,20 @@ class EmptyCycle(unittest.TestCase):
         self.assertIn('under min views 12', result['errors'][-1])
         self.assertEqual(state['animal']['refusals'][-1]['query'], 'funny cats')
         self.assertIn('empty_since', state['animal'])
+
+
+class FunnyBabies(unittest.TestCase):
+    def test_baby_clips_pass_without_an_animal_but_other_people_do_not(self):
+        self.assertIsNone(a.real_footage({'seen': 'A baby tastes a lemon and makes a sour face.', 'footage': 'real'}))
+        self.assertIsNone(a.real_footage({'seen': 'Two toddlers argue in baby talk.', 'footage': 'real'}))
+        self.assertIn('no animals or babies', a.real_footage(
+            {'seen': 'A young boy in school uniform waves at a yellow school bus.', 'footage': 'real'}))
+        self.assertIn('ai', a.real_footage({'seen': 'A baby flies over a city.', 'footage': 'ai'}))
+
+    def test_baby_only_clips_go_in_comedy_and_pet_clips_stay_in_pets(self):
+        self.assertEqual(a.category({'seen': 'A baby laughs at bubbles.'}), '23')
+        self.assertEqual(a.category({'seen': 'A baby laughs at the dog.'}), '15')
+        self.assertEqual(a.category({'seen': ''}), '15')
+
+    def test_baby_searches_are_in_the_mix(self):
+        self.assertTrue(any('baby' in q and not any(w in q for w in ('dog', 'cat', 'pupp')) for q in a.DEFAULTS['queries']))
