@@ -37,7 +37,7 @@ DEFAULTS = {
                 'funny gecko', 'gecko licking eye', 'gecko screaming', 'pet lizard funny', 'bearded dragon funny',
                 'funny pet frog', 'funny hedgehog', 'funny ferret'],
     'search_orders': ['viewCount', 'relevance'],  # alternate, so it is not always the same most-viewed few
-    'min_views': 1_000_000,
+    'min_views': 500_000,  # owner, 29 Nov: 1M left too few candidates
     # Quality: a reupload farm's clip has views but few likes. Below this like share it is skipped (when likes show).
     'min_like_ratio': 0.01,
     # Recycled formats, not a funny moment of their own: ranking/tier-list edits and compilations cut to a Short.
@@ -60,7 +60,7 @@ DEFAULTS = {
     'caption_seconds': 5,
     # 29 Nov: a cycle that found nothing used to wait the full scan_minutes (4 h) before searching again, so three
     # empty cycles in a row meant 12 h with no post. After an empty cycle the next search comes this much sooner.
-    'empty_retry_minutes': 90,
+    'empty_retry_minutes': 20,  # owner, 29 Nov
     # Burned-in text: 'any' refuses every clip with editor text on it (owner, 28 Nov). 'credit' refuses only text
     # that credits someone (an @handle, channel name, app or website) and lets a creator's own caption through.
     'refuse_captions': 'any',

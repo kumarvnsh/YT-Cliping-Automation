@@ -332,9 +332,9 @@ class EmptyCycle(unittest.TestCase):
                 patch.object(a, 'footage_library', lambda st: None), patch.object(a, 'discover', fake_discover):
             return a.cycle(state, {'scan_minutes': 240}, yt=object()), state
 
-    def test_an_empty_cycle_searches_again_after_90_minutes_not_4_hours(self):
+    def test_an_empty_cycle_searches_again_after_20_minutes_not_4_hours(self):
         import time
-        base = {'used': [], 'hashes': [], 'cycles': 5, 'last_cycle_at': time.time() - 100 * 60}
+        base = {'used': [], 'hashes': [], 'cycles': 5, 'last_cycle_at': time.time() - 30 * 60}
         result, _ = self.run_cycle(dict(base))
         self.assertEqual(result['status'], 'cycle_not_due')  # a normal cycle still waits the full 4 h
         result, state = self.run_cycle({**base, 'empty_since': time.time() - 3600})
