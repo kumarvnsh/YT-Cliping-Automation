@@ -575,6 +575,8 @@ def settle_pick(state, animal, cfg):
         (PICKS / name).unlink(missing_ok=True)
     animal.pop('pick')
     if outcome not in ('chosen', 'auto'):
+        # Nothing to post: search again after empty_retry_minutes, not a full 4 h scan slot after the ask.
+        animal.setdefault('empty_since', time.time())
         sc.progress(state, 'queued', f'Unsure clips not posted ({outcome}); searching again')
     sc.save(sc.WORK / 'state.json', state)
     return outcome
