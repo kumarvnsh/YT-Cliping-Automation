@@ -89,8 +89,8 @@ def test_crosspost_never_posts_twice(tmp_path, monkeypatch):
 def test_post_reel_tries_a_fresh_container_after_a_failed_upload(tmp_path, monkeypatch):
     calls = []
 
-    def once(*a):
-        calls.append(1)
+    def once(*a, lighter=False):
+        calls.append(lighter)
         if len(calls) == 1:
             raise ig._BeforePublish("IG reel upload failed (400): ProcessingFailedError")
         return "m2"
@@ -98,13 +98,13 @@ def test_post_reel_tries_a_fresh_container_after_a_failed_upload(tmp_path, monke
     monkeypatch.setattr(ig, "_post_reel_once", once)
     monkeypatch.setattr(ig.time, "sleep", lambda s: None)
     assert ig.post_reel(tmp_path / "clip.mp4", "cap") == "m2"
-    assert len(calls) == 2
+    assert calls == [False, True]  # the retry sends the lighter re-encode
 
 
 def test_post_reel_never_retries_after_publish_was_called(tmp_path, monkeypatch):
     calls = []
 
-    def once(*a):
+    def once(*a, **k):
         calls.append(1)
         raise RuntimeError("IG media_publish failed")
 
@@ -144,3 +144,38 @@ def test_retry_missed_gives_up_after_the_limit_and_skips_old_clips(tmp_path, mon
     old["finished_at"] = "2026-01-01T00:00:00+00:00"
     state = {"uploads": [_missed(tmp_path, tries=3), old, {**_missed(tmp_path), "instagram": None}]}
     assert ig.retry_missed(state, lambda s: None) is None
+
+
+def _ffmpeg_args(tmp_path, monkeypatch, size_mb, seconds, lighter=False):
+    """The ffmpeg command _instagram_bytes builds for a clip of this size and length."""
+    import commentary
+    import live_clipper
+    import subprocess
+    video = tmp_path / "short.mp4"
+    video.write_bytes(b"\0" * int(size_mb * 1_000_000))
+    monkeypatch.setattr(commentary, "media_seconds", lambda path: seconds)
+    monkeypatch.setattr(live_clipper, "ffmpeg", lambda: "ffmpeg")
+    seen = []
+
+    def run(cmd, **kw):
+        seen.append(cmd)
+        from pathlib import Path
+        Path(cmd[-1]).write_bytes(b"ig")
+        return type("R", (), {"returncode": 0})()
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert ig._instagram_bytes(video, lighter=lighter) == b"ig"
+    return seen[0]
+
+
+def test_heavy_clip_gets_its_picture_re_encoded_for_instagram(tmp_path, monkeypatch):
+    # 1 Dec: a 60 MB, under a minute clip was refused by Instagram with ProcessingFailedError
+    cmd = _ffmpeg_args(tmp_path, monkeypatch, size_mb=60, seconds=55)
+    assert "-maxrate" in cmd and "copy" not in cmd[cmd.index("-c:v") + 1]
+
+
+def test_normal_clip_keeps_its_picture_and_a_retry_always_re_encodes(tmp_path, monkeypatch):
+    cmd = _ffmpeg_args(tmp_path, monkeypatch, size_mb=24, seconds=45)
+    assert cmd[cmd.index("-c:v") + 1] == "copy"
+    cmd = _ffmpeg_args(tmp_path, monkeypatch, size_mb=24, seconds=45, lighter=True)
+    assert "-maxrate" in cmd
