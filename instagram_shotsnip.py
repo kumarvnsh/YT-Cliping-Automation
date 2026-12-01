@@ -93,7 +93,8 @@ def post_reel(video, text: str, root=None, timeout_s: int = 600, tries: int = 2)
     """
     for attempt in range(tries):
         try:
-            return _post_reel_once(video, text, root, timeout_s)
+            # A retry always gets the lighter re-encode: a refused upload is most often a heavy file.
+            return _post_reel_once(video, text, root, timeout_s, lighter=attempt > 0)
         except _BeforePublish as exc:
             if attempt == tries - 1:
                 raise RuntimeError(str(exc)) from None
@@ -104,14 +105,14 @@ class _BeforePublish(RuntimeError):
     """Failed before media_publish was called, so nothing can be live on Instagram."""
 
 
-def _post_reel_once(video, text: str, root, timeout_s: int) -> str:
+def _post_reel_once(video, text: str, root, timeout_s: int, lighter: bool = False) -> str:
     token = fb._token()
     if not token:
         raise RuntimeError("SHOTSNIP_META_TOKEN is not set")
     ver = _ver(root)
     ig_id = account_id(token, root)
     auth = {"Authorization": "Bearer " + token}
-    data = _instagram_bytes(Path(video))
+    data = _instagram_bytes(Path(video), lighter=lighter)
     try:
         container = _upload(ver, ig_id, token, auth, data, text, timeout_s)
     except (RuntimeError, requests.RequestException) as exc:
@@ -124,21 +125,43 @@ def _post_reel_once(video, text: str, root, timeout_s: int) -> str:
     return str(pub.json()["id"])
 
 
-def _instagram_bytes(video: Path) -> bytes:
-    """The clip with its audio at 48 kHz, Instagram's maximum. The picture is copied untouched.
+# Above this average video bitrate the picture is re-encoded for Instagram. Our 1080x1920 render at CRF 20 has
+# no bitrate cap, so grainy footage came out at ~60 MB for under a minute, and Instagram refused it with
+# ProcessingFailedError (1 Dec: "The gang was NOT having it", while 6 to 36 MB clips went through).
+HEAVY_MBPS = 6.0
+LIGHT_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "6M", "-bufsize", "12M",
+               "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-r", "30", "-g", "60"]
 
-    Clips rendered before 29 Nov have 96 kHz audio, which Instagram can refuse with a
-    ProcessingFailedError. Falls back to the original file if ffmpeg is not available.
+
+def _video_mbps(video: Path) -> float | None:
+    """Average total bitrate of the file in Mbit/s, or None when the length can't be read."""
+    try:
+        from commentary import media_seconds
+        seconds = media_seconds(video)
+    except Exception:  # noqa: BLE001
+        return None
+    if not seconds or seconds <= 0:
+        return None
+    return video.stat().st_size * 8 / seconds / 1_000_000
+
+
+def _instagram_bytes(video: Path, lighter: bool = False) -> bytes:
+    """The clip as Instagram takes it: audio at 48 kHz (Instagram's maximum), and the picture re-encoded
+    with a bitrate cap when the file is heavy or an earlier upload was refused. Otherwise the picture is
+    copied untouched. Falls back to the original file if ffmpeg is not available or fails.
     """
     import subprocess
     import tempfile
+    mbps = _video_mbps(video)
+    heavy = lighter or (mbps is not None and mbps > HEAVY_MBPS)
+    picture = LIGHT_VIDEO if heavy else ["-c:v", "copy"]
     try:
         from live_clipper import ffmpeg
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "instagram.mp4"
             r = subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", str(video), "-map", "0:v:0", "-map", "0:a:0?",
-                                "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
-                                "-movflags", "+faststart", str(out)], capture_output=True, timeout=300)
+                                *picture, "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+                                "-movflags", "+faststart", str(out)], capture_output=True, timeout=600)
             if r.returncode == 0 and out.is_file() and out.stat().st_size > 0:
                 return out.read_bytes()
     except Exception:  # noqa: BLE001 — the original file is still worth trying
