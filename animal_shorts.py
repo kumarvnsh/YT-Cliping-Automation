@@ -1218,6 +1218,9 @@ def render(src, twist, folder, caption_seconds=5, place='bottom'):
     r = subprocess.run([ffmpeg(), '-y', '-v', 'error', *inputs,
                         '-filter_complex', graph, '-map', '[out]', '-map', '[aout]', '-t', f'{duration:.2f}',
                         '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
+                        # CRF alone has no ceiling: grainy clips came out near 9 Mbit/s and 60 MB, which
+                        # Instagram refused (1 Dec). 8M peak still looks clean at 1080x1920 30 fps.
+                        '-maxrate', '8M', '-bufsize', '16M',
                         # loudnorm works at 192 kHz and passes that on, so without -ar the clips came out at
                         # 96 kHz; Instagram's limit is 48 kHz (29 Nov: a 96 kHz clip was refused by Instagram)
                         '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', out.name],
