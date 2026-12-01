@@ -18,6 +18,12 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parent
+# yt-dlp caches its bare-name ffmpeg probe during replay metadata extraction.
+# Make the bundled binary visible before the first probe, not only at download.
+_media_bin = Path('D:/YT-Automation-env/bin')
+if (_media_bin / 'ffmpeg.exe').is_file():
+    import os
+    os.environ['PATH'] = str(_media_bin) + os.pathsep + os.environ.get('PATH', '')
 WORK = ROOT / 'work' / 'animals'
 CATEGORY = '15'  # Pets & Animals
 BABY_CATEGORY = '23'  # Comedy: funny baby clips are not pets
