@@ -154,7 +154,11 @@ DEFAULTS = {
 
 def settings(config):
     own = config.get('animal_shorts') if isinstance(config.get('animal_shorts'), dict) else {}
-    return {**DEFAULTS, **own}
+    out = {**DEFAULTS, **own}
+    if 'query_mix' not in own:  # the owner's own mix always wins; otherwise the growth lab's tested mix does
+        import growth_lab_reader
+        out['query_mix'] = growth_lab_reader.weights() or out['query_mix']
+    return out
 
 
 def parse_duration(iso):
@@ -979,6 +983,7 @@ def twist_prompt(c, avoid=(), refused=()):
         'teaser that makes people keep watching without spoiling the moment, e.g. Wait for it... / He was so '
         'confident / Nobody expected this",\n'
         ' "hashtags": ["3 to 5 hashtags like ' + LEAD_TAG[kind] + '"]}'
+        + (c.get('style_note') or '')
     )
 
 
@@ -1453,6 +1458,9 @@ def cycle(state, config, run_now=False, yt=None):
             unsure = bool(unfunny) and asking and maybe_funny(look, signal, cfg)
             if unfunny and not unsure:
                 raise RuntimeError(unfunny)
+            import growth_lab_reader  # alternate Shorts get the title style under test (variant) or not (control)
+            growth = growth_lab_reader.assign(animal.get('growth_made'))
+            c['style_note'] = growth_lab_reader.prompt_note(growth)
             twist = write_twist(c, avoid=youtube_rules.recent_titles(state, ROOT, 8)[-8:],
                                 check=lambda t: youtube_rules.title_problem(t, source, state, config, ROOT))
             video, duration, frame_info = render(src, twist, folder, cfg['caption_seconds'], hook_place(look))
@@ -1487,6 +1495,10 @@ def cycle(state, config, run_now=False, yt=None):
         digest = hashlib.sha256(video.read_bytes()).hexdigest()
         meta = {'seen': c.get('seen', ''), 'footage': look['footage'], 'marks': look.get('marks', ''), 'framing': frame_info, 'title': twist['title'],
                 'description': description(c, twist), 'twist': twist, 'source': source, 'duration_seconds': duration}
+        if growth:
+            meta['growth'] = growth
+            made = animal.setdefault('growth_made', {})
+            made[growth['test']] = made.get(growth['test'], 0) + 1
         sc.save(folder / 'metadata.json', meta)
         if cfg['private_first']:
             return upload_private(yt, video, meta, digest, state, animal, c)
