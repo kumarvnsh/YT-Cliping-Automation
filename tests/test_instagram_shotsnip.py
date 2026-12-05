@@ -179,3 +179,23 @@ def test_normal_clip_keeps_its_picture_and_a_retry_always_re_encodes(tmp_path, m
     assert cmd[cmd.index("-c:v") + 1] == "copy"
     cmd = _ffmpeg_args(tmp_path, monkeypatch, size_mb=24, seconds=45, lighter=True)
     assert "-maxrate" in cmd
+
+
+def _maxrate_kbps(cmd):
+    raw = cmd[cmd.index("-maxrate") + 1]
+    return int(raw[:-1]) * (1000 if raw.endswith("M") else 1)
+
+
+def test_long_large_clip_is_capped_by_file_size_and_retry_is_strictly_lighter(tmp_path, monkeypatch):
+    # 5 Dec: 53-59s clips at 26-31 MB (3.6-4.8 Mbps) failed with HTTP 400 ProcessingFailedError
+    # even after retrying because the old 6 Mbps cap left them at 26-31 MB.
+    first = _ffmpeg_args(tmp_path, monkeypatch, size_mb=26, seconds=59, lighter=False)
+    assert first[first.index("-c:v") + 1] == "libx264"
+    first_kbps = _maxrate_kbps(first)
+    assert (first_kbps + ig.AUDIO_KBPS) * 59 / 8 / 1000 < 18
+
+    retry = _ffmpeg_args(tmp_path, monkeypatch, size_mb=26, seconds=59, lighter=True)
+    retry_kbps = _maxrate_kbps(retry)
+    assert retry_kbps < first_kbps
+    assert int(retry[retry.index("-crf") + 1]) > int(first[first.index("-crf") + 1])
+    assert "-vf" in retry

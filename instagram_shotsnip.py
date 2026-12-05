@@ -125,42 +125,71 @@ def _post_reel_once(video, text: str, root, timeout_s: int, lighter: bool = Fals
     return str(pub.json()["id"])
 
 
-# Above this average video bitrate the picture is re-encoded for Instagram. Our 1080x1920 render at CRF 20 has
-# no bitrate cap, so grainy footage came out at ~60 MB for under a minute, and Instagram refused it with
-# ProcessingFailedError (1 Dec: "The gang was NOT having it", while 6 to 36 MB clips went through).
+# Above this bitrate or total size the picture is re-encoded for Instagram. Our 1080x1920 render at CRF 20 has
+# no bitrate cap, so grainy clips came out at ~60 MB (1 Dec) and ~53-59s clips came out at 26-32 MB even after
+# the old 6 Mbps cap (5 Dec: Instagram rejected them with HTTP 400 ProcessingFailedError while shorter clips
+# went through). Size-based VBV caps keep heavy clips under ~18 MB and retries under ~12 MB.
 HEAVY_MBPS = 6.0
-LIGHT_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "6M", "-bufsize", "12M",
-               "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-r", "30", "-g", "60"]
+HEAVY_BYTES = 25_000_000
+TARGET_BYTES = 18_000_000
+RETRY_TARGET_BYTES = 12_000_000
+AUDIO_KBPS = 128
+_BASE_VIDEO = ["-c:v", "libx264", "-preset", "medium", "-profile:v", "high", "-level", "4.1",
+               "-pix_fmt", "yuv420p", "-r", "30", "-g", "60"]
 
 
-def _video_mbps(video: Path) -> float | None:
-    """Average total bitrate of the file in Mbit/s, or None when the length can't be read."""
+def _video_seconds(video: Path) -> float | None:
     try:
         from commentary import media_seconds
         seconds = media_seconds(video)
     except Exception:  # noqa: BLE001
         return None
-    if not seconds or seconds <= 0:
+    return float(seconds) if seconds and seconds > 0 else None
+
+
+def _video_mbps(video: Path) -> float | None:
+    """Average total bitrate of the file in Mbit/s, or None when the length can't be read."""
+    seconds = _video_seconds(video)
+    if not seconds:
         return None
     return video.stat().st_size * 8 / seconds / 1_000_000
 
 
+def _light_video_args(seconds: float | None, lighter: bool = False) -> list[str]:
+    """x264 flags capped so the finished mp4 fits comfortably inside Instagram's upload ceiling."""
+    target = RETRY_TARGET_BYTES if lighter else TARGET_BYTES
+    crf = "26" if lighter else "23"
+    ceiling = 2500 if lighter else 4500
+    if seconds:
+        budget_kbps = int(target * 8 / seconds / 1000 * 0.92) - AUDIO_KBPS
+        max_kbps = max(600, min(ceiling, budget_kbps))
+    else:
+        max_kbps = 1500 if lighter else 2200
+    args = list(_BASE_VIDEO)
+    if lighter:
+        args += ["-vf", "scale='min(720,iw)':-2"]
+    args += ["-crf", crf, "-maxrate", f"{max_kbps}k", "-bufsize", f"{max_kbps * 2}k"]
+    return args
+
+
 def _instagram_bytes(video: Path, lighter: bool = False) -> bytes:
     """The clip as Instagram takes it: audio at 48 kHz (Instagram's maximum), and the picture re-encoded
-    with a bitrate cap when the file is heavy or an earlier upload was refused. Otherwise the picture is
+    with a size-aware bitrate cap when the file is heavy or an earlier upload was refused. Otherwise the picture is
     copied untouched. Falls back to the original file if ffmpeg is not available or fails.
     """
     import subprocess
     import tempfile
-    mbps = _video_mbps(video)
-    heavy = lighter or (mbps is not None and mbps > HEAVY_MBPS)
-    picture = LIGHT_VIDEO if heavy else ["-c:v", "copy"]
+    seconds = _video_seconds(video)
+    size = video.stat().st_size if video.is_file() else 0
+    mbps = (size * 8 / seconds / 1_000_000) if seconds else None
+    heavy = lighter or size > HEAVY_BYTES or (mbps is not None and mbps > HEAVY_MBPS)
+    picture = _light_video_args(seconds, lighter=lighter) if heavy else ["-c:v", "copy"]
     try:
         from live_clipper import ffmpeg
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "instagram.mp4"
             r = subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", str(video), "-map", "0:v:0", "-map", "0:a:0?",
-                                *picture, "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+                                *picture, "-c:a", "aac", "-b:a", f"{AUDIO_KBPS}k", "-ac", "2", "-ar", "48000",
                                 "-movflags", "+faststart", str(out)], capture_output=True, timeout=600)
             if r.returncode == 0 and out.is_file() and out.stat().st_size > 0:
                 return out.read_bytes()
