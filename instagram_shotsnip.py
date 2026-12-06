@@ -1,8 +1,8 @@
 """Cross-post a finished Shotsnip clip to the Shotsnip Instagram account as a Reel.
 
-Uses Instagram's resumable upload, so the mp4 bytes go straight from the laptop to
-Meta. No public URL is needed (Histold hosts its video on a GitHub Release only
-because it runs in CI; this repo is private, so that trick would not work here).
+Delivers the finished video through a temporary, unpublished GitHub draft asset
+so Meta can fetch and process it asynchronously. The asset is removed after
+processing, and signed URLs/tokens are never saved in the publishing ledger.
 
 Config: facebook.json {"instagram": true, "instagram_user_id": optional}.
         Without instagram_user_id the account linked to the Shotsnip Page is used.
@@ -25,10 +25,12 @@ from pathlib import Path
 import requests
 
 import facebook_shotsnip as fb
+from instagram_delivery import hosted_video
 
 GRAPH = fb.GRAPH
 MAX_TAGS = 5           # Instagram ignores captions with too many hashtags; 5 is its current cap
 CAPTION_LIMIT = 2200
+UPLOAD_REVISION = 2
 
 
 def enabled(root=None) -> bool:
@@ -87,22 +89,50 @@ def caption(title: str, description: str) -> str:
 def post_reel(video, text: str, root=None, timeout_s: int = 600, tries: int = 2) -> str:
     """Publish `video` (path) as a Reel on the Shotsnip Instagram account. Returns the media id.
 
-    Instagram sometimes rejects a resumable upload with a one-off ProcessingFailedError (29 Nov:
-    the "egg obsession" clip, while the clip before it went through). Nothing is published when
-    the upload or processing fails, so a fresh container is safe to try.
+    Meta fetches an expiring URL and processes the video asynchronously, avoiding
+    the direct byte-upload processing failures seen on longer clips. Retries are
+    confined to transient failures before publishing; an uncertain publish is held.
     """
     for attempt in range(tries):
         try:
             # A retry always gets the lighter re-encode: a refused upload is most often a heavy file.
             return _post_reel_once(video, text, root, timeout_s, lighter=attempt > 0)
         except _BeforePublish as exc:
-            if attempt == tries - 1:
-                raise RuntimeError(str(exc)) from None
+            if not exc.retryable or attempt == tries - 1:
+                raise
             time.sleep(30)
 
 
 class _BeforePublish(RuntimeError):
     """Failed before media_publish was called, so nothing can be live on Instagram."""
+
+    def __init__(self, message, retryable=True):
+        super().__init__(message)
+        self.retryable = retryable
+
+
+class _PublishUncertain(RuntimeError):
+    """Publishing was attempted; never automatically create a second post."""
+
+    def __init__(self, container):
+        super().__init__('Instagram publish outcome needs verification; automatic retry held')
+        self.container = str(container)
+
+
+def _check_response(response, step):
+    if response.status_code < 400:
+        return
+    try:
+        body = response.json()
+    except ValueError:
+        body = {}
+    debug = body.get('debug_info') or {}
+    error = body.get('error') or {}
+    retryable = debug.get('retriable', error.get('is_transient', response.status_code >= 500 or response.status_code == 429))
+    detail = str(debug.get('message') or error.get('message') or 'request rejected')
+    detail = re.sub(r'https?://\S+', '[URL omitted]', detail)
+    raise _BeforePublish(f'{step} failed ({response.status_code}): {debug.get("type") or error.get("type") or "APIError"}: {detail[:180]}',
+                         retryable=bool(retryable))
 
 
 def _post_reel_once(video, text: str, root, timeout_s: int, lighter: bool = False) -> str:
@@ -114,15 +144,23 @@ def _post_reel_once(video, text: str, root, timeout_s: int, lighter: bool = Fals
     auth = {"Authorization": "Bearer " + token}
     data = _instagram_bytes(Path(video), lighter=lighter)
     try:
-        container = _upload(ver, ig_id, token, auth, data, text, timeout_s)
-    except (RuntimeError, requests.RequestException) as exc:
-        raise _BeforePublish(f"{exc} [{len(data) // 1024} KB]") from None
+        with hosted_video(data) as source_url:
+            container = _upload(ver, ig_id, token, auth, None, text, timeout_s, source_url=source_url)
+    except _BeforePublish:
+        raise
+    except requests.RequestException:
+        raise _BeforePublish('Instagram upload interrupted before publishing; safe to retry') from None
+    except RuntimeError:
+        raise _BeforePublish('Instagram temporary delivery failed before publishing; check GitHub sign-in and delivery access', retryable=False) from None
 
     # 4. publish
-    pub = requests.post(f"{GRAPH}/{ver}/{ig_id}/media_publish", headers=auth,
-                        data={"creation_id": container}, timeout=60)
-    fb._raise(pub, "IG media_publish")
-    return str(pub.json()["id"])
+    try:
+        pub = requests.post(f"{GRAPH}/{ver}/{ig_id}/media_publish", headers=auth,
+                            data={"creation_id": container}, timeout=60)
+        fb._raise(pub, "IG media_publish")
+        return str(pub.json()["id"])
+    except Exception:
+        raise _PublishUncertain(container) from None
 
 
 # Above this bitrate or total size the picture is re-encoded for Instagram. Our 1080x1920 render at CRF 20 has
@@ -198,34 +236,35 @@ def _instagram_bytes(video: Path, lighter: bool = False) -> bytes:
     return video.read_bytes()
 
 
-def _upload(ver, ig_id, token, auth, data, text, timeout_s) -> str:
+def _upload(ver, ig_id, token, auth, data, text, timeout_s, source_url=None) -> str:
     """Steps 1 to 3: container, byte upload, wait for processing. Returns the container id."""
     # 1. container with resumable upload, so Meta takes the bytes from us instead of a URL
-    r = requests.post(f"{GRAPH}/{ver}/{ig_id}/media", headers=auth, data={
-        "media_type": "REELS", "upload_type": "resumable", "caption": text, "share_to_feed": "true",
-    }, timeout=60)
-    fb._raise(r, "IG reel container")
+    fields = {"media_type": "REELS", "caption": text, "share_to_feed": "true"}
+    fields.update({'video_url': source_url} if source_url else {'upload_type': 'resumable'})
+    r = requests.post(f"{GRAPH}/{ver}/{ig_id}/media", headers=auth, data=fields, timeout=60)
+    _check_response(r, "IG reel container")
     body = r.json()
     container = body["id"]
     upload_url = body.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{ver}/{container}"
 
     # 2. upload the local bytes
-    up = requests.post(upload_url, headers={"Authorization": f"OAuth {token}", "offset": "0",
-                                            "file_size": str(len(data))},
-                       data=data, timeout=max(300, timeout_s))
-    fb._raise(up, "IG reel upload")
+    if not source_url:
+        up = requests.post(upload_url, headers={"Authorization": f"OAuth {token}", "offset": "0",
+                                                "file_size": str(len(data))},
+                           data=data, timeout=max(300, timeout_s))
+        _check_response(up, "IG reel upload")
 
     # 3. Meta transcodes asynchronously; publishing before FINISHED fails
     deadline = time.time() + timeout_s
     while time.time() < deadline:
         s = requests.get(f"{GRAPH}/{ver}/{container}", params={"fields": "status_code,status"},
                          headers=auth, timeout=30)
-        fb._raise(s, "IG reel status")
+        _check_response(s, "IG reel status")
         code = s.json().get("status_code")
         if code == "FINISHED":
             break
         if code in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"IG reel processing failed: {s.json()}")
+            raise _BeforePublish('IG reel processing failed: '+str(s.json().get('status') or code)[:180], retryable=False)
         time.sleep(5)
     else:
         raise RuntimeError("IG reel did not finish processing in time")
@@ -234,15 +273,23 @@ def _upload(ver, ig_id, token, auth, data, text, timeout_s) -> str:
 
 def crosspost(record: dict, video, title: str, description: str = "", root=None) -> None:
     """Best-effort Shotsnip Instagram Reel. Writes record['instagram']; never raises, never posts twice."""
-    if (record.get("instagram") or {}).get("status") == "published":
+    if (record.get("instagram") or {}).get("status") in ("published", "uncertain"):
         return
     try:
         if not enabled(root):
             return
         media_id = post_reel(video, caption(title, description), root=root)
-        record["instagram"] = {"status": "published", "media_id": media_id, "at": fb._now()}
+        record["instagram"] = {"status": "published", "media_id": media_id, "at": fb._now(),
+                               'transport': 'temporary_draft_url', 'upload_revision': UPLOAD_REVISION}
+    except _PublishUncertain as exc:
+        record['instagram'] = {'status': 'uncertain', 'container_id': exc.container, 'error': str(exc),
+                               'at': fb._now(), 'retryable': False, 'transport': 'temporary_draft_url',
+                               'upload_revision': UPLOAD_REVISION}
     except Exception as exc:  # noqa: BLE001 — must not break the YouTube publish
-        record["instagram"] = {"status": "error", "error": str(exc)[:250], "at": fb._now()}
+        record["instagram"] = {"status": "error", "error": str(exc)[:250], "at": fb._now(),
+                               'retryable': isinstance(exc, _BeforePublish) and exc.retryable,
+                               'safe_before_publish': isinstance(exc, _BeforePublish),
+                               'transport': 'temporary_draft_url', 'upload_revision': UPLOAD_REVISION}
 
 
 RETRY_HOURS = 24
@@ -263,8 +310,16 @@ def retry_missed(state: dict, save, root=None) -> dict | None:
         for record in reversed(state.get("uploads", [])):
             ig = record.get("instagram") or {}
             if (record.get("status") not in ("uploaded", "facebook_published") or ig.get("status") != "error"
-                    or (record.get("facebook") or {}).get("status") != "published"
-                    or ig.get("tries", 1) >= RETRY_LIMIT):
+                    or (record.get("facebook") or {}).get("status") != "published"):
+                continue
+            # One recovery with a changed transport for the old, known pre-publish
+            # rupload failure, even if its identical-byte retries were exhausted.
+            recovery = (ig.get('upload_revision', 0) < UPLOAD_REVISION
+                        and 'IG reel upload failed' in ig.get('error', '')
+                        and 'ProcessingFailedError' in ig.get('error', ''))
+            if not recovery and (ig.get('retryable') is False or ig.get('tries', 1) >= RETRY_LIMIT
+                                 or (ig.get('upload_revision', 0) < UPLOAD_REVISION
+                                     and 'IG media_publish' in ig.get('error', ''))):
                 continue
             try:
                 if datetime.fromisoformat(record.get("finished_at", "")) < cutoff:
@@ -276,7 +331,6 @@ def retry_missed(state: dict, save, root=None) -> dict | None:
                 continue
             title, text = _texts(record, video)
             tries = ig.get("tries", 1) + 1
-            record.pop("instagram", None)
             crosspost(record, video, title, text, root)
             record["instagram"]["tries"] = tries
             save(state)

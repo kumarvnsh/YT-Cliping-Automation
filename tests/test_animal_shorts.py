@@ -360,7 +360,7 @@ class Facebook(unittest.TestCase):
     def test_published_short_is_cross_posted_with_its_description(self):
         import json, tempfile
         from unittest.mock import patch
-        import facebook_shotsnip, scheduled_clips
+        import facebook_shotsnip, instagram_shotsnip, scheduled_clips
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp) / 'run'; folder.mkdir()
             (folder / 'short.mp4').write_bytes(b'0')
@@ -368,7 +368,8 @@ class Facebook(unittest.TestCase):
             record, calls = {'file': str(folder / 'short.mp4'), 'title': 'Cat chaos', 'video_id': 'yt1'}, []
             def fake(rec, video, title, description, root):
                 calls.append((title, description)); rec['facebook'] = {'status': 'published', 'reel_id': 'r1'}
-            with patch.object(facebook_shotsnip, 'crosspost', fake), patch.object(scheduled_clips, 'WORK', Path(tmp)):
+            # Instagram is mocked too: the real one would reach GitHub and Meta from a unit test.
+            with patch.object(facebook_shotsnip, 'crosspost', fake),                     patch.object(instagram_shotsnip, 'crosspost', lambda *a, **k: None),                     patch.object(scheduled_clips, 'WORK', Path(tmp)):
                 result = a.crosspost_facebook(record, {'uploads': [record]})
             self.assertEqual(calls, [('Cat chaos', 'Credit: X - url')])
             self.assertEqual(result['reel_id'], 'r1')
