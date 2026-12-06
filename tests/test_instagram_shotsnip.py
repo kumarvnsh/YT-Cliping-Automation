@@ -16,6 +16,8 @@ class _Resp:
 
 
 def _setup(tmp_path, monkeypatch, **extra):
+    from contextlib import nullcontext
+    monkeypatch.setattr(ig, 'hosted_video', lambda data: nullcontext('https://release-assets.githubusercontent.com/temporary.mp4?sig=private'))
     cfg = {"enabled": True, "page_id": "123", "api_version": "v21.0", "instagram": True, **extra}
     (tmp_path / "facebook.json").write_text(json.dumps(cfg))
     monkeypatch.setenv("SHOTSNIP_META_TOKEN", "sys-tok")
@@ -60,12 +62,10 @@ def test_post_reel_uploads_bytes_and_publishes_to_linked_account(tmp_path, monke
     monkeypatch.setattr(ig.requests, "get", fake_get)
     monkeypatch.setattr(ig.requests, "post", fake_post)
     assert ig.post_reel(video, "cap", root=tmp_path) == "m9"
-    container, upload, publish = posts
-    assert container[1]["data"]["upload_type"] == "resumable"
+    container, publish = posts
+    assert 'upload_type' not in container[1]['data']
+    assert container[1]['data']['video_url'].startswith('https://release-assets.githubusercontent.com/')
     assert container[1]["data"]["media_type"] == "REELS"
-    assert upload[0].startswith("https://rupload.facebook.com/ig-api-upload/")
-    assert upload[1]["data"] == b"\x00\x01\x02"
-    assert upload[1]["headers"]["file_size"] == "3"
     assert publish[1]["data"] == {"creation_id": "c1"}
 
 
@@ -199,3 +199,87 @@ def test_long_large_clip_is_capped_by_file_size_and_retry_is_strictly_lighter(tm
     assert retry_kbps < first_kbps
     assert int(retry[retry.index("-crf") + 1]) > int(first[first.index("-crf") + 1])
     assert "-vf" in retry
+
+
+def test_hosted_source_processes_asynchronously_without_rupload(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch, instagram_user_id='ig77')
+    posts=[]
+    def post(url, **kw):
+        posts.append((url,kw))
+        if url.endswith('/ig77/media'):
+            return _Resp({'id':'c1'})
+        assert url.endswith('/media_publish'), 'Hosted source must never hit rupload'
+        return _Resp({'id':'m9'})
+    monkeypatch.setattr(ig.requests,'post',post)
+    monkeypatch.setattr(ig.requests,'get',lambda *a,**k:_Resp({'status_code':'FINISHED'}))
+    monkeypatch.setattr(ig,'_instagram_bytes',lambda *a,**k:b'prepared')
+    url='https://release-assets.githubusercontent.com/temporary.mp4?sig=private'
+    assert ig.post_reel(tmp_path/'clip.mp4','cap',root=tmp_path)=='m9'
+    assert posts[0][1]['data']['video_url']==url
+    assert 'upload_type' not in posts[0][1]['data']
+    assert len(posts)==2
+
+
+def test_non_retriable_upload_is_attempted_once_and_blocks_scheduled_retries(tmp_path, monkeypatch):
+    _setup(tmp_path,monkeypatch,instagram_user_id='ig77')
+    monkeypatch.setattr(ig,'_instagram_bytes',lambda *a,**k:b'mp4')
+    posts=[]
+    def post(url,**kw):
+        posts.append(url)
+        return _Resp({'debug_info':{'retriable':False,'type':'ProcessingFailedError','message':'Request processing failed'}},400)
+    monkeypatch.setattr(ig.requests,'post',post)
+    record=_missed(tmp_path)
+    ig.crosspost(record,tmp_path/'clip.mp4','T',root=tmp_path)
+    assert record['instagram']['retryable'] is False
+    assert record['instagram']['safe_before_publish'] is True
+    assert len(posts)==1
+    assert ig.retry_missed({'uploads':[record]},lambda s:None,root=tmp_path) is None
+    assert len(posts)==1
+
+
+def test_publish_timeout_is_held_for_verification_instead_of_reposted(tmp_path, monkeypatch):
+    _setup(tmp_path,monkeypatch,instagram_user_id='ig77')
+    monkeypatch.setattr(ig,'_instagram_bytes',lambda *a,**k:b'mp4')
+    monkeypatch.setattr(ig,'_upload',lambda *a,**k:'c1')
+    calls=[]
+    def post(*a,**k):
+        calls.append(1)
+        raise ig.requests.Timeout('unknown outcome')
+    monkeypatch.setattr(ig.requests,'post',post)
+    record=_missed(tmp_path)
+    ig.crosspost(record,tmp_path/'clip.mp4','T',root=tmp_path)
+    assert record['instagram']['status']=='uncertain'
+    assert record['instagram']['container_id']=='c1'
+    ig.crosspost(record,tmp_path/'clip.mp4','T',root=tmp_path)
+    assert ig.retry_missed({'uploads':[record]},lambda s:None,root=tmp_path) is None
+    assert len(calls)==1
+
+
+def test_known_legacy_upload_failure_gets_one_changed_transport_recovery(tmp_path, monkeypatch):
+    monkeypatch.setattr(ig,'enabled',lambda root=None:True)
+    seen=[]
+    def post(*a,**kw):
+        seen.append(1)
+        return 'm-recovered'
+    monkeypatch.setattr(ig,'post_reel',post)
+    record=_missed(tmp_path,tries=3,error='IG reel upload failed (400): ProcessingFailedError')
+    state={'uploads':[record]}
+    assert ig.retry_missed(state,lambda s:None)['instagram']=='published'
+    assert record['instagram']['upload_revision']==ig.UPLOAD_REVISION
+    assert record['instagram']['transport']=='temporary_draft_url'
+    assert ig.retry_missed(state,lambda s:None) is None
+    assert seen==[1]
+
+
+def test_legacy_publish_error_is_never_retried(tmp_path,monkeypatch):
+    monkeypatch.setattr(ig,'enabled',lambda root=None:True)
+    monkeypatch.setattr(ig,'post_reel',lambda *a,**k:pytest.fail('Could already be live'))
+    state={'uploads':[_missed(tmp_path,error='IG media_publish failed (500)')]}
+    assert ig.retry_missed(state,lambda s:None) is None
+
+
+def test_processing_error_does_not_expose_signed_urls():
+    response=_Resp({'error':{'message':'Could not fetch https://release-assets.githubusercontent.com/a?sig=secret'}},400)
+    with pytest.raises(ig._BeforePublish) as failure:
+        ig._check_response(response,'IG container')
+    assert 'sig=secret' not in str(failure.value)
