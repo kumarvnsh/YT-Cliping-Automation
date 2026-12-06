@@ -25,6 +25,7 @@ if (_media_bin / 'ffmpeg.exe').is_file():
     import os
     os.environ['PATH'] = str(_media_bin) + os.pathsep + os.environ.get('PATH', '')
 WORK = ROOT / 'work' / 'animals'
+POSTED = ('uploaded', 'facebook_published')  # 'facebook_published' = posted to Facebook/Instagram only (no YouTube)
 CATEGORY = '15'  # Pets & Animals
 BABY_CATEGORY = '23'  # Comedy: funny baby clips are not pets
 
@@ -149,6 +150,16 @@ DEFAULTS = {
     # 29 Nov: when the laptop loses its internet the search or download cannot even connect. That used to count as
     # a normal cycle (next try 4 h later) and marked every candidate as used. Now the cycle is tried again this soon.
     'offline_retry_minutes': 5,
+    # Owner (6 Dec): since 21 Nov single clips re-uploaded whole to YouTube got 0 to 40 views (YouTube matches them to
+    # the viral original), while Facebook and Instagram kept working. 'edited': single clips go to Facebook and
+    # Instagram only, and YouTube gets narrated Top 3 cuts (youtube_cuts.py). 'raw': the old way, every clip to all three.
+    'youtube_mode': 'edited',
+    'cut_clips': 3,               # clips per cut, played as #3, #2, #1
+    'cut_segment_seconds': 15,    # the last seconds of each clip used in a cut
+    'cut_gap_hours': 10,          # at least this long between cuts
+    'cut_max_per_day': 2,         # and at most this many in 24 hours
+    'cut_pool_hours': 72,         # clips posted in the last 3 days can go into a cut
+    'cut_voice': 'chatterbox:0.7:0.4',  # falls back to the Edge voice if Chatterbox fails
 }
 
 
@@ -224,7 +235,7 @@ def search_plan(cfg, cycle):
 def recent_channels(state, limit):
     """Channel IDs and names of the last `limit` animal uploads, so one creator does not fill the feed."""
     rows = [r.get('source') or {} for r in state.get('uploads', [])
-            if r.get('status') == 'uploaded' and (r.get('source') or {}).get('game') == 'animals'][-limit:] if limit else []
+            if r.get('status') in POSTED and (r.get('source') or {}).get('game') == 'animals'][-limit:] if limit else []
     return {x for r in rows for x in (r.get('channel_id'), str(r.get('channel') or '').strip().casefold()) if x}
 
 
@@ -1317,7 +1328,7 @@ def footage_library(state):
     import clip_fingerprint as fp
     library = fp.Library(WORK / 'fingerprints.json')
     posted = {(r.get('source') or {}).get('video') for r in state.get('uploads', [])
-              if r.get('status') == 'uploaded' and (r.get('source') or {}).get('game') == 'animals'}
+              if r.get('status') in POSTED and (r.get('source') or {}).get('game') == 'animals'}
     held = (state.get('animal') or {}).get('held') or {}
     posted |= {(held.get('source') or {}).get('video'), ((state.get('animal') or {}).get('ready') or {}).get('source', {}).get('video')}
     posted.discard(None)
@@ -1500,7 +1511,7 @@ def cycle(state, config, run_now=False, yt=None):
             made = animal.setdefault('growth_made', {})
             made[growth['test']] = made.get(growth['test'], 0) + 1
         sc.save(folder / 'metadata.json', meta)
-        if cfg['private_first']:
+        if cfg['private_first'] and cfg['youtube_mode'] == 'raw':
             return upload_private(yt, video, meta, digest, state, animal, c)
         animal['used'].append(c['id'])
         animal['ready'] = {'file': str(video), 'sha256': digest, 'source': source, 'title': meta['title'][:100]}
@@ -1579,6 +1590,8 @@ def publish_ready(yt, state, config, animal):
     state.setdefault('uploads', []).append(record)
     animal.pop('ready')
     sc.save(sc.WORK / 'state.json', state)
+    if settings(config)['youtube_mode'] != 'raw':
+        return publish_social(record, state, ready)
     sc.progress(state, 'uploading', f'Uploading "{ready["title"]}" ({privacy})')
     try:
         video_id = insert(yt, video, meta, privacy)
@@ -1598,6 +1611,27 @@ def publish_ready(yt, state, config, animal):
     sc.progress(state, 'published', f"Published \"{ready['title']}\" (credit: {ready['source']['channel']})")
     return {'status': 'published', 'video_id': video_id, 'facebook': (record.get('facebook') or {}).get('status'),
                 'instagram': (record.get('instagram') or {}).get('status')}
+
+
+def publish_social(record, state, ready):
+    """youtube_mode 'edited': the clip goes to the Facebook Page and Instagram only. YouTube gets it later inside a
+    Top 3 cut (youtube_cuts.py). The record is 'facebook_published' when either platform took it."""
+    import scheduled_clips as sc
+    sc.progress(state, 'uploading', f'Posting "{ready["title"]}" to Facebook and Instagram')
+    record['finished_at'] = sc.now()
+    crosspost_facebook(record, state)
+    posted = [p for p in ('facebook', 'instagram') if (record.get(p) or {}).get('status') == 'published']
+    record['status'] = 'facebook_published' if posted else 'social_failed'
+    record['youtube'] = {'status': 'skipped', 'reason': 'edited mode: goes to YouTube inside a Top 3 cut'}
+    if posted:
+        state['last_upload_at'] = time.time()
+    sc.save(sc.WORK / 'state.json', state)
+    sc.progress(state, 'published' if posted else 'queued',
+                f"Posted \"{ready['title']}\" to {' and '.join(p.capitalize() for p in posted)}" if posted
+                else f"Facebook and Instagram both refused \"{ready['title']}\"")
+    return {'status': 'social_published' if posted else 'social_failed',
+            'facebook': (record.get('facebook') or {}).get('status'),
+            'instagram': (record.get('instagram') or {}).get('status')}
 
 
 def upload_private(yt, video, meta, digest, state, animal, c):

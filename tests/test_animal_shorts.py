@@ -376,7 +376,7 @@ class Facebook(unittest.TestCase):
 
 
 class DirectPublish(unittest.TestCase):
-    def run_ready(self, hold=None):
+    def run_ready(self, hold=None, mode='raw'):
         import json, tempfile
         from unittest.mock import patch
         import scheduled_clips, youtube_rules
@@ -391,8 +391,9 @@ class DirectPublish(unittest.TestCase):
             if hold: raise hold
         def fake_insert(_yt, _video, _meta, privacy):
             privacies.append(privacy); return 'yt9'
-        with patch.object(scheduled_clips, 'WORK', Path(tmp)), patch.object(scheduled_clips, 'progress', lambda *a: None),                 patch.object(youtube_rules, 'check', check), patch.object(a, 'insert', fake_insert),                 patch.object(a, 'crosspost_facebook', lambda rec, st: posted.append(rec['video_id'])):
-            result = a.publish_ready(None, state, {'privacy': 'public'}, animal)
+        with patch.object(scheduled_clips, 'WORK', Path(tmp)), patch.object(scheduled_clips, 'progress', lambda *a: None),                 patch.object(youtube_rules, 'check', check), patch.object(a, 'insert', fake_insert),                 patch.object(a, 'crosspost_facebook', lambda rec, st: posted.append(rec.get('video_id')) or
+                             rec.update(facebook={'status': 'published'}, instagram={'status': 'error'})):
+            result = a.publish_ready(None, state, {'privacy': 'public', 'animal_shorts': {'youtube_mode': mode}}, animal)
         return result, state, posted, privacies
 
     def test_finished_clip_goes_straight_to_public_and_facebook(self):
@@ -400,6 +401,16 @@ class DirectPublish(unittest.TestCase):
         self.assertEqual((result['status'], privacies, posted), ('published', ['public'], ['yt9']))
         self.assertEqual(state['uploads'][0]['status'], 'uploaded')
         self.assertNotIn('ready', state['animal'])
+
+    def test_edited_mode_posts_to_facebook_and_instagram_only(self):
+        result, state, posted, privacies = self.run_ready(mode='edited')
+        self.assertEqual((result['status'], privacies, posted), ('social_published', [], [None]))
+        row = state['uploads'][0]
+        self.assertEqual((row['status'], row['youtube']['status']), ('facebook_published', 'skipped'))
+        self.assertNotIn('video_id', row)
+
+    def test_edited_is_the_default(self):
+        self.assertEqual(a.settings({})['youtube_mode'], 'edited')
 
     def test_spacing_keeps_the_clip_waiting_without_uploading(self):
         import youtube_rules
