@@ -401,7 +401,16 @@ def attempt_tick(scan_only=False,run_now=False):
             instagram_shotsnip.retry_missed(state, lambda s: save(WORK/'state.json', s), ROOT)
             if setting(config,'niche')=='animals':  # animal & brainrot mode: most-viewed Shorts + twist + credit
                 import animal_shorts
-                return animal_shorts.cycle(state,config,run_now=run_now or retry)
+                result=animal_shorts.cycle(state,config,run_now=run_now or retry)
+                try:  # youtube_mode 'edited': a narrated Top 3 cut of recent clips, when one is due (owner, 6 Dec)
+                    import youtube_cuts
+                    cut=youtube_cuts.tick(state,config)
+                except Exception as exc:  # a failed cut never hides the clip result
+                    cut={'status':'cut_failed','error':str(exc)[:300]}
+                    progress(state,'queued','Top 3 cut failed: '+str(exc)[:200])
+                if cut:
+                    result={**(result or {}),'youtube_cut':cut}
+                return result
             combined=config.get('mode')=='scan_capture_upload'
             if combined and state.get('ready_clips') and not scan_only:
                 # A finished clip that waited for its posting window goes out first, before anything new is

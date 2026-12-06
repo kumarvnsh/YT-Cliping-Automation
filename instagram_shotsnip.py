@@ -262,7 +262,7 @@ def retry_missed(state: dict, save, root=None) -> dict | None:
         cutoff = datetime.now(timezone.utc) - timedelta(hours=RETRY_HOURS)
         for record in reversed(state.get("uploads", [])):
             ig = record.get("instagram") or {}
-            if (record.get("status") != "uploaded" or ig.get("status") != "error"
+            if (record.get("status") not in ("uploaded", "facebook_published") or ig.get("status") != "error"
                     or (record.get("facebook") or {}).get("status") != "published"
                     or ig.get("tries", 1) >= RETRY_LIMIT):
                 continue

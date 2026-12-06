@@ -61,8 +61,15 @@ def _time(row):
     return None
 
 
+POSTED = ('uploaded', 'facebook_published')
+
+
 def youtube_uploads(state):
-    rows = [r for r in state.get('uploads', []) if r.get('status') == 'uploaded' and r.get('video_id')]
+    """Single-clip posts, oldest first. Since 6 Dec (youtube_mode 'edited') single clips go to Facebook and Instagram
+    only (status 'facebook_published'); they keep the same spacing, title and creator rules. The YouTube Top 3 cuts
+    (kind 'cut') have their own pacing in youtube_cuts and never hold a single clip back."""
+    rows = [r for r in state.get('uploads', []) if r.get('status') in POSTED and r.get('kind') != 'cut'
+            and (r.get('video_id') or r.get('status') == 'facebook_published')]
     return sorted(((t, r) for r in rows if (t := _time(r)) is not None), key=lambda pair: pair[0])
 
 
