@@ -118,10 +118,10 @@ DEFAULTS = {
     'long_form_every': 3,
     'long_min_views': 500_000,
     'long_clip_seconds': 60,      # the most a long-video cut can run (owner, 29 Nov: max 1 min)
-    # 8B reads a funny moment from frames far better than 4B and still fits the laptop's 8 GB of VRAM (about 6 GB).
-    # Until `ollama pull qwen3-vl:8b-instruct` is run, the 4B model is used instead.
-    'vision_model': 'qwen3-vl:8b-instruct',
-    'vision_fallback': 'qwen3-vl:4b-instruct',
+    # Owner, 9 Dec: the laptop keeps only qwen3.5:9b and Gemma 4 12B. qwen3.5:9b read all 10 test clips (qwen3-vl 8B
+    # crashed or garbled 2 and took up to 3 minutes a clip); Gemma reads text well but scores funny moments too harshly.
+    'vision_model': 'qwen3.5:9b',
+    'vision_fallback': 'gemma4:12b-it-qat',
     'vision_frames': 8,
     # Owner (29 Nov): two clips in a row were just a baby or an animal doing nothing funny, because only people
     # clips had to be funny. Now every clip, animal and baby included, has to pass the funny check (funny_problem).
@@ -754,7 +754,7 @@ def describe_clip(src, model, frames=8, title='', fallback=None):
         raw = None
         for name in [model] + ([fallback] if fallback and fallback != model else []):
             response = requests.post('http://127.0.0.1:11434/api/generate', json={
-                'model': name, 'images': images, 'stream': False, 'keep_alive': '60s', 'format': 'json',
+                'model': name, 'images': images, 'stream': False, 'keep_alive': '60s', 'format': 'json', 'think': False,
                 'prompt': prompt, 'options': {'temperature': 0.1, 'num_predict': 400, 'num_ctx': 12288}},
                 timeout=300)
             if response.status_code == 404:  # that model is not pulled on this laptop: try the fallback
