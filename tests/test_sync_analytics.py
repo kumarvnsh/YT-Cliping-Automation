@@ -1,0 +1,79 @@
+import json
+import sys
+import types
+
+import pytest
+
+sys.modules.setdefault('msvcrt', types.SimpleNamespace(locking=lambda *a: None, LK_NBLCK=2, LK_UNLCK=0))
+import sync_analytics  # noqa: E402
+
+
+def _setup(tmp_path, monkeypatch, owner=True):
+    (tmp_path/'channel.json').write_text(json.dumps({'name': 'Shotsnip', 'url': 'u', 'channel_id': 'UC1'}))
+    if owner:
+        (tmp_path/'analytics_token.json').write_text('{}')
+    monkeypatch.setattr(sync_analytics, 'ROOT', tmp_path)
+    monkeypatch.setitem(sys.modules, 'facebook_shotsnip', types.SimpleNamespace(enabled=lambda: False))
+    monkeypatch.setitem(sys.modules, 'instagram_shotsnip', types.SimpleNamespace(enabled=lambda: False))
+    def broken(config):
+        raise RuntimeError("Sign in to confirm you're not a bot")
+    monkeypatch.setattr(sync_analytics, 'public_snapshot', broken)
+
+
+def test_public_page_failure_still_refreshes_youtube_from_owner_api(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    def owner(config, snapshot):
+        assert snapshot['videos'] == []
+        snapshot['videos'] = [{'id': 'O63-r98wv0Y', 'title': 't', 'views': 40,
+                               'published_at': '2026-12-09T09:27:00Z'}]
+        snapshot['owner_analytics'] = {'status': 'connected'}
+    monkeypatch.setattr(sync_analytics, 'owner_snapshot', owner)
+    snapshot = sync_analytics._sync()
+    assert 'RuntimeError' in snapshot['public_error']
+    saved = json.loads((tmp_path/'work/dashboard/analytics.json').read_text(encoding='utf-8'))
+    assert saved['videos'][0]['id'] == 'O63-r98wv0Y'
+    ages = json.loads((tmp_path/'work/dashboard/age-performance.json').read_text(encoding='utf-8'))
+    assert ages['checked_at'] == snapshot['checked_at']
+
+
+def test_public_page_failure_without_owner_api_still_raises(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch, owner=False)
+    with pytest.raises(RuntimeError):
+        sync_analytics._sync()
+    assert not (tmp_path/'work/dashboard/analytics.json').exists()
+
+
+def test_both_sources_failing_does_not_save_an_empty_snapshot(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch)
+    def owner(config, snapshot):
+        raise ValueError('quota')
+    monkeypatch.setattr(sync_analytics, 'owner_snapshot', owner)
+    with pytest.raises(RuntimeError):
+        sync_analytics._sync()
+    assert not (tmp_path/'work/dashboard/analytics.json').exists()
+
+
+class _Req:
+    def __init__(self, value): self.value = value
+    def execute(self): return self.value
+
+
+def test_owner_snapshot_lists_uploads_when_public_list_is_empty(monkeypatch):
+    item = {'id': 'O63-r98wv0Y', 'status': {'privacyStatus': 'public'},
+            'statistics': {'viewCount': '40'},
+            'snippet': {'title': 'Baby', 'channelId': 'UC1', 'publishedAt': '2026-12-09T09:27:00Z'}}
+    yt = types.SimpleNamespace(
+        channels=lambda: types.SimpleNamespace(list=lambda **k: _Req({'items': [{'id': 'UC1', 'statistics': {},
+            'contentDetails': {'relatedPlaylists': {'uploads': 'UU1'}}}]})),
+        playlistItems=lambda: types.SimpleNamespace(list=lambda **k: _Req({'items': [{'contentDetails': {'videoId': 'O63-r98wv0Y'}}]})),
+        videos=lambda: types.SimpleNamespace(list=lambda **k: _Req({'items': [item]})))
+    reports = types.SimpleNamespace(reports=lambda: types.SimpleNamespace(query=lambda **k: _Req({})))
+    monkeypatch.setitem(sys.modules, 'google.oauth2.credentials',
+                        types.SimpleNamespace(Credentials=types.SimpleNamespace(from_authorized_user_file=lambda p: None)))
+    monkeypatch.setitem(sys.modules, 'googleapiclient.discovery',
+                        types.SimpleNamespace(build=lambda name, *a, **k: yt if name == 'youtube' else reports))
+    snapshot = {'videos': []}
+    sync_analytics.owner_snapshot({'channel_id': 'UC1'}, snapshot)
+    assert snapshot['videos'][0]['id'] == 'O63-r98wv0Y'
+    assert snapshot['videos'][0]['views'] == 40
+    assert snapshot['videos'][0]['published_at'] == '2026-12-09T09:27:00Z'

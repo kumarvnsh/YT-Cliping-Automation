@@ -71,16 +71,22 @@ def owner_snapshot(config, snapshot):
         if not page: break
     from game_schedule import IST
     today=datetime.now(IST).date()
-    total=0; today_uploads=0; measured=0
+    total=0; today_uploads=0; measured=0; public_ids=[]
     for offset in range(0,len(all_ids),50):
         result=yt.videos().list(part='statistics,snippet,status',id=','.join(all_ids[offset:offset+50])).execute()
         for item in result.get('items',[]):
             if item['status']['privacyStatus']!='public': continue
+            public_ids.append((item['id'],item['snippet'].get('title')))
             views=int(item['statistics'].get('viewCount',0)); total+=views; measured+=1
             if datetime.fromisoformat(item['snippet']['publishedAt'].replace('Z','+00:00')).astimezone(IST).date()==today:
                 today_uploads+=views
     snapshot.update(total_views=total,total_views_source='sum_public_video_statistics',
         total_videos_counted=measured,today_upload_views=today_uploads,today_ist=str(today))
+    if not snapshot['videos']:
+        # Public pages were unavailable: list the latest uploads from the verified owner API instead.
+        snapshot['videos'] = [{'id': vid, 'title': title, 'views': None, 'likes': None, 'comments': None,
+                               'published_at': None, 'url': 'https://www.youtube.com/shorts/' + vid}
+                              for vid, title in public_ids[:50]]
     ids = [v['id'] for v in snapshot['videos']]
     if ids:
         response = yt.videos().list(part='statistics,snippet', id=','.join(ids)).execute()
@@ -124,12 +130,25 @@ def _sync():
         save(ROOT/'work/dashboard/instagram-health.json',{'status':'error','error':str(exc)[:250],
             'checked_at':datetime.now(timezone.utc).isoformat()})
     config = json.loads((ROOT / 'channel.json').read_text(encoding='utf-8'))
-    snapshot = public_snapshot(config)
-    if (ROOT / 'analytics_token.json').exists():
+    has_owner = (ROOT / 'analytics_token.json').exists()
+    try:
+        snapshot = public_snapshot(config)
+    except Exception as public_exc:
+        # A failed public-page scrape must not stop the verified owner API refresh.
+        if not has_owner:
+            raise
+        snapshot = {'channel_id': config['channel_id'], 'name': config['name'], 'subscribers': None,
+                    'videos': [], 'source': 'verified_owner_apis',
+                    'public_error': f'{type(public_exc).__name__}: {str(public_exc)[:200]}',
+                    'checked_at': datetime.now(timezone.utc).isoformat()}
+    if has_owner:
         try:
             owner_snapshot(config, snapshot)
         except Exception as exc:
             snapshot['owner_analytics'] = {'status': 'error', 'reason': str(exc)[:250]}
+            if 'public_error' in snapshot:
+                raise RuntimeError('YouTube public pages and owner analytics both failed: '
+                                   + snapshot['public_error']) from exc
     save(ROOT / 'work' / 'dashboard' / 'analytics.json', snapshot)
     # Keep observation time so recent uploads can be compared at similar ages.
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
