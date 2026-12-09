@@ -33,7 +33,7 @@ class CommentaryRejected(ValueError):
 
 def _ask(prompt):
     response = requests.post('http://127.0.0.1:11434/api/generate', json={
-        'model': 'qwen3:8b', 'prompt': prompt, 'stream': False, 'format': 'json', 'think': False,
+        'model': 'qwen3.5:9b', 'prompt': prompt, 'stream': False, 'format': 'json', 'think': False,
         'keep_alive': '60s', 'options': {'temperature': 0.6, 'num_ctx': 4096, 'num_predict': 600}},
         timeout=240)
     response.raise_for_status()

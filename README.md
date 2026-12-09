@@ -67,7 +67,7 @@ combat, missions, discoveries, stunts/crashes and funny in-game events qualify
 when there is a concrete action beat. An ongoing chase does not need a final
 escape. Idle footage, menus and unrelated streamer banter do not qualify.
 
-Install the local visual model with `ollama pull qwen3-vl:4b-instruct` on the
+Install the local visual model with `ollama pull qwen3.5:9b` on the
 worker. The review samples four frames, then four staggered frames if needed, and uses the
 cached transcript when available. It uses one local model, an 8192-token visual
 context, a bounded request and a 60-second idle expiry. Models stay on D: under
@@ -112,7 +112,7 @@ GTA stream clips to funny animal and brainrot Shorts. `animal_shorts.py` runs in
    and the post is the one compilation clip around it, found by scene cuts, never over 60 s. Channels over `max_channel_subscribers` (default 5M) and
    `skip_channels` are left out: big media channels Content-ID everything.
 2. **Check and edit**: sources whose title, description or tags say AI, animation, cartoon, Pixar and so on are
-   skipped before download. The local vision model (`qwen3-vl:8b-instruct`, or 4B until the 8B one is pulled)
+   skipped before download. The local vision model (`qwen3.5:9b`, or Gemma 4 12B where it is not pulled)
    then looks at eight frames, says what happens and whether it is real footage; cartoons, AI clips and games are
    refused even when they show an animal.
    **Funny check** (every clip, animals and babies too): the model gives a strict 0 to 10 funny score (cute is not
@@ -122,7 +122,7 @@ GTA stream clips to funny animal and brainrot Shorts. `animal_shorts.py` runs in
    Telegram as previews with Post 1 / 2 / 3 / Skip buttons, and only the chosen one is posted, in its normal slot.
    No answer in `pick_wait_minutes` (30) means the best one is posted (highest funny score, then most laughing
    comments, then most views) and the owner gets a note saying which. Skip means none of them.
-   `qwen3:8b` writes the title and a 2 to 6 word hook. The clip fills the whole 9:16 frame with its own sound (no
+   `qwen3.5:9b` writes the title and a 2 to 6 word hook. The clip fills the whole 9:16 frame with its own sound (no
    narration, no blurred border). Vertical sources are just scaled; wider ones are cropped to 9:16 around where the
    motion is, falling back to the center when the clip is calm. The hook shows at the bottom center, above the
    Shorts/Reels caption band, for the first `caption_seconds` (5, 0 turns it off).

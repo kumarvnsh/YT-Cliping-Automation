@@ -27,6 +27,9 @@ FOCUS=('Prioritize distinctive in-world GTA interactions too: using the in-game 
        'A clear entertaining or interesting gameplay moment is enough; it need not be exceptional.')
 
 
+MODEL='qwen3.5:9b'  # owner, 9 Dec: one local model reads the frames and writes the text
+
+
 def preflight():
     try:
         response=requests.get('http://127.0.0.1:11434/api/tags',timeout=5)
@@ -34,13 +37,13 @@ def preflight():
         models=response.json().get('models',[])
     except (requests.RequestException,ValueError,AttributeError):
         raise RuntimeError('Local GTA footage reviewer unavailable; ensure Ollama is running') from None
-    if not any(isinstance(m,dict) and m.get('name')=='qwen3-vl:4b-instruct' for m in models):
-        raise RuntimeError('Local GTA footage reviewer requires the qwen3-vl:4b-instruct model')
+    if not any(isinstance(m,dict) and m.get('name')==MODEL for m in models):
+        raise RuntimeError(f'Local GTA footage reviewer requires the {MODEL} model')
 
 
 def _ask(prompt,images=None):
     response=requests.post('http://127.0.0.1:11434/api/generate',json={
-        'model':'qwen3-vl:4b-instruct' if images else 'qwen3:8b','prompt':prompt,'images':images or [],
+        'model':MODEL,'prompt':prompt,'images':images or [],
         'stream':False,'format':'json','think':False,'keep_alive':'60s',
         'options':{'temperature':0.1,'num_ctx':8192 if images else 4096,'num_predict':500}},timeout=180)
     response.raise_for_status()

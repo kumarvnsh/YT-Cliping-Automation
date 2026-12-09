@@ -65,7 +65,7 @@ def test_visual_request_uses_bounded_local_instruct_model(monkeypatch):
     monkeypatch.setattr(g.requests,'post',post)
     assert g._ask('review',['frame'])=={'category':'unknown'}
     assert seen['url']=='http://127.0.0.1:11434/api/generate'
-    assert seen['json']['model']=='qwen3-vl:4b-instruct'
+    assert seen['json']['model']=='qwen3.5:9b'
     assert seen['json']['options']['num_ctx']<=8192
     assert seen['json']['keep_alive']=='60s'
     assert seen['timeout']==180

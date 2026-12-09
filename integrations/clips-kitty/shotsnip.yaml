@@ -1,4 +1,4 @@
-model: qwen3:8b
+model: qwen3.5:9b
 channel: '@shotsnipclips'
 content_language: auto
 auto_upload: false
