@@ -105,3 +105,39 @@ def test_tick_renders_uploads_and_marks_clips_used(tmp_path):
 def test_raw_mode_makes_no_cuts(tmp_path):
     state = {'uploads': [row(tmp_path, i, 1) for i in range(3)]}
     assert cuts.tick(state, {'animal_shorts': {'youtube_mode': 'raw', 'query_mix': {'animals': 1}}}) is None
+
+
+def test_a_failed_cut_rests_an_hour(tmp_path):
+    import time
+    state = {'uploads': [row(tmp_path, i, 2) for i in range(1, 5)], 'animal': {'cut_failed_at': time.time() - 60}}
+    with patch.object(cuts, 'render', lambda *a, **k: 1 / 0):
+        assert cuts.tick(state, {'animal_shorts': {'query_mix': {'animals': 1}}}, yt=object()) is None
+
+
+def test_chatterbox_failure_switches_the_rest_to_edge(tmp_path, monkeypatch):
+    import commentary
+    calls = []
+    monkeypatch.setattr(commentary, '_chatterbox_down_until', 0.0)
+    monkeypatch.setattr(commentary, '_chatterbox', lambda *a: calls.append('cb') or (_ for _ in ()).throw(TimeoutError()))
+
+    async def edge(text, path, voice, rate):
+        calls.append('edge')
+        Path(path).write_bytes(b'0' * 2000)
+        return [{'word': 'hi', 'start': 0, 'end': 1}]
+    monkeypatch.setattr(commentary, '_speak', edge)
+    monkeypatch.setattr(commentary, 'media_seconds', lambda p: 1.0)
+    commentary.speak('one', tmp_path / 'a.mp3', 'chatterbox:0.7:0.4')
+    commentary.speak('two', tmp_path / 'b.mp3', 'chatterbox:0.7:0.4')
+    assert calls == ['cb', 'edge', 'edge']
+
+
+def test_edge_failure_keeps_its_cause(tmp_path, monkeypatch):
+    import commentary
+    import pytest
+
+    async def broken(*a):
+        raise ConnectionError('403 Forbidden')
+    monkeypatch.setattr(commentary, '_speak', broken)
+    monkeypatch.setattr(commentary.time, 'sleep', lambda s: None)
+    with pytest.raises(RuntimeError, match='403 Forbidden'):
+        commentary.speak('x', tmp_path / 'a.mp3', commentary.DEFAULT_VOICE)

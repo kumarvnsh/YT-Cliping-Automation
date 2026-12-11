@@ -450,6 +450,8 @@ def attempt_tick(scan_only=False,run_now=False):
                     cut=youtube_cuts.tick(state,config)
                 except Exception as exc:  # a failed cut never hides the clip result
                     cut={'status':'cut_failed','error':str(exc)[:300]}
+                    state.setdefault('animal',{})['cut_failed_at']=time.time()
+                    save(WORK/'state.json',state)
                     progress(state,'queued','Top 3 cut failed: '+str(exc)[:200])
                 if cut:
                     result={**(result or {}),'youtube_cut':cut}
