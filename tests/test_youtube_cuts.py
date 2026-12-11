@@ -7,7 +7,8 @@ import animal_shorts
 import youtube_cuts as cuts
 import youtube_rules
 
-NOW = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
+# Real time, not a fixed date: tick() pools clips from the last 72 h of the wall clock.
+NOW = datetime.now(timezone.utc).replace(microsecond=0)
 
 
 def row(tmp, i, hours_ago, mix='animals', score=7, status='facebook_published', kind=None, title=None):

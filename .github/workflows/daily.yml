@@ -4,8 +4,9 @@ concurrency:
   cancel-in-progress: false
 
 on:
-  schedule:
-    - cron: "30 17 * * *"   # 17:30 UTC = 11:00 PM IST daily
+  # The nightly schedule is off: it targets the old Mac runner, which is gone, so every run sat
+  # queued for 24 h and then got cancelled. Shotsnip now runs from the Windows laptop scheduler.
+  # Manual runs still work if a Mac runner with the yt-shorts label is brought back.
   workflow_dispatch:
     inputs:
       dry_run:
