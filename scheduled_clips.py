@@ -227,12 +227,55 @@ def kitty_select(source, video, state=None):
     raise TimeoutError('Clips Kitty job exceeded 35 minutes; no upload was attempted')
 
 
+AUTH_ALERT = WORK / 'dashboard' / 'youtube-auth.json'
+AUTH_ALERT_EVERY = 6 * 3600  # one Telegram nag every 6 h while the login stays dead, not one per 5 min tick
+
+
+class YouTubeLoginExpired(RuntimeError):
+    """Google refused the saved refresh token. Nothing posts until get_token.py is run again on the laptop."""
+
+
+def login_expired(exc):
+    """True when Google says the saved login is dead (invalid_grant), as opposed to a network blip."""
+    return type(exc).__name__ == 'RefreshError' and 'invalid_grant' in str(exc)
+
+
+def warn_login_expired(exc, send=None):
+    """Tell the owner on Telegram, at most once every AUTH_ALERT_EVERY, and leave a marker for Studio HQ.
+
+    30 Nov: token.json was 7 days old and Google revoked it (an OAuth app left in Testing mode gets 7 day
+    refresh tokens). Every tick died in silence for 12 hours, so now the owner hears about it right away."""
+    seen = read(AUTH_ALERT, {})
+    at = time.time()
+    if at - seen.get('alerted_at', 0) < AUTH_ALERT_EVERY:
+        return 'already_told'
+    if send is None:
+        def send(text):
+            import animal_shorts
+            return animal_shorts.tell_owner(animal_shorts.settings(read(ROOT / 'scheduler.json', {})), text)
+    outcome = send('⚠️ Shotsnip can\'t post: the YouTube login expired, so every clip is on hold.\n'
+                   'On the laptop run:\ncd D:\\YT-Cliping-Automation\n.\\.venv\\Scripts\\python.exe get_token.py\n'
+                   'and sign in as Shotsnip. Posting resumes on its own within 5 min.')
+    AUTH_ALERT.parent.mkdir(parents=True, exist_ok=True)
+    save(AUTH_ALERT, {'status': 'expired', 'error': str(exc)[:200], 'since': seen.get('since') or now(),
+                      'alerted_at': at, 'telegram': outcome})
+    return outcome
+
+
 def youtube():
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     credentials = Credentials.from_authorized_user_file(str(ROOT / 'token.json'))
     yt = build('youtube','v3',credentials=credentials, cache_discovery=False)
-    identity = yt.channels().list(part='id',mine=True).execute().get('items', [])
+    try:
+        identity = yt.channels().list(part='id',mine=True).execute().get('items', [])
+    except Exception as exc:
+        if login_expired(exc):
+            warn_login_expired(exc)
+            raise YouTubeLoginExpired('YouTube login expired; run get_token.py on the laptop') from exc
+        raise
+    if AUTH_ALERT.exists():  # the login works again: clear the alert so the next expiry is reported at once
+        AUTH_ALERT.unlink(missing_ok=True)
     expected = read(ROOT / 'channel.json', {})['channel_id']
     if len(identity) != 1 or identity[0]['id'] != expected:
         raise RuntimeError('Upload blocked: connected YouTube channel is not Shotsnip')
@@ -407,6 +450,8 @@ def attempt_tick(scan_only=False,run_now=False):
                     cut=youtube_cuts.tick(state,config)
                 except Exception as exc:  # a failed cut never hides the clip result
                     cut={'status':'cut_failed','error':str(exc)[:300]}
+                    state.setdefault('animal',{})['cut_failed_at']=time.time()
+                    save(WORK/'state.json',state)
                     progress(state,'queued','Top 3 cut failed: '+str(exc)[:200])
                 if cut:
                     result={**(result or {}),'youtube_cut':cut}
