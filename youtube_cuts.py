@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / 'work' / 'cuts'
 POSTED = ('uploaded', 'facebook_published')
+CUT_RETRY_SECONDS = 3600  # rest after a failed cut (11 Dec: a failed narration was retried every tick)
 LABEL = {'animals': 'animal', 'kids': 'kid', 'fails': 'fail'}
 NUMBER_WORD = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}
 TITLES = ['Top {n} funniest {label} moments today 😂', 'Ranking the {n} funniest {label} clips today 😂',
@@ -231,6 +232,9 @@ def tick(state, config, yt=None, speak=None, upload=None):
     import scheduled_clips as sc
     cfg = animal_shorts.settings(config)
     if youtube_mode(cfg) != 'edited':
+        return None
+    # After a failed cut, rest an hour instead of retrying (and re-rendering) on every 5 min tick.
+    if time.time() - ((state.get('animal') or {}).get('cut_failed_at') or 0) < CUT_RETRY_SECONDS:
         return None
     if wait(state, cfg):
         return None

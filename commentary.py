@@ -205,6 +205,20 @@ async def _speak(text, path, voice, rate):
 
 
 CHATTERBOX_PYTHON = r'D:\YT-Automation-env\chatterbox-venv\Scripts\python.exe'
+CHATTERBOX_REST_SECONDS = 30 * 60
+_chatterbox_down_until = 0.0
+
+
+def _free_gpu():
+    """Unload any Ollama model before Chatterbox starts. The laptop has 8 GB of VRAM and qwen3.5:9b fills most
+    of it, so Chatterbox spilled into shared memory and one line ran past the 10 min timeout (11 Dec)."""
+    try:
+        loaded = requests.get('http://127.0.0.1:11434/api/ps', timeout=5).json().get('models') or []
+        for model in loaded:
+            requests.post('http://127.0.0.1:11434/api/generate',
+                          json={'model': model['name'], 'keep_alive': 0}, timeout=30)
+    except Exception:
+        pass  # Ollama not running or already empty: nothing to free
 
 
 def _chatterbox(text, path, voice):
@@ -217,6 +231,7 @@ def _chatterbox(text, path, voice):
         settings = {'exaggeration': float(parts[0]), 'cfg_weight': float(parts[1] if len(parts) > 1 else 0.5)}
     path = Path(path)
     wav = path.with_suffix('.wav')
+    _free_gpu()
     with tempfile.TemporaryDirectory(dir=str(path.parent)) as scratch:
         request = Path(scratch) / 'request.json'
         request.write_text(json.dumps({'text': text, 'output': str(wav), **settings}), encoding='utf-8')
@@ -241,21 +256,27 @@ def _chatterbox(text, path, voice):
 
 
 def speak(text, path, voice=DEFAULT_VOICE, rate='+0%', tries=3):
+    global _chatterbox_down_until
+    if voice.startswith('chatterbox') and time.time() < _chatterbox_down_until:
+        voice = DEFAULT_VOICE  # it just failed: don't spend another 10 min timeout on each remaining line
     if voice.startswith('chatterbox'):
         try:
             words = _chatterbox(text, path, voice)
             return media_seconds(path), words
         except Exception as exc:
             # A local GPU/model hiccup must not cost the upload: use the Edge voice instead.
+            _chatterbox_down_until = time.time() + CHATTERBOX_REST_SECONDS
             print(f'Chatterbox failed ({type(exc).__name__}); using {DEFAULT_VOICE}', flush=True)
             voice = DEFAULT_VOICE
     for attempt in range(tries):
         try:
             words = asyncio.run(_speak(text, str(path), voice, rate))
             break
-        except Exception:
+        except Exception as exc:
+            print(f'Edge voice attempt {attempt + 1} failed: {type(exc).__name__}: {str(exc)[:200]}', flush=True)
             if attempt + 1 == tries:
-                raise RuntimeError('Narration voice service unavailable') from None
+                # Keep the cause: on 11 Dec this read only "unavailable" and nobody could tell why.
+                raise RuntimeError(f'Narration voice service unavailable ({type(exc).__name__}: {str(exc)[:120]})') from None
             time.sleep(3 * (attempt + 1))
     if not Path(path).is_file() or Path(path).stat().st_size < 1000 or not words:
         raise RuntimeError('Narration voice returned no audio')

@@ -240,3 +240,19 @@ def test_a_waiting_clip_blocks_new_recording_until_its_slot(tmp_path,monkeypatch
     monkeypatch.setattr(worker,'scan',lambda:pytest.fail('a clip is already waiting for this slot'))
     result=worker.tick()
     assert result['status']=='held_clip_waiting' and abs(result['until']-(t+15*60))<2
+
+
+
+def test_expired_youtube_login_tells_owner_once_then_waits(tmp_path, monkeypatch):
+    class RefreshError(Exception):
+        pass
+
+    exc = RefreshError("('invalid_grant: Token has been expired or revoked.', {})")
+    assert worker.login_expired(exc)
+    assert not worker.login_expired(RefreshError('timed out'))
+    monkeypatch.setattr(worker, 'AUTH_ALERT', tmp_path / 'auth.json')
+    sent = []
+    assert worker.warn_login_expired(exc, send=lambda t: sent.append(t) or 'sent') == 'sent'
+    assert worker.warn_login_expired(exc, send=lambda t: sent.append(t) or 'sent') == 'already_told'
+    assert len(sent) == 1 and 'get_token.py' in sent[0]
+    assert worker.read(worker.AUTH_ALERT, {})['status'] == 'expired'
