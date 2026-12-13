@@ -99,22 +99,17 @@ def owner_snapshot(config, snapshot):
                     video[name] = int(item['statistics'][field]) if field in item['statistics'] else None
     end = datetime.now(timezone.utc).date() - timedelta(days=2)
     start = end - timedelta(days=27)
-    try:
-        analytics = build('youtubeAnalytics', 'v2', credentials=credentials, cache_discovery=False)
-        common = {'ids': 'channel==MINE', 'startDate': str(start), 'endDate': str(end),
-                  'metrics': 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost'}
-        report = analytics.reports().query(**common, dimensions='video', maxResults=200, sort='-views').execute()
-        headers = [x['name'] for x in report.get('columnHeaders', [])]
-        metrics = [dict(zip(headers, row)) for row in report.get('rows', [])]
-        daily = analytics.reports().query(**common, dimensions='day', sort='day').execute()
-        daily_headers = [x['name'] for x in daily.get('columnHeaders', [])]
-        snapshot['owner_analytics'] = {'status': 'connected', 'start': str(start), 'end': str(end),
-            'videos': metrics, 'daily': [dict(zip(daily_headers, row)) for row in daily.get('rows', [])],
-            'source': 'YouTube Analytics API', 'note': 'Reporting may lag; window excludes the latest two UTC days.'}
-    except Exception as exc:
-        # The lagging 28-day report is optional: keep the live view counts read above.
-        snapshot['owner_analytics'] = {'status': 'error',
-                                       'reason': f'YouTube Analytics report: {type(exc).__name__}: {str(exc)[:200]}'}
+    analytics = build('youtubeAnalytics', 'v2', credentials=credentials, cache_discovery=False)
+    common = {'ids': 'channel==MINE', 'startDate': str(start), 'endDate': str(end),
+              'metrics': 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost'}
+    report = analytics.reports().query(**common, dimensions='video', maxResults=200, sort='-views').execute()
+    headers = [x['name'] for x in report.get('columnHeaders', [])]
+    metrics = [dict(zip(headers, row)) for row in report.get('rows', [])]
+    daily = analytics.reports().query(**common, dimensions='day', sort='day').execute()
+    daily_headers = [x['name'] for x in daily.get('columnHeaders', [])]
+    snapshot['owner_analytics'] = {'status': 'connected', 'start': str(start), 'end': str(end),
+        'videos': metrics, 'daily': [dict(zip(daily_headers, row)) for row in daily.get('rows', [])],
+        'source': 'YouTube Analytics API', 'note': 'Reporting may lag; window excludes the latest two UTC days.'}
     snapshot['source'] = 'public_pages_and_verified_owner_apis'
 
 
@@ -152,11 +147,6 @@ def _sync():
         except Exception as exc:
             snapshot['owner_analytics'] = {'status': 'error', 'reason': str(exc)[:250]}
             if 'public_error' in snapshot:
-                # Record why nothing was refreshed so a stall can be diagnosed later.
-                save(ROOT/'work/dashboard/youtube-health.json', {'status': 'error',
-                    'public_error': snapshot['public_error'],
-                    'owner_error': f'{type(exc).__name__}: {str(exc)[:250]}',
-                    'checked_at': datetime.now(timezone.utc).isoformat()})
                 raise RuntimeError('YouTube public pages and owner analytics both failed: '
                                    + snapshot['public_error']) from exc
     save(ROOT / 'work' / 'dashboard' / 'analytics.json', snapshot)
