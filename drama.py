@@ -26,7 +26,6 @@ import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -44,6 +43,7 @@ COMFY_HOME = Path(os.environ.get('COMFY_HOME') or r'D:\AI-Video')
 SHOTS = (5, 12)
 MAX_WORDS = 14            # one breath, and it fits in two caption lines
 MAX_SECONDS = 60
+SOUND_DELAY = {'gavel': 0.45}  # the knock lands after the first word instead of on top of it
 MAX_STRETCH = 1.35        # a clip can be slowed this much before it looks like slow motion
 FPS = 30
 SKIP = 0.35               # Wan's first frames start pale and settle within this time (test clips, 24 Dec)
@@ -52,7 +52,10 @@ TOO_HOT = 88              # this long at 88 C (HOT_SECONDS) stops the job
 HOT_SECONDS = 20
 COOL = 72                 # the test clips touched 88 C, so each piece starts from a cooler card
 TAIL = 0.35               # quiet beat after each line
-VOICE = 'chatterbox:0.7:0.4'
+# Chatterbox has one voice, and stretching it into four characters sounded wrong (24 Dec). Kokoro has 28 English ones,
+# is already on the laptop and runs on the processor, so it never waits for the graphics card.
+VOICE = re.compile(r'[ab][fm]_[a-z]+')
+VOICE_MODELS = Path(os.environ.get('HISTOLD_VOICE_DIR') or r'D:\histold\voice')
 # YouTube stopped paying channels built on animals in distress being rescued (July 2026), so stories stay comedy.
 DISTRESS = re.compile(r'\b(abandon\w*|starv\w*|abus\w*|bleed\w*|blood\w*|dying|dead|dies|drown\w*|injur\w*|wound\w*)\b', re.I)
 
@@ -71,6 +74,9 @@ def check(story):
             problems.append(f'{key} is missing')
     cast = story.get('characters') or {}
     shots = story.get('shots') or []
+    for name, person in cast.items():
+        if not VOICE.fullmatch(str(person.get('voice') or '')):
+            problems.append(f'{name} needs a Kokoro voice such as bm_fable')
     if not SHOTS[0] <= len(shots) <= SHOTS[1]:
         problems.append(f'{len(shots)} shots, needs {SHOTS[0]} to {SHOTS[1]}')
     for i, shot in enumerate(shots, 1):
@@ -304,7 +310,7 @@ def draw_missing(story, folder, kind, draw, turn, server):
 # ---------- voices, captions, edit ----------
 
 def pitch_filter(pitch):
-    """Chatterbox has one voice. Shifting its pitch without changing its speed gives each character their own."""
+    """Shift the pitch without changing the speed: a deeper cat, a squeakier hamster."""
     if abs(pitch - 1) < 0.01:
         return 'anull'
     return f'asetrate={round(48000 * pitch)},aresample=48000,atempo={1 / pitch:.5f}'
@@ -370,7 +376,7 @@ def edit(story, clips, voices, folder, seconds=None):
     for shot, (start, _, _, _) in zip(story['shots'], timing):
         if shot.get('sound'):
             path = folder / f"sound-{shot['sound']}.wav"
-            extras.append((drama_sound.write(path, SOUNDS[shot['sound']](), 0.6), start, 0.32))
+            extras.append((drama_sound.write(path, SOUNDS[shot['sound']](), 0.6), start + SOUND_DELAY.get(shot['sound'], 0), 0.32))
     inputs = [part for path in [*clips, *voices, *(e[0] for e in extras)] for part in ('-i', str(path))]
     graph = ''
     for i, (_, length, stretch, hold) in enumerate(timing):
@@ -406,7 +412,7 @@ def fresh(story, folder):
     for i, shot in enumerate(story['shots']):
         key = f'{i + 1:02}'
         now[key] = {'png': [picture_prompt(story, shot), shot.get('take', 0)], 'mp4': [motion_prompt(shot), shot.get('clip_take', 0)],
-                    'mp3': shot['line']}
+                    'wav': [shot['line'], *(story['characters'][shot['who']].get(k) for k in ('voice', 'speed'))]}
         old = before.get(key) or {}
         stale = [kind for kind in now[key] if old.get(kind) != now[key][kind]]
         if 'png' in stale:
@@ -416,9 +422,18 @@ def fresh(story, folder):
     path.write_text(json.dumps(now, indent=1, ensure_ascii=False), encoding='utf-8')
 
 
-def make(story, speak=None, turn=gpu_turn, server=comfy_server, pictures_only=False):
-    if speak is None:
-        from commentary import speak
+def speak_lines(lines):
+    """[{text, voice, speed, output}]: every line in one go, so the voice model loads once."""
+    request = lines[0]['output'].with_name('voices.json')
+    request.write_text(json.dumps({'models': str(VOICE_MODELS), 'lines': [
+        {**line, 'output': str(line['output'])} for line in lines]}, ensure_ascii=False), encoding='utf-8')
+    python = os.environ.get('KOKORO_PYTHON') or str(COMFY_HOME / 'venv' / 'Scripts' / 'python.exe')
+    done = subprocess.run([python, str(ROOT / 'kokoro_lines.py'), str(request)], capture_output=True, timeout=600)
+    if done.returncode:
+        raise RuntimeError('Kokoro voices failed: ' + done.stderr.decode(errors='replace')[-500:])
+
+
+def make(story, speak=speak_lines, turn=gpu_turn, server=comfy_server, pictures_only=False):
     check(story)
     folder = WORK / story['id']
     folder.mkdir(parents=True, exist_ok=True)
@@ -427,15 +442,16 @@ def make(story, speak=None, turn=gpu_turn, server=comfy_server, pictures_only=Fa
     if pictures_only:
         return folder, None
     draw_missing(story, folder, 'mp4', draw_clip, turn, server)
-    clips, voices = [folder / f'shot-{i + 1:02}.mp4' for i in range(len(story['shots']))], []
-    for i, shot in enumerate(story['shots']):
-        voice = folder / f'shot-{i + 1:02}.mp3'
+    names = [f'shot-{i + 1:02}' for i in range(len(story['shots']))]
+    clips, voices = [folder / f'{n}.mp4' for n in names], [folder / f'{n}.wav' for n in names]
+    lines = []
+    for shot, voice in zip(story['shots'], voices):
         if not voice.is_file():
-            spoken = folder / f'speaking-{i + 1:02}.mp3'  # only a finished line gets the final name
-            with turn():
-                speak(shot['line'], spoken, story.get('voice', VOICE))
-            shutil.move(spoken, voice)
-        voices.append(voice)
+            person = story['characters'][shot['who']]
+            lines.append({'text': shot['line'], 'voice': person['voice'], 'speed': person.get('speed', 1),
+                          'output': voice})
+    if lines:
+        speak(lines)
     video, seconds = edit(story, clips, voices, folder)
     meta = {k: story.get(k) for k in ('id', 'series', 'title', 'description', 'tags')}
     meta.update(duration_seconds=seconds, ai_generated=True, category='23')

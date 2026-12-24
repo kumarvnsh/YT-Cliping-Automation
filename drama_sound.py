@@ -99,7 +99,7 @@ def voice_hz(path):
 
 
 def pitch_for(path, target):
-    """How far to shift a line so it is spoken at `target` Hz. Chatterbox's pitch wanders from line to line, so a
+    """How far to shift a line so it is spoken at `target` Hz. A voice's pitch wanders from line to line, so a
     fixed shift left the deep cat sounding just like the narrator (first episode, 24 Dec)."""
     heard = voice_hz(path) if target else None
-    return 1.0 if not heard else round(min(2.0, max(0.6, target / heard)), 3)
+    return 1.0 if not heard else round(min(1.35, max(0.75, target / heard)), 3)

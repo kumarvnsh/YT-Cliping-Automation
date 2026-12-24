@@ -53,13 +53,13 @@ def test_plan_slows_a_clip_then_holds_and_trims_long_ones():
 def test_only_changed_shots_are_made_again(tmp_path):
     drama.fresh(STORY, tmp_path)
     for shot in ('01', '02'):
-        for kind in ('png', 'mp4', 'mp3'):
+        for kind in ('png', 'mp4', 'wav'):
             (tmp_path / f'shot-{shot}.{kind}').write_bytes(b'x')
     story = copy.deepcopy(STORY)
     story['shots'][0]['line'] = 'A new line.'
     story['shots'][1]['take'] = 1
     drama.fresh(story, tmp_path)
-    assert sorted(p.name for p in tmp_path.glob('shot-*')) == ['shot-01.mp4', 'shot-01.png', 'shot-02.mp3']
+    assert sorted(p.name for p in tmp_path.glob('shot-*')) == ['shot-01.mp4', 'shot-01.png', 'shot-02.wav']
 
 
 def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
@@ -76,9 +76,10 @@ def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
         drawn.append(i)
         lavfi('testsrc2=size=120x208:rate=24:duration=1.4', folder / f'shot-{i + 1:02}.mp4', '-pix_fmt', 'yuv420p')
 
-    def speak(text, path, voice):
-        spoken.append(text)
-        lavfi('sine=frequency=300:duration=1', path)
+    def speak(lines):
+        for line in lines:
+            spoken.append((line['text'], line['voice']))
+            lavfi('sine=frequency=300:duration=1', line['output'])
 
     monkeypatch.setattr(drama, 'WORK', tmp_path)
     monkeypatch.setattr(drama, 'draw_picture', picture)
@@ -91,7 +92,7 @@ def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
     assert media_seconds(video) == pytest.approx(seconds, abs=0.05)
     assert json.loads((video.parent / 'metadata.json').read_text(encoding='utf-8'))['ai_generated'] is True
     drama.make(story, speak=speak, turn=contextlib.nullcontext, server=contextlib.nullcontext)
-    assert drawn == list(range(5)) and len(spoken) == 5
+    assert drawn == list(range(5)) and len(spoken) == 5 and spoken[1][1] == 'am_onyx'
 
 
 def test_templates_take_the_prompt_seed_and_picture(tmp_path, monkeypatch):
@@ -102,7 +103,7 @@ def test_templates_take_the_prompt_seed_and_picture(tmp_path, monkeypatch):
     drama.draw_clip(STORY, 1, tmp_path)
     picture, clip = ({n['_meta']['title']: n['inputs'] for n in g.values()} for g in sent)
     assert 'orange tabby' in picture['PROMPT']['text'] and picture['SAMPLER']['seed'] == drama.seed_for(STORY, 1)
-    assert 'bangs the gavel' in clip['PROMPT']['text'] and clip['START']['image'] == 'paw-court-01-02.png'
+    assert 'bangs the wooden gavel' in clip['PROMPT']['text'] and clip['START']['image'] == 'paw-court-01-02.png'
 
 
 class Reply:
@@ -139,10 +140,10 @@ def test_voice_pitch_is_read_and_moved_to_the_character(tmp_path):
     line = drama_sound.write(tmp_path / 'line.wav', sum(drama_sound.np.sin(2 * 3.14159265 * 180 * n * t) / n
                                                         for n in range(1, 6)), 0.5)
     assert drama_sound.voice_hz(line) == pytest.approx(180, rel=0.03)
-    assert drama_sound.pitch_for(line, 120) == pytest.approx(120 / 180, rel=0.03)
+    assert drama_sound.pitch_for(line, 150) == pytest.approx(150 / 180, rel=0.03)
     assert drama_sound.pitch_for(line, None) == 1.0
     out = tmp_path / 'deep.wav'
     from live_clipper import ffmpeg
     subprocess.run([ffmpeg(), '-y', '-v', 'error', '-i', str(line), '-af',
-                    'aresample=48000,' + drama.pitch_filter(drama_sound.pitch_for(line, 120)), str(out)], check=True)
-    assert drama_sound.voice_hz(out) == pytest.approx(120, rel=0.05)
+                    'aresample=48000,' + drama.pitch_filter(drama_sound.pitch_for(line, 150)), str(out)], check=True)
+    assert drama_sound.voice_hz(out) == pytest.approx(150, rel=0.05)
