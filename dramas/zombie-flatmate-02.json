@@ -34,19 +34,22 @@
     {
       "who": "milo",
       "line": "This is me, escaping through a chimney. It did not go well.",
-      "image": "close-up, {milo} peeks out of the top of a brick chimney at night, his face covered in black soot, eyes huge, big full moon behind him",
-      "motion": "he blinks and looks left and right, small puffs of black smoke rise around him",
+      "image": "close-up, {milo} peeks out of the top of a brick chimney at night, his cheeks, nose and forehead are smeared with thick black soot, black sooty face, eyes huge, big full moon behind him",
+      "motion": "he blinks and slowly looks left and right, his head stays still, his mouth stays closed, the blurred night sky behind him does not change",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1,
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "I signed a lease I didn't read. In twelve nights, I'm a zombie.",
-      "image": "close-up of {milo} holding up his open hand and staring at it with worried eyebrows, only his pinky finger is bright zombie green, morning light",
-      "motion": "he keeps his raised hand still and stares at it, only his eyes and eyebrows move",
+      "image": "close-up of {milo} holding one open hand up beside his face, palm to the camera, five fingers spread wide, he stares at his hand with worried eyebrows, closed mouth, plain blurred bedroom background, morning light",
+      "motion": "he keeps his raised hand still and stares at it, only his eyes and eyebrows move, his mouth stays closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "gerald",
@@ -55,12 +58,12 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4104,
+        0.4159,
+        0.5417,
+        0.4243,
+        0.6646,
+        0.4141
       ],
       "sound": "pop"
     },
@@ -71,12 +74,12 @@
       "motion": "he stands almost still and blinks, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4667,
+        0.5439,
+        0.5417,
+        0.5373,
+        0.6156,
+        0.5433
       ]
     },
     {
@@ -99,33 +102,37 @@
     {
       "who": "gerald",
       "line": "Mind the floor, please. I just washed it.",
-      "image": "front view, {gerald} holds a mop upright beside him in a small old kitchen with teal cupboards and hanging pans, shiny wet floor, polite small closed smile, face large and clearly visible",
+      "image": "front view, {gerald} stands in a small old kitchen with teal cupboards and hanging pans, both yellow gloves hold the end of a plain wooden broomstick in front of his chest, the mop head is on the shiny wet floor, polite small closed smile, face large and clearly visible",
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.45,
+        0.3413,
+        0.5312,
+        0.3401,
+        0.6146,
+        0.3431
+      ],
+      "take": 1
     },
     {
       "who": "milo",
       "line": "Next, the chimney. Nobody ever guards the chimney.",
-      "image": "a clay brick fireplace in a cosy old living room, only two legs in blue jeans and black shoes hang down out of the chimney, a little soot on the floor",
-      "motion": "the two legs kick and wiggle, soot falls down",
+      "image": "close-up straight into the big dark black opening of an old brick fireplace, inside the dark opening two small feet in black shoes and the lower legs of blue jeans hang down from the top edge, black soot dust falls, bricks only around the edges of the picture",
+      "motion": "the two hanging legs in blue jeans swing gently back and forth in the empty dark fireplace, nothing else moves",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 2,
+      "clip_take": 1
     },
     {
       "line": "",
       "seconds": 1.5,
-      "image": "front view, {milo} sits squeezed inside an open kitchen oven, his face and hoodie covered in black soot, eyes wide, shocked, light smoke",
+      "image": "front view, {milo} sits curled up inside a big open kitchen oven, knees pulled up to his chest, his cheeks, nose and forehead are smeared with thick black soot, black sooty face, eyes wide, shocked, closed mouth, light smoke",
       "motion": "he blinks slowly, a small puff of smoke rises from his hair",
       "zoom": "punch",
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1
     },
     {
       "who": "gerald",
@@ -134,19 +141,19 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4208,
+        0.4219,
+        0.5229,
+        0.4255,
+        0.6271,
+        0.4219
       ]
     },
     {
       "who": "milo",
       "line": "Then I had a genius idea. I ordered a pizza.",
       "image": "{milo} hides under a wooden kitchen table and holds an old red telephone to his ear, sneaky grin, one eyebrow raised",
-      "motion": "he nods slowly with a sneaky smile, eyes look from side to side",
+      "motion": "he nods slowly with a sneaky smile, eyes look from side to side, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -154,7 +161,7 @@
       "who": "milo",
       "line": "The door has to open for the pizza man. Then I run.",
       "image": "side view, {milo} crouches like a sprinter at the start of a race on a hallway floor in front of a closed yellow front door, very serious face",
-      "motion": "he rocks slightly forward and back, ready to run",
+      "motion": "he rocks slightly forward and back, ready to run, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -170,7 +177,7 @@
       "who": "milo",
       "line": "Straight into the kitchen. Of course.",
       "image": "{milo} stands in the middle of a small old kitchen with teal cupboards and hanging pans with his arms hanging down, tired and disappointed face, behind him a round clay pizza delivery man with a big black moustache, a yellow cap and a yellow jacket holds a flat pizza box",
-      "motion": "he slowly lets his head and shoulders sink",
+      "motion": "he slowly lets his head and shoulders sink, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -182,21 +189,22 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4698,
+        0.4393,
+        0.5573,
+        0.4435,
+        0.6448,
+        0.4471
       ]
     },
     {
       "who": "milo",
       "line": "The pizza man walked out just fine. He never signed anything.",
-      "image": "view from behind through an open yellow front door onto a sunny city street, a round clay pizza delivery man with a big black moustache, a yellow cap and a yellow jacket runs away down the street, pizza box lying on the doorstep",
+      "image": "rear view from behind, the back of a round clay delivery man with a yellow cap and a yellow jacket running away down the middle of a long sunny city street with colourful clay houses on both sides, his face is not visible, a closed white pizza box lies on the road behind him",
       "motion": "he runs away down the street and gets smaller",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 2
     },
     {
       "who": "gerald",
@@ -205,28 +213,29 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4292,
+        0.497,
+        0.5469,
+        0.479,
+        0.6646,
+        0.4964
       ]
     },
     {
       "who": "gerald",
       "line": "Never open the red cupboard.",
-      "image": "one small old bright red clay cupboard standing alone in a dark kitchen corner, closed with a heavy rusty chain and a padlock, dim spooky light",
+      "image": "one small old bright red clay cupboard with two closed doors standing alone in a dark kitchen corner, a heavy rusty chain and a padlock across the two doors, dim spooky light",
       "motion": "the camera moves slowly closer to the closed red cupboard, the chain sways a little",
       "zoom": "in",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "I looked at the cupboard. And then the cupboard knocked.",
       "image": "close-up of {milo} in a dark kitchen, he looks to the side with huge scared eyes, red light on his face",
-      "motion": "he freezes, only his eyes slowly move to the side",
+      "motion": "he freezes, only his eyes slowly move to the side, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -234,9 +243,10 @@
       "line": "",
       "seconds": 2.4,
       "image": "close-up of the two doors of an old bright red clay cupboard, closed with a heavy rusty chain and a padlock, dark kitchen, a thin line of green light glows between the doors",
-      "motion": "the red doors shake hard from the inside, the chain rattles, the green light flickers",
+      "motion": "the closed red doors tremble and rattle a little, the doors stay shut, the chain and the padlock swing, the green light between the doors flickers",
       "zoom": "punch",
-      "sound": "gavel"
+      "sound": "gavel",
+      "clip_take": 1
     }
   ]
 }
