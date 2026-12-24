@@ -255,7 +255,13 @@ def _chatterbox(text, path, voice):
     return words
 
 
-def speak(text, path, voice=DEFAULT_VOICE, rate='+0%', tries=3):
+# Edge sometimes answers "NoAudioReceived" for a minute or so right after a good line (24 Dec: line 1 worked,
+# line 2 failed three times within 10 s and the Top 3 cut was lost). Wait longer between tries so a short
+# hiccup doesn't cost the cut.
+EDGE_RETRY_WAITS = (10, 30, 60)
+
+
+def speak(text, path, voice=DEFAULT_VOICE, rate='+0%', tries=len(EDGE_RETRY_WAITS) + 1):
     global _chatterbox_down_until
     if voice.startswith('chatterbox') and time.time() < _chatterbox_down_until:
         voice = DEFAULT_VOICE  # it just failed: don't spend another 10 min timeout on each remaining line
@@ -277,7 +283,7 @@ def speak(text, path, voice=DEFAULT_VOICE, rate='+0%', tries=3):
             if attempt + 1 == tries:
                 # Keep the cause: on 11 Dec this read only "unavailable" and nobody could tell why.
                 raise RuntimeError(f'Narration voice service unavailable ({type(exc).__name__}: {str(exc)[:120]})') from None
-            time.sleep(3 * (attempt + 1))
+            time.sleep(EDGE_RETRY_WAITS[min(attempt, len(EDGE_RETRY_WAITS) - 1)])
     if not Path(path).is_file() or Path(path).stat().st_size < 1000 or not words:
         raise RuntimeError('Narration voice returned no audio')
     return media_seconds(path), words
