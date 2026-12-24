@@ -32,6 +32,7 @@ from pathlib import Path
 
 import requests
 
+import drama_mouth
 import drama_sound
 from drama_sound import SOUNDS
 
@@ -94,7 +95,11 @@ def check(story):
         if silent(shot):  # a reaction shot: nobody speaks, "seconds" says how long it lasts
             if not 0.5 <= float(shot.get('seconds') or 0) <= 4:
                 problems.append(f'shot {i}: a shot without a line needs "seconds", 0.5 to 4')
-        elif shot.get('who') not in cast:
+        elif shot.get('mouth') and not (len(shot['mouth']) == 3 and all(0 < n < 1 for n in shot['mouth'])):
+            problems.append(f'shot {i}: "mouth" is [x, y, half width], each between 0 and 1')
+        elif not shot.get('mouth') and not shot.get('offscreen'):
+            problems.append(f'shot {i}: say where the "mouth" is, or "offscreen": true when nobody is seen talking')
+        if not silent(shot) and shot.get('who') not in cast:
             problems.append(f'shot {i}: unknown character {shot.get("who")!r}')
         if len(line.split()) > MAX_WORDS:
             problems.append(f'shot {i}: the line can have {MAX_WORDS} words at most')
@@ -119,9 +124,10 @@ def picture_prompt(story, shot):
 
 
 def motion_prompt(shot):
-    # There is no lip sync, but a mouth that moves while the line plays already looks like talking.
-    talking = '' if silent(shot) or shot.get('offscreen') else ' while talking, the mouth opening and closing with every word'
-    return shot['motion'] + talking + '. Lively natural movement, the same characters, stable camera.'
+    # The video model cannot hear the line. Its own mouth movement never fits (owner, 24 Dec), so the mouth stays
+    # shut here and drama_mouth.py moves it with the voice.
+    shut = '. The mouth stays closed the whole time' if shot.get('mouth') else ''
+    return shot['motion'] + shut + '. Lively natural movement, the same characters, stable camera.'
 
 
 def seed_for(story, index, take=0):
@@ -391,6 +397,18 @@ def captions(story, timing, voice_seconds):
     return head + '\n'.join(rows) + '\n'
 
 
+def timed(clip, timing, out):
+    """The clip at its final speed and length, without the pale first frames."""
+    from live_clipper import ffmpeg
+    _, length, stretch, hold = timing
+    subprocess.run([ffmpeg(), '-y', '-v', 'error', '-i', str(clip), '-an', '-vf',
+                    f'trim=start={SKIP},setpts={stretch}*(PTS-STARTPTS),fps={FPS},'
+                    f'tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},trim=duration={length}',
+                    '-c:v', 'libx264', '-preset', 'fast', '-crf', '12', '-pix_fmt', 'yuv420p', str(out)],
+                   check=True, timeout=300)
+    return out
+
+
 def edit(story, clips, voices, folder, seconds=None):
     """Join the shots into one 1080x1920 episode with voices and captions."""
     from live_clipper import ffmpeg
@@ -410,13 +428,17 @@ def edit(story, clips, voices, folder, seconds=None):
             extras.append((drama_sound.write(path, SOUNDS[shot['sound']](), 0.6), start + SOUND_DELAY.get(shot['sound'], 0), 0.32))
     quiet = drama_sound.write(folder / 'quiet.wav', drama_sound.np.zeros(drama_sound.RATE // 10), 0)
     sounds = [v or quiet for v in voices]
-    inputs = [part for path in [*clips, *sounds, *(e[0] for e in extras)] for part in ('-i', str(path))]
+    ready = []
+    for i, shot in enumerate(story['shots']):
+        clip = timed(clips[i], timing[i], folder / f'timed-{i + 1:02}.mp4')
+        if shot.get('mouth') and voices[i]:
+            clip = drama_mouth.speak(clip, voices[i], folder / f'talking-{i + 1:02}.mp4', shot['mouth'], FPS)
+        ready.append(clip)
+    inputs = [part for path in [*ready, *sounds, *(e[0] for e in extras)] for part in ('-i', str(path))]
     graph = ''
-    for i, (_, length, stretch, hold) in enumerate(timing):
+    for i, (_, length, _, _) in enumerate(timing):
         zoom = ZOOMS[story['shots'][i].get('zoom', 'in')].format(n=max(1, round(length * FPS)))
-        graph += (f'[{i}:v]trim=start={SKIP},setpts=PTS-STARTPTS,scale=1620:2880:force_original_aspect_ratio=increase:'
-                  f'flags=lanczos,crop=1620:2880,setsar=1,setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
-                  f'trim=duration={length},setpts=PTS-STARTPTS,'
+        graph += (f'[{i}:v]scale=1620:2880:force_original_aspect_ratio=increase:flags=lanczos,crop=1620:2880,setsar=1,'
                   f"zoompan=z='{zoom}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.42':d=1:s=1080x1920:fps={FPS},setsar=1[v{i}];")
         pitch, gain = 1.0, 1.0
         if voices[i]:

@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import drama
+import drama_mouth
 import drama_sound
 
 STORY = json.loads((Path(drama.ROOT) / 'dramas' / 'paw-court-01.json').read_text(encoding='utf-8'))
@@ -162,3 +163,29 @@ def test_quiet_and_loud_lines_end_up_equal(tmp_path):
     quiet = drama_sound.level_gain(drama_sound.write(tmp_path / 'quiet.wav', tone, 0.1))
     loud = drama_sound.level_gain(drama_sound.write(tmp_path / 'loud.wav', tone, 0.4))
     assert quiet == pytest.approx(4 * loud, rel=0.01)
+
+
+def test_every_line_says_who_is_seen_talking():
+    story = copy.deepcopy(STORY)
+    del story['shots'][1]['mouth']
+    story['shots'][2]['mouth'] = [300, 200, 40]
+    with pytest.raises(drama.StoryError) as err:
+        drama.check(story)
+    assert 'shot 2: say where the "mouth" is' in str(err.value) and 'shot 3: "mouth" is [x, y' in str(err.value)
+
+
+def test_the_mouth_follows_the_voice(tmp_path):
+    t = drama_sound._t(0.5)
+    tone = sum(drama_sound.np.sin(2 * 3.14159265 * 150 * n * t) / n for n in range(1, 5))
+    voice = drama_sound.write(tmp_path / 'v.wav', drama_sound.np.concatenate([tone, tone * 0, tone]), 0.5)
+    drops = [d for d, _ in drama_mouth.openness(voice, 45, 30)]
+    assert min(drops[2:13]) > 0.6 and max(drops[21:29]) < 0.05 and min(drops[32:43]) > 0.6
+
+
+def test_only_the_area_around_the_mouth_changes():
+    np = drama_sound.np
+    frame = np.random.default_rng(2).integers(60, 200, (400, 300, 3), dtype=np.uint8)
+    assert drama_mouth.open_mouth(frame, 150, 200, 20, 0, 0, 0.5) is frame
+    opened = drama_mouth.open_mouth(frame, 150, 200, 20, 0, 1, 0.5)
+    assert (opened[:180] == frame[:180]).all() and (opened[270:] == frame[270:]).all()
+    assert opened[205, 150].max() < 100  # the dark inside of the mouth
