@@ -1,0 +1,351 @@
+"""Shotsnip's own AI short dramas: funny animal stories made on the laptop with local models.
+
+Why (owner, 24 Dec 2026): Shotsnip should make its own AI videos and short dramas, on local models where possible.
+A story file (dramas/*.json) lists the characters and shots. Each shot becomes a still picture, then a few seconds of
+movement (both from ComfyUI on this laptop), then the voices, captions and cuts are put on top.
+
+The laptop has 8 GB of VRAM and 16 GB of RAM, so shots are made one at a time and every finished picture, clip and
+voice line is kept. Run the same command again after a crash and it carries on from the shot it stopped at.
+
+  python drama.py dramas/paw-court-01.json            make the episode
+  python drama.py dramas/paw-court-01.json --check    only check the story file
+
+This module never posts anything. It leaves episode.mp4 and metadata.json in work/dramas/<id>/.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import hashlib
+import json
+import math
+import re
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent
+WORK = ROOT / 'work' / 'dramas'
+TEMPLATES = ROOT / 'templates'
+COMFY = 'http://127.0.0.1:8188'
+SHOTS = (5, 12)
+MAX_WORDS = 14            # one breath, and it fits in two caption lines
+MAX_SECONDS = 60
+MAX_STRETCH = 1.35        # a clip can be slowed this much before it looks like slow motion
+FPS = 30
+TAIL = 0.35               # quiet beat after each line
+VOICE = 'chatterbox:0.7:0.4'
+# YouTube stopped paying channels built on animals in distress being rescued (July 2026), so stories stay comedy.
+DISTRESS = re.compile(r'\b(abandon\w*|starv\w*|abus\w*|bleed\w*|blood\w*|dying|dead|dies|drown\w*|injur\w*|wound\w*)\b', re.I)
+
+
+class StoryError(ValueError):
+    pass
+
+
+def check(story):
+    """Every problem in a story file at once, so it is fixed in one go."""
+    problems = []
+    if not re.fullmatch(r'[a-z0-9-]+', str(story.get('id') or '')):
+        problems.append('id must be lower case letters, digits and dashes')
+    for key in ('title', 'style', 'series'):
+        if not str(story.get(key) or '').strip():
+            problems.append(f'{key} is missing')
+    cast = story.get('characters') or {}
+    shots = story.get('shots') or []
+    if not SHOTS[0] <= len(shots) <= SHOTS[1]:
+        problems.append(f'{len(shots)} shots, needs {SHOTS[0]} to {SHOTS[1]}')
+    for i, shot in enumerate(shots, 1):
+        line = str(shot.get('line') or '')
+        if shot.get('who') not in cast:
+            problems.append(f'shot {i}: unknown character {shot.get("who")!r}')
+        if not line.strip() or len(line.split()) > MAX_WORDS:
+            problems.append(f'shot {i}: the line needs 1 to {MAX_WORDS} words')
+        for key in ('image', 'motion'):
+            text = str(shot.get(key) or '')
+            if not text.strip():
+                problems.append(f'shot {i}: {key} is missing')
+            for name in re.findall(r'\{(\w+)\}', text):
+                if not (cast.get(name) or {}).get('look'):
+                    problems.append(f'shot {i}: {{{name}}} has no look')
+        if DISTRESS.search(' '.join(str(shot.get(k) or '') for k in ('line', 'image', 'motion'))):
+            problems.append(f'shot {i}: animal suffering is not allowed, keep it funny')
+    if problems:
+        raise StoryError('; '.join(problems))
+    return story
+
+
+def picture_prompt(story, shot):
+    """The full look of each character goes in every prompt: that is what keeps them the same from shot to shot."""
+    text = re.sub(r'\{(\w+)\}', lambda m: story['characters'][m.group(1)]['look'], shot['image'])
+    return f"{story['style']}. {text}. No text, no letters."
+
+
+def motion_prompt(shot):
+    return shot['motion'] + '. Smooth natural movement, the same characters, stable camera.'
+
+
+def seed_for(story, index, take=0):
+    return int(hashlib.sha256(f"{story['id']}:{index}:{take}".encode()).hexdigest()[:8], 16)
+
+
+# ---------- ComfyUI ----------
+
+def fill(workflow, values):
+    """Put values into a ComfyUI API workflow. Nodes are found by title: "PROMPT.text" sets input `text` of the node
+    titled PROMPT. A missing title is an error, so a changed template cannot silently ignore the prompt."""
+    graph = json.loads(json.dumps(workflow))
+    for target, value in values.items():
+        title, field = target.split('.')
+        nodes = [n for n in graph.values() if (n.get('_meta') or {}).get('title') == title]
+        if not nodes:
+            raise RuntimeError(f'Workflow template has no node titled {title}')
+        for node in nodes:
+            node['inputs'][field] = value
+    return graph
+
+
+def comfy_run(graph, output, timeout):
+    """Queue one workflow, wait for it and download its one output file."""
+    reply = requests.post(f'{COMFY}/prompt', json={'prompt': graph}, timeout=30)
+    if reply.status_code != 200:
+        raise RuntimeError('ComfyUI refused the workflow: ' + reply.text[:500])
+    job = reply.json()['prompt_id']
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        done = requests.get(f'{COMFY}/history/{job}', timeout=30).json().get(job)
+        if done:
+            if (done.get('status') or {}).get('status_str') == 'error':
+                raise RuntimeError('ComfyUI failed: ' + json.dumps(done['status'].get('messages', []))[-500:])
+            for node in (done.get('outputs') or {}).values():
+                for kind in ('images', 'gifs', 'videos'):
+                    for item in node.get(kind) or []:
+                        if item.get('type') == 'output':
+                            data = requests.get(f'{COMFY}/view', timeout=120, params={
+                                k: item.get(k, '') for k in ('filename', 'subfolder', 'type')})
+                            data.raise_for_status()
+                            part = output.with_name(output.name + '.part')
+                            part.write_bytes(data.content)
+                            part.replace(output)
+                            return output
+            raise RuntimeError('ComfyUI finished without an output file')
+        time.sleep(2)
+    requests.post(f'{COMFY}/interrupt', json={}, timeout=10)
+    raise RuntimeError(f'ComfyUI took longer than {timeout} s')
+
+
+def comfy_upload(picture, name):
+    with picture.open('rb') as handle:
+        reply = requests.post(f'{COMFY}/upload/image', files={'image': (name, handle, 'image/png')},
+                              data={'overwrite': 'true'}, timeout=60)
+    reply.raise_for_status()
+    return reply.json()['name']
+
+
+def comfy_free():
+    """Give the memory back, so Chatterbox and the bots' Qwen model can use the graphics card."""
+    with contextlib.suppress(requests.RequestException):
+        requests.post(f'{COMFY}/free', json={'unload_models': True, 'free_memory': True}, timeout=30)
+
+
+@contextlib.contextmanager
+def gpu_turn(wait_seconds=3600):
+    """Hold the Shotsnip worker's lock for one shot. A clip being made or posted always goes first, and the worker
+    gets a chance to run between any two shots."""
+    import msvcrt
+    from commentary import _free_gpu
+    path = ROOT / 'work' / 'scheduler' / 'worker.lock'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + wait_seconds
+    with path.open('a+b') as lock:
+        if lock.tell() == 0:
+            lock.write(b'0')
+            lock.flush()
+        while True:
+            lock.seek(0)
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except OSError:
+                if time.time() > deadline:
+                    raise RuntimeError('The Shotsnip worker stayed busy for an hour') from None
+                time.sleep(10)
+        try:
+            _free_gpu()
+            yield
+        finally:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def draw(story, index, folder):
+    """The shot's still picture and then its moving clip. Each is made once and kept."""
+    shot = story['shots'][index]
+    still, clip = folder / f'shot-{index + 1:02}.png', folder / f'shot-{index + 1:02}.mp4'
+    seed = seed_for(story, index, shot.get('take', 0))
+    if not still.is_file():
+        graph = json.loads((TEMPLATES / 'drama-image.json').read_text(encoding='utf-8'))
+        comfy_run(fill(graph, {'PROMPT.text': picture_prompt(story, shot), 'SAMPLER.seed': seed}), still, 900)
+    if not clip.is_file():
+        graph = json.loads((TEMPLATES / 'drama-video.json').read_text(encoding='utf-8'))
+        name = comfy_upload(still, f"{story['id']}-{index + 1:02}.png")
+        comfy_run(fill(graph, {'PROMPT.text': motion_prompt(shot), 'SAMPLER.seed': seed, 'START.image': name}),
+                  clip, 1800)
+    return clip
+
+
+# ---------- voices, captions, edit ----------
+
+def pitch_filter(pitch):
+    """Chatterbox has one voice. Shifting its pitch without changing its speed gives each character their own."""
+    if abs(pitch - 1) < 0.01:
+        return 'anull'
+    return f'asetrate={round(48000 * pitch)},aresample=48000,atempo={1 / pitch:.5f}'
+
+
+def plan(clip_seconds, voice_seconds):
+    """[(start, length, stretch, hold)] per shot. The clip is slowed a little to cover its line; if that is not
+    enough the last frame holds. A clip longer than its line is trimmed."""
+    out, at = [], 0.0
+    for clip, voice in zip(clip_seconds, voice_seconds):
+        # Whole frames only: picture and sound of every shot end together, so nothing drifts over the episode.
+        length = math.ceil(round(max(voice + TAIL, min(clip, 2.0)) * FPS, 3)) / FPS
+        stretch = min(MAX_STRETCH, max(1.0, length / clip))
+        hold = max(0.0, length - clip * stretch)
+        out.append((round(at, 4), round(length, 4), round(stretch, 4), round(hold, 3)))
+        at += length
+    return out
+
+
+def _stamp(seconds):
+    cs = max(0, round(seconds * 100))
+    return f'{cs // 360000}:{cs // 6000 % 60:02}:{cs // 100 % 60:02}.{cs % 100:02}'
+
+
+def _esc(text):
+    return str(text).replace('\\', '＼').replace('{', '｛').replace('}', '｝').replace('\n', ' ')
+
+
+def _colour(rgb):
+    return f'&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}'
+
+
+def captions(story, timing, voice_seconds):
+    """Each line in its speaker's colour, above the Shorts buttons, and the series name for the first shot."""
+    head = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n'
+            'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, '
+            'Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, '
+            'Alignment, MarginL, MarginR, MarginV, Encoding\n'
+            'Style: Series,Arial Black,62,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,1,0,0,0,100,100,2,0,3,14,0,8,90,90,230,1\n'
+            'Style: Line,Arial Black,66,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,120,120,470,1\n\n'
+            '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
+    rows = [f"Dialogue: 2,{_stamp(0)},{_stamp(timing[0][1])},Series,,0,0,0,,{{\\fad(0,200)}}{_esc(story['series'])}"]
+    for shot, (start, length, _, _), voice in zip(story['shots'], timing, voice_seconds):
+        colour = _colour(story['characters'][shot['who']].get('color', 'FFFFFF'))
+        end = start + min(length, voice + 0.2)
+        rows.append(f"Dialogue: 1,{_stamp(start)},{_stamp(end)},Line,,0,0,0,,{{\\c{colour}&}}{_esc(shot['line'])}")
+    return head + '\n'.join(rows) + '\n'
+
+
+def edit(story, clips, voices, folder, seconds=None):
+    """Join the shots into one 1080x1920 episode with voices and captions."""
+    from live_clipper import ffmpeg
+    if seconds is None:
+        from commentary import media_seconds as seconds
+    voice_seconds = [seconds(v) for v in voices]
+    timing = plan([seconds(c) for c in clips], voice_seconds)
+    total = sum(t[1] for t in timing)
+    if total > MAX_SECONDS:
+        raise StoryError(f'The episode is {total:.0f} s, the limit is {MAX_SECONDS}')
+    (folder / 'episode.ass').write_text(captions(story, timing, voice_seconds), encoding='utf-8')
+    n = len(clips)
+    inputs = [part for path in [*clips, *voices] for part in ('-i', str(path))]
+    graph = ''
+    for i, (_, length, stretch, hold) in enumerate(timing):
+        graph += (f'[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,'
+                  f'setpts={stretch}*(PTS-STARTPTS),fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
+                  f'trim=duration={length},setpts=PTS-STARTPTS[v{i}];')
+        pitch = float(story['characters'][story['shots'][i]['who']].get('pitch', 1))
+        graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},aformat=channel_layouts=stereo,apad,'
+                  f'atrim=duration={length},asetpts=PTS-STARTPTS[a{i}];')
+    graph += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[vc][ac];'
+    graph += '[vc]ass=episode.ass[vout];[ac]loudnorm=I=-14:TP=-1.5:LRA=11[aout]'
+    out = folder / 'episode.mp4'
+    done = subprocess.run([ffmpeg(), '-y', '-v', 'error', *inputs, '-filter_complex', graph, '-map', '[vout]',
+                           '-map', '[aout]', '-t', f'{total:.4f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',
+                           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000',
+                           '-movflags', '+faststart', out.name], cwd=folder, capture_output=True, timeout=900)
+    if done.returncode or not out.is_file():
+        raise RuntimeError('Episode render failed: ' + done.stderr.decode(errors='replace')[-800:])
+    return out, round(total, 2)
+
+
+def fresh(story, folder):
+    """Forget the pieces of any shot whose words or pictures changed since the last run, keep the rest."""
+    path = folder / 'made-from.json'
+    before = json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {}
+    now = {}
+    for i, shot in enumerate(story['shots']):
+        key = f'{i + 1:02}'
+        now[key] = {'png': [picture_prompt(story, shot), shot.get('take', 0)], 'mp4': motion_prompt(shot),
+                    'mp3': shot['line']}
+        old = before.get(key) or {}
+        stale = [kind for kind in now[key] if old.get(kind) != now[key][kind]]
+        if 'png' in stale:
+            stale.append('mp4')  # the clip starts from the picture
+        for kind in stale:
+            (folder / f'shot-{key}.{kind}').unlink(missing_ok=True)
+    path.write_text(json.dumps(now, indent=1, ensure_ascii=False), encoding='utf-8')
+
+
+def make(story, speak=None, turn=gpu_turn):
+    if speak is None:
+        from commentary import speak
+    check(story)
+    folder = WORK / story['id']
+    folder.mkdir(parents=True, exist_ok=True)
+    fresh(story, folder)
+    count, clips, voices = len(story['shots']), [], []
+    for i in range(count):
+        if not (folder / f'shot-{i + 1:02}.mp4').is_file():
+            began = time.time()
+            with turn():
+                try:
+                    draw(story, i, folder)
+                finally:
+                    comfy_free()
+            print(f'Shot {i + 1} of {count} drawn in {time.time() - began:.0f} s', flush=True)
+        clips.append(folder / f'shot-{i + 1:02}.mp4')
+    for i, shot in enumerate(story['shots']):
+        voice = folder / f'shot-{i + 1:02}.mp3'
+        if not voice.is_file():
+            spoken = folder / f'speaking-{i + 1:02}.mp3'  # only a finished line gets the final name
+            with turn():
+                speak(shot['line'], spoken, story.get('voice', VOICE))
+            shutil.move(spoken, voice)
+        voices.append(voice)
+    video, seconds = edit(story, clips, voices, folder)
+    meta = {k: story.get(k) for k in ('id', 'series', 'title', 'description', 'tags')}
+    meta.update(duration_seconds=seconds, ai_generated=True, category='23')
+    (folder / 'metadata.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding='utf-8')
+    return video, seconds
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('story', type=Path)
+    parser.add_argument('--check', action='store_true', help='only check the story file')
+    args = parser.parse_args(argv)
+    story = check(json.loads(args.story.read_text(encoding='utf-8')))
+    if args.check:
+        print(f"{story['id']}: {len(story['shots'])} shots, looks good")
+        return
+    video, seconds = make(story)
+    print(f'{video} ({seconds} s)')
+
+
+if __name__ == '__main__':
+    main()

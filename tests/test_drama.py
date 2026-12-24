@@ -1,0 +1,88 @@
+import contextlib
+import copy
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import drama
+
+STORY = json.loads((Path(drama.ROOT) / 'dramas' / 'paw-court-01.json').read_text(encoding='utf-8'))
+
+
+def test_every_story_file_is_valid():
+    for path in (Path(drama.ROOT) / 'dramas').glob('*.json'):
+        assert drama.check(json.loads(path.read_text(encoding='utf-8')))['id'] == path.stem
+
+
+def test_check_lists_every_problem_at_once():
+    story = copy.deepcopy(STORY)
+    story['shots'][0]['who'] = 'ghost'
+    story['shots'][1]['line'] = 'word ' * 20
+    story['shots'][2]['image'] = 'an abandoned {dragon}'
+    with pytest.raises(drama.StoryError) as err:
+        drama.check(story)
+    for part in ("shot 1: unknown character 'ghost'", 'shot 2: the line needs', 'shot 3: {dragon} has no look',
+                 'shot 3: animal suffering'):
+        assert part in str(err.value)
+
+
+def test_characters_are_described_in_full_in_every_picture():
+    prompt = drama.picture_prompt(STORY, STORY['shots'][1])
+    assert STORY['characters']['judge']['look'] in prompt and '{' not in prompt
+
+
+def test_fill_sets_nodes_by_title_and_refuses_a_missing_one():
+    flow = {'3': {'inputs': {'text': 'old'}, '_meta': {'title': 'PROMPT'}}}
+    assert drama.fill(flow, {'PROMPT.text': 'new'})['3']['inputs']['text'] == 'new'
+    assert flow['3']['inputs']['text'] == 'old'
+    with pytest.raises(RuntimeError, match='SAMPLER'):
+        drama.fill(flow, {'SAMPLER.seed': 1})
+
+
+def test_plan_slows_a_clip_then_holds_and_trims_long_ones():
+    slowed, held, trimmed = drama.plan([3.0, 3.0, 5.0], [3.25, 5.05, 2.05])
+    assert slowed[1] == 3.6 and slowed[2] == 1.2 and slowed[3] == 0
+    assert held[2] == drama.MAX_STRETCH and held[3] == pytest.approx(1.35)
+    assert trimmed[1] == 2.4 and trimmed[2] == 1.0
+    assert trimmed[0] == pytest.approx(slowed[1] + held[1])
+
+
+def test_only_changed_shots_are_made_again(tmp_path):
+    drama.fresh(STORY, tmp_path)
+    for shot in ('01', '02'):
+        for kind in ('png', 'mp4', 'mp3'):
+            (tmp_path / f'shot-{shot}.{kind}').write_bytes(b'x')
+    story = copy.deepcopy(STORY)
+    story['shots'][0]['line'] = 'A new line.'
+    story['shots'][1]['take'] = 1
+    drama.fresh(story, tmp_path)
+    assert sorted(p.name for p in tmp_path.glob('shot-*')) == ['shot-01.mp4', 'shot-01.png', 'shot-02.mp3']
+
+
+def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
+    from live_clipper import ffmpeg
+    drawn, spoken = [], []
+
+    def lavfi(source, out, *more):
+        subprocess.run([ffmpeg(), '-y', '-v', 'error', '-f', 'lavfi', '-i', source, *more, str(out)], check=True)
+
+    def draw(story, i, folder):
+        drawn.append(i)
+        lavfi('testsrc2=size=120x208:rate=24:duration=1', folder / f'shot-{i + 1:02}.mp4', '-pix_fmt', 'yuv420p')
+
+    def speak(text, path, voice):
+        spoken.append(text)
+        lavfi('sine=frequency=300:duration=1', path)
+
+    monkeypatch.setattr(drama, 'WORK', tmp_path)
+    monkeypatch.setattr(drama, 'draw', draw)
+    monkeypatch.setattr(drama, 'comfy_free', lambda: None)
+    story = {**STORY, 'shots': STORY['shots'][:5]}
+    video, seconds = drama.make(story, speak=speak, turn=contextlib.nullcontext)
+    from commentary import media_seconds
+    assert media_seconds(video) == pytest.approx(seconds, abs=0.05)
+    assert json.loads((video.parent / 'metadata.json').read_text(encoding='utf-8'))['ai_generated'] is True
+    drama.make(story, speak=speak, turn=contextlib.nullcontext)
+    assert drawn == list(range(5)) and len(spoken) == 5
