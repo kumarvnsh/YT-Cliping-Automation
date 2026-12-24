@@ -1,0 +1,99 @@
+{
+  "id": "theme-tests-01",
+  "series": "THEME TESTS",
+  "hook": "Door 13",
+  "title": "Theme tests, not for posting",
+  "description": "Private look test.",
+  "tags": [
+    "test"
+  ],
+  "style": "Vertical composition, cinematic, high quality",
+  "characters": {
+    "girl": {
+      "voice": "af_nicole",
+      "color": "FFD36B"
+    },
+    "student": {
+      "voice": "am_puck",
+      "color": "9CF29C"
+    },
+    "teller": {
+      "voice": "bm_george",
+      "color": "FFB35C"
+    },
+    "driver": {
+      "voice": "am_michael",
+      "color": "3DA5FF"
+    }
+  },
+  "shots": [
+    {
+      "who": "girl",
+      "line": "Someone knocked on my door at 3 AM.",
+      "image": "Moody 2D graphic novel illustration, bold ink lines, deep teal shadows with one warm orange light, a young woman with short black hair and a big yellow sweater, seen from behind, standing in a dark narrow apartment hallway, leaning toward the peephole of an old wooden door, a thin line of orange light under the door",
+      "motion": "the woman slowly leans closer to the peephole, the light under the door flickers",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "girl",
+      "line": "It was me. Asking to come in.",
+      "image": "Moody 2D graphic novel illustration, bold ink lines, deep teal shadows, round fisheye view through a door peephole, black all around the circle, outside in an apartment corridor stands a young woman with short black hair and a big yellow sweater, staring straight into the peephole with a calm small smile",
+      "motion": "she slowly tilts her head to one side and keeps staring, the corridor lamp flickers",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "student",
+      "line": "The rent was cheap. Now I know why.",
+      "image": "Claymation stop motion film still, handmade clay textures, colourful miniature set, cosy warm light, a skinny student with messy brown hair, a red hoodie and a big backpack stands in the doorway of a small messy apartment, surprised face",
+      "motion": "the student looks slowly around the room and blinks",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "student",
+      "line": "He does the dishes. And he never sleeps.",
+      "image": "Claymation stop motion film still, handmade clay textures, colourful miniature set, cosy warm light, a friendly green skinned zombie wearing a pink apron and yellow rubber gloves washes dishes at a kitchen sink, one eye bigger than the other, polite smile",
+      "motion": "the zombie scrubs a plate, turns to the camera and gives a small polite wave",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "teller",
+      "line": "Every mask he painted looked alive.",
+      "image": "Indian miniature painting style animation, rich vermilion, indigo and gold, fine patterns, glowing oil lamps, a ten year old boy with curly hair and a white kurta sits on the floor of a small workshop painting a red and gold mask, walls covered in colourful masks",
+      "motion": "the boy paints with a small brush, the oil lamp flames flicker",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "teller",
+      "line": "Because every mask had taken a face.",
+      "image": "Indian miniature painting style animation, rich vermilion, indigo and gold, fine patterns, a wall of many colourful painted masks in a dark workshop lit by oil lamps, all the masks look at the viewer, one gold mask in the centre",
+      "motion": "all the masks slowly open their eyes and look at the camera",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "driver",
+      "line": "For ten years, I opened their doors.",
+      "image": "Stylised 3D animated feature film still, elegant dramatic lighting, detailed faces, a young Indian man in a grey chauffeur uniform and cap holds open the door of a black luxury car in front of a grand mansion at night in the rain, a rich woman in a red gown walks past without looking at him",
+      "motion": "the rich woman walks past, the driver lowers his eyes, rain falls",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "driver",
+      "line": "They never asked whose house this was.",
+      "image": "Stylised 3D animated feature film still, elegant dramatic lighting, detailed faces, a young Indian man in a grey chauffeur uniform and cap stands alone in a grand marble hall in front of a huge gold framed portrait of an old man who looks just like him, seen from the front, calm confident look",
+      "motion": "he slowly takes off his cap and looks up at the camera",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    }
+  ]
+}
