@@ -38,7 +38,8 @@
       "motion": "he slowly leans closer and blinks one eye after the other",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 0
     },
     {
       "who": "milo",
@@ -59,27 +60,31 @@
     {
       "who": "milo",
       "line": "A room for fifty dollars a month. In this city! I ran there.",
-      "image": "{milo} stands on the street holding a small paper flyer with both hands, delighted, backpack on his back, sunset",
+      "image": "{milo} stands on the street holding up a small sheet of yellow paper with only a simple drawing of a house on it, delighted, backpack on his back, sunset",
       "motion": "he looks at the flyer and bounces a little with joy",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "crump",
       "line": "Sign here, dear. It's a little long, but there's no need to read it.",
-      "image": "close-up of an old lady's clay hand with long red nails holding out a pen above a very long paper scroll that rolls off a wooden desk",
-      "motion": "the hand slowly offers the pen, the paper scroll rolls further down",
+      "image": "macro close-up of one old clay hand with long red nails holding out a black pen, below it a very long paper scroll covered in tiny scribbled lines unrolls across a wooden desk and falls over the edge, only the hand and the sleeve are visible, dark plain background",
+      "motion": "the hand keeps holding the pen above the paper and gently bobs up and down, the hand stays in the picture the whole time",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1,
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "I never read these things. Nobody does, right?",
-      "image": "{milo} signs a very long paper scroll at a wooden desk, happy and careless, looking away from the paper",
+      "image": "{milo} sits at a wooden desk and signs the end of an extremely long paper scroll that runs across the desk and falls down to the floor in big loops, happy and careless, looking away from the paper",
       "motion": "he signs quickly with a big swing of the pen",
       "zoom": "in",
       "offscreen": true,
-      "sound": "gavel"
+      "sound": "gavel",
+      "take": 1
     },
     {
       "who": "milo",
@@ -92,33 +97,37 @@
     {
       "who": "milo",
       "line": "So after his good morning, he went to do the dishes. I followed.",
-      "image": "{milo} seen from behind in a dark hallway, warm light from a half open kitchen door at the end",
-      "motion": "he takes one careful step toward the light",
+      "image": "rear view from behind, the back of the head and the back of a skinny clay person with messy brown hair and a red hoodie, his face is hidden, he walks away from the camera down a long dark hallway toward a half open door with warm yellow light",
+      "motion": "he slowly walks forward through the doorway, seen from behind the whole time, his empty hands hang at his sides",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1,
+      "clip_take": 1
     },
     {
       "who": "gerald",
       "line": "Did I wake you? So sorry. You must be the new flatmate.",
-      "image": "front view, {gerald} stands at a sink full of plates in a small old kitchen with teal cupboards and hanging pans, holding a clean plate, looking at the camera, small closed smile, face clearly visible",
+      "image": "front view, {gerald} stands at a sink full of plates in a small old kitchen with teal cupboards and hanging pans, holding a clean plate low in front of his chest, looking at the camera, happy polite smile with closed lips, mouth corners turned up, face large and clearly visible",
       "motion": "he holds the plate still and gently tilts his head, lips closed",
       "zoom": "punch",
       "mouth": [
-        0.44,
-        0.48,
-        0.5,
-        0.47,
-        0.56,
-        0.48
+        0.452,
+        0.466,
+        0.54,
+        0.474,
+        0.632,
+        0.465
       ],
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1
     },
     {
       "line": "",
       "seconds": 1.2,
       "image": "extreme close-up of {milo}, mouth wide open in a silent scream, eyes huge",
-      "motion": "his whole head shakes with fright",
-      "zoom": "punch"
+      "motion": "he keeps screaming in terror, his mouth stays wide open the whole time, his head trembles",
+      "zoom": "punch",
+      "clip_take": 1
     },
     {
       "who": "gerald",
@@ -127,30 +136,33 @@
       "motion": "he calmly holds out the mug, steam rises, lips closed",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.48,
-        0.5,
-        0.47,
-        0.56,
-        0.48
+        0.442,
+        0.466,
+        0.536,
+        0.473,
+        0.632,
+        0.467
       ]
     },
     {
       "who": "milo",
       "line": "There was an eye in the tea. It winked at me.",
-      "image": "top view looking down into a white mug of green tea held by yellow rubber gloves, one round clay eyeball floats in the tea and looks up at the camera",
-      "motion": "the floating eyeball slowly turns and winks",
+      "image": "top view looking down into a bright blue mug of green tea held by yellow rubber gloves, one round clay eyeball floats in the tea and looks up at the camera",
+      "motion": "the single round eyeball floats and slowly turns in the tea, gentle ripples, it stays a plain eyeball",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1,
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "So I did the brave thing. I ran for the front door.",
-      "image": "{milo} runs down a hallway toward a yellow front door, arms in the air, side view",
+      "image": "rear view from behind, the back of a skinny clay person with messy brown hair and a red hoodie running away from the camera with both arms in the air, down a hallway toward a closed yellow front door at the end",
       "motion": "he runs fast toward the door",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
@@ -165,16 +177,17 @@
       "who": "gerald",
       "line": "Ah. You didn't read page one, did you?",
       "image": "front view, {gerald} holds up a very long paper scroll beside his face in a small old kitchen with teal cupboards and hanging pans, worried eyebrows, closed mouth, face clearly visible",
-      "motion": "he slowly shakes his head, lips closed",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.48,
-        0.5,
-        0.47,
-        0.56,
-        0.48
-      ]
+        0.445,
+        0.488,
+        0.529,
+        0.472,
+        0.614,
+        0.494
+      ],
+      "clip_take": 1
     },
     {
       "who": "milo",
@@ -183,12 +196,12 @@
       "motion": "he blinks slowly and tilts his head, lips closed",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.48,
-        0.5,
-        0.47,
-        0.56,
-        0.48
+        0.492,
+        0.49,
+        0.543,
+        0.483,
+        0.597,
+        0.488
       ]
     },
     {
@@ -202,26 +215,30 @@
     {
       "who": "gerald",
       "line": "You're number forty-one. They all scream at first.",
-      "image": "an old kitchen wall covered in rows of white chalk tally marks, {gerald} holds a piece of chalk next to them",
-      "motion": "he slowly draws one more chalk line",
+      "image": "an old kitchen wall covered in many rows of short straight vertical white chalk lines, {gerald} stands beside them and holds a piece of chalk against the wall",
+      "motion": "he keeps his arm still and slowly turns his head to look at the camera, the wall stays the same",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1,
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "I laughed. It had to be a joke. Then I looked at my hand.",
       "image": "{milo} slowly lifts his right hand in front of his face, nervous smile, warm kitchen light",
-      "motion": "his smile slowly fades as he looks at his hand",
+      "motion": "he keeps his raised hand up in front of his face and stares at it, worried, only his eyes and eyebrows move",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "clip_take": 1
     },
     {
       "line": "",
       "seconds": 2.2,
-      "image": "extreme close-up of a clay hand with a red hoodie sleeve, four normal skin coloured fingers, only the little finger is bright zombie green",
+      "image": "extreme close-up of an open clay hand held up, red sleeve cuff at the wrist, plain blurred kitchen background, the thumb and three fingers are skin coloured, the pinky finger is bright zombie green",
       "motion": "the green little finger wiggles by itself",
-      "zoom": "punch",
-      "sound": "sting"
+      "zoom": "in",
+      "sound": "sting",
+      "take": 2
     }
   ]
 }
