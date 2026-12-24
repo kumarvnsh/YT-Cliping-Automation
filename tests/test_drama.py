@@ -85,11 +85,11 @@ def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
     monkeypatch.setattr(drama, 'cool_down', lambda: None)
     monkeypatch.setattr(drama, 'comfy_free', lambda: None)
     story = {**STORY, 'shots': STORY['shots'][:5]}
-    video, seconds = drama.make(story, speak=speak, turn=contextlib.nullcontext)
+    video, seconds = drama.make(story, speak=speak, turn=contextlib.nullcontext, server=contextlib.nullcontext)
     from commentary import media_seconds
     assert media_seconds(video) == pytest.approx(seconds, abs=0.05)
     assert json.loads((video.parent / 'metadata.json').read_text(encoding='utf-8'))['ai_generated'] is True
-    drama.make(story, speak=speak, turn=contextlib.nullcontext)
+    drama.make(story, speak=speak, turn=contextlib.nullcontext, server=contextlib.nullcontext)
     assert drawn == list(range(5)) and len(spoken) == 5
 
 
@@ -102,3 +102,32 @@ def test_templates_take_the_prompt_seed_and_picture(tmp_path, monkeypatch):
     picture, clip = ({n['_meta']['title']: n['inputs'] for n in g.values()} for g in sent)
     assert 'orange tabby' in picture['PROMPT']['text'] and picture['SAMPLER']['seed'] == drama.seed_for(STORY, 1)
     assert 'bangs the wooden spoon' in clip['PROMPT']['text'] and clip['START']['image'] == 'paw-court-01-02.png'
+
+
+class Reply:
+    ok, status_code = True, 200
+
+    def __init__(self, body):
+        self.body = body
+
+    def json(self):
+        return self.body
+
+
+def test_a_card_that_stays_hot_stops_the_job(tmp_path, monkeypatch):
+    clock, posts = [0.0], []
+    monkeypatch.setattr(drama.time, 'time', lambda: clock[0])
+    monkeypatch.setattr(drama.time, 'sleep', lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(drama, 'gpu_heat', lambda: 90)
+    monkeypatch.setattr(drama.requests, 'get', lambda *a, **k: Reply({}))
+    monkeypatch.setattr(drama.requests, 'post', lambda url, **k: posts.append(url) or Reply({'prompt_id': 'x'}))
+    with pytest.raises(RuntimeError, match='stayed at 88 C'):
+        drama.comfy_run({}, tmp_path / 'a.png', 900)
+    assert posts[-1].endswith('/interrupt') and clock[0] < 60
+
+
+def test_a_running_comfyui_is_used_and_left_running(monkeypatch):
+    monkeypatch.setattr(drama, 'comfy_up', lambda: True)
+    monkeypatch.setattr(drama.subprocess, 'Popen', lambda *a, **k: pytest.fail('started a second ComfyUI'))
+    with drama.comfy_server():
+        pass

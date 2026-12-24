@@ -12,7 +12,8 @@ voice line is kept. Run the same command again after a crash and it carries on f
   python drama.py dramas/paw-court-01.json --pictures stop after the still pictures, to look at them first
 
 A picture that came out wrong: give that shot "take": 1 (then 2, ...) in the story file and run again.
-ComfyUI must be running (D:\\AI-Video). SHOTSNIP_ROOT points at the live checkout when this runs from another one.
+ComfyUI (in D:\\AI-Video, or COMFY_HOME) is started when it is not running, and closed again afterwards.
+SHOTSNIP_ROOT points at the live checkout when this runs from another one.
 
 This module never posts anything. It leaves episode.mp4 and metadata.json in work/dramas/<id>/.
 """
@@ -36,6 +37,7 @@ ROOT = Path(__file__).resolve().parent
 WORK = ROOT / 'work' / 'dramas'
 TEMPLATES = ROOT / 'templates'
 COMFY = 'http://127.0.0.1:8188'
+COMFY_HOME = Path(os.environ.get('COMFY_HOME') or r'D:\AI-Video')
 SHOTS = (5, 12)
 MAX_WORDS = 14            # one breath, and it fits in two caption lines
 MAX_SECONDS = 60
@@ -43,6 +45,8 @@ MAX_STRETCH = 1.35        # a clip can be slowed this much before it looks like 
 FPS = 30
 SKIP = 0.35               # Wan's first frames start pale and settle within this time (test clips, 24 Dec)
 BATCH = 4                 # pictures or clips per turn: the model stays loaded, which is 2 to 3 times faster
+TOO_HOT = 88              # this long at 88 C (HOT_SECONDS) stops the job
+HOT_SECONDS = 20
 COOL = 72                 # the test clips touched 88 C, so each piece starts from a cooler card
 TAIL = 0.35               # quiet beat after each line
 VOICE = 'chatterbox:0.7:0.4'
@@ -116,13 +120,60 @@ def fill(workflow, values):
     return graph
 
 
+def gpu_heat():
+    """The graphics card's temperature in C, or None when it cannot be read."""
+    try:
+        return int(subprocess.run(['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader'],
+                                  capture_output=True, text=True, timeout=20, check=True).stdout.split()[0])
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return None
+
+
+def comfy_up():
+    try:
+        return requests.get(f'{COMFY}/system_stats', timeout=5).ok
+    except requests.RequestException:
+        return False
+
+
+@contextlib.contextmanager
+def comfy_server(wait_seconds=300):
+    """ComfyUI for as long as it is needed. One that was already running is used and left running."""
+    if comfy_up():
+        yield
+        return
+    cache = COMFY_HOME / 'cache'
+    env = {**os.environ, 'HF_HOME': str(cache / 'hf'), 'TORCH_HOME': str(cache / 'hf' / 'torch'),
+           'TEMP': str(cache / 'tmp'), 'TMP': str(cache / 'tmp'), 'PYTHONUTF8': '1', 'HF_HUB_OFFLINE': '1'}
+    (cache / 'tmp').mkdir(parents=True, exist_ok=True)
+    with (cache / 'comfyui.log').open('wb') as log:
+        server = subprocess.Popen(
+            [str(COMFY_HOME / 'venv' / 'Scripts' / 'python.exe'), '-u', 'main.py', '--listen', '127.0.0.1',
+             '--port', '8188', '--disable-auto-launch', '--offline', '--disable-partner-nodes',
+             '--output-directory', str(COMFY_HOME / 'output')],
+            cwd=COMFY_HOME / 'ComfyUI', env=env, stdout=log, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.time() + wait_seconds
+            while not comfy_up():
+                if server.poll() is not None or time.time() > deadline:
+                    raise RuntimeError(f"ComfyUI did not start, see {cache / 'comfyui.log'}")
+                time.sleep(3)
+            yield
+        finally:
+            server.terminate()
+            try:
+                server.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                server.kill()
+
+
 def comfy_run(graph, output, timeout):
     """Queue one workflow, wait for it and download its one output file."""
     reply = requests.post(f'{COMFY}/prompt', json={'prompt': graph}, timeout=30)
     if reply.status_code != 200:
         raise RuntimeError('ComfyUI refused the workflow: ' + reply.text[:500])
     job = reply.json()['prompt_id']
-    deadline = time.time() + timeout
+    deadline, hot_since = time.time() + timeout, None
     while time.time() < deadline:
         done = requests.get(f'{COMFY}/history/{job}', timeout=30).json().get(job)
         if done:
@@ -140,6 +191,10 @@ def comfy_run(graph, output, timeout):
                             part.replace(output)
                             return output
             raise RuntimeError('ComfyUI finished without an output file')
+        hot_since = (hot_since or time.time()) if (gpu_heat() or 0) >= TOO_HOT else None
+        if hot_since and time.time() - hot_since >= HOT_SECONDS:
+            requests.post(f'{COMFY}/interrupt', json={}, timeout=10)
+            raise RuntimeError(f'Stopped: the graphics card stayed at {TOO_HOT} C. Run again once it has cooled')
         time.sleep(2)
     requests.post(f'{COMFY}/interrupt', json={}, timeout=10)
     raise RuntimeError(f'ComfyUI took longer than {timeout} s')
@@ -193,10 +248,8 @@ def cool_down(limit=COOL, wait_seconds=240):
     """Wait for the graphics card to cool before the next piece. No reading (no NVIDIA tool) means no wait."""
     deadline = time.time() + wait_seconds
     while time.time() < deadline:
-        try:
-            heat = int(subprocess.run(['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader'],
-                                      capture_output=True, text=True, timeout=20, check=True).stdout.split()[0])
-        except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        heat = gpu_heat()
+        if heat is None:
             return
         if heat <= limit:
             return
@@ -219,12 +272,12 @@ def draw_clip(story, index, folder):
     comfy_run(fill(graph, values), folder / f'shot-{index + 1:02}.mp4', 1800)
 
 
-def draw_missing(story, folder, kind, draw, turn):
+def draw_missing(story, folder, kind, draw, turn, server):
     """Every missing picture (png) or clip (mp4), a few per turn. All pictures come before all clips, because
     swapping between the two models is the slow part."""
     todo = [i for i in range(len(story['shots'])) if not (folder / f'shot-{i + 1:02}.{kind}').is_file()]
     for at in range(0, len(todo), BATCH):
-        with turn():
+        with turn(), server():
             try:
                 for i in todo[at:at + BATCH]:
                     cool_down()
@@ -232,7 +285,7 @@ def draw_missing(story, folder, kind, draw, turn):
                     draw(story, i, folder)
                     print(f'Shot {i + 1} {kind} done in {time.time() - began:.0f} s', flush=True)
             finally:
-                comfy_free()
+                comfy_free()  # for a ComfyUI that was already running and stays open
 
 
 # ---------- voices, captions, edit ----------
@@ -339,17 +392,17 @@ def fresh(story, folder):
     path.write_text(json.dumps(now, indent=1, ensure_ascii=False), encoding='utf-8')
 
 
-def make(story, speak=None, turn=gpu_turn, pictures_only=False):
+def make(story, speak=None, turn=gpu_turn, server=comfy_server, pictures_only=False):
     if speak is None:
         from commentary import speak
     check(story)
     folder = WORK / story['id']
     folder.mkdir(parents=True, exist_ok=True)
     fresh(story, folder)
-    draw_missing(story, folder, 'png', draw_picture, turn)
+    draw_missing(story, folder, 'png', draw_picture, turn, server)
     if pictures_only:
         return folder, None
-    draw_missing(story, folder, 'mp4', draw_clip, turn)
+    draw_missing(story, folder, 'mp4', draw_clip, turn, server)
     clips, voices = [folder / f'shot-{i + 1:02}.mp4' for i in range(len(story['shots']))], []
     for i, shot in enumerate(story['shots']):
         voice = folder / f'shot-{i + 1:02}.mp3'
