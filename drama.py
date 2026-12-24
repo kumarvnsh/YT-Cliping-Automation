@@ -9,6 +9,10 @@ voice line is kept. Run the same command again after a crash and it carries on f
 
   python drama.py dramas/paw-court-01.json            make the episode
   python drama.py dramas/paw-court-01.json --check    only check the story file
+  python drama.py dramas/paw-court-01.json --pictures stop after the still pictures, to look at them first
+
+A picture that came out wrong: give that shot "take": 1 (then 2, ...) in the story file and run again.
+ComfyUI must be running (D:\\AI-Video). SHOTSNIP_ROOT points at the live checkout when this runs from another one.
 
 This module never posts anything. It leaves episode.mp4 and metadata.json in work/dramas/<id>/.
 """
@@ -19,6 +23,7 @@ import contextlib
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
@@ -36,6 +41,9 @@ MAX_WORDS = 14            # one breath, and it fits in two caption lines
 MAX_SECONDS = 60
 MAX_STRETCH = 1.35        # a clip can be slowed this much before it looks like slow motion
 FPS = 30
+SKIP = 0.35               # Wan's first frames start pale and settle within this time (test clips, 24 Dec)
+BATCH = 4                 # pictures or clips per turn: the model stays loaded, which is 2 to 3 times faster
+COOL = 72                 # the test clips touched 88 C, so each piece starts from a cooler card
 TAIL = 0.35               # quiet beat after each line
 VOICE = 'chatterbox:0.7:0.4'
 # YouTube stopped paying channels built on animals in distress being rescued (July 2026), so stories stay comedy.
@@ -153,11 +161,11 @@ def comfy_free():
 
 @contextlib.contextmanager
 def gpu_turn(wait_seconds=3600):
-    """Hold the Shotsnip worker's lock for one shot. A clip being made or posted always goes first, and the worker
-    gets a chance to run between any two shots."""
+    """Hold the Shotsnip worker's lock for one batch. A clip being made or posted always goes first, and the worker
+    gets a chance to run between any two batches."""
     import msvcrt
     from commentary import _free_gpu
-    path = ROOT / 'work' / 'scheduler' / 'worker.lock'
+    path = Path(os.environ.get('SHOTSNIP_ROOT') or ROOT) / 'work' / 'scheduler' / 'worker.lock'
     path.parent.mkdir(parents=True, exist_ok=True)
     deadline = time.time() + wait_seconds
     with path.open('a+b') as lock:
@@ -181,20 +189,50 @@ def gpu_turn(wait_seconds=3600):
             msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def draw(story, index, folder):
-    """The shot's still picture and then its moving clip. Each is made once and kept."""
+def cool_down(limit=COOL, wait_seconds=240):
+    """Wait for the graphics card to cool before the next piece. No reading (no NVIDIA tool) means no wait."""
+    deadline = time.time() + wait_seconds
+    while time.time() < deadline:
+        try:
+            heat = int(subprocess.run(['nvidia-smi', '--query-gpu=temperature.gpu', '--format=csv,noheader'],
+                                      capture_output=True, text=True, timeout=20, check=True).stdout.split()[0])
+        except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+            return
+        if heat <= limit:
+            return
+        time.sleep(10)
+
+
+def draw_picture(story, index, folder):
     shot = story['shots'][index]
-    still, clip = folder / f'shot-{index + 1:02}.png', folder / f'shot-{index + 1:02}.mp4'
-    seed = seed_for(story, index, shot.get('take', 0))
-    if not still.is_file():
-        graph = json.loads((TEMPLATES / 'drama-image.json').read_text(encoding='utf-8'))
-        comfy_run(fill(graph, {'PROMPT.text': picture_prompt(story, shot), 'SAMPLER.seed': seed}), still, 900)
-    if not clip.is_file():
-        graph = json.loads((TEMPLATES / 'drama-video.json').read_text(encoding='utf-8'))
-        name = comfy_upload(still, f"{story['id']}-{index + 1:02}.png")
-        comfy_run(fill(graph, {'PROMPT.text': motion_prompt(shot), 'SAMPLER.seed': seed, 'START.image': name}),
-                  clip, 1800)
-    return clip
+    graph = json.loads((TEMPLATES / 'drama-image.json').read_text(encoding='utf-8'))
+    values = {'PROMPT.text': picture_prompt(story, shot), 'SAMPLER.seed': seed_for(story, index, shot.get('take', 0))}
+    comfy_run(fill(graph, values), folder / f'shot-{index + 1:02}.png', 900)
+
+
+def draw_clip(story, index, folder):
+    shot = story['shots'][index]
+    graph = json.loads((TEMPLATES / 'drama-video.json').read_text(encoding='utf-8'))
+    name = comfy_upload(folder / f'shot-{index + 1:02}.png', f"{story['id']}-{index + 1:02}.png")
+    values = {'PROMPT.text': motion_prompt(shot), 'START.image': name,
+              'SAMPLER.seed': seed_for(story, index, shot.get('clip_take', 0))}
+    comfy_run(fill(graph, values), folder / f'shot-{index + 1:02}.mp4', 1800)
+
+
+def draw_missing(story, folder, kind, draw, turn):
+    """Every missing picture (png) or clip (mp4), a few per turn. All pictures come before all clips, because
+    swapping between the two models is the slow part."""
+    todo = [i for i in range(len(story['shots'])) if not (folder / f'shot-{i + 1:02}.{kind}').is_file()]
+    for at in range(0, len(todo), BATCH):
+        with turn():
+            try:
+                for i in todo[at:at + BATCH]:
+                    cool_down()
+                    began = time.time()
+                    draw(story, i, folder)
+                    print(f'Shot {i + 1} {kind} done in {time.time() - began:.0f} s', flush=True)
+            finally:
+                comfy_free()
 
 
 # ---------- voices, captions, edit ----------
@@ -256,7 +294,7 @@ def edit(story, clips, voices, folder, seconds=None):
     if seconds is None:
         from commentary import media_seconds as seconds
     voice_seconds = [seconds(v) for v in voices]
-    timing = plan([seconds(c) for c in clips], voice_seconds)
+    timing = plan([seconds(c) - SKIP for c in clips], voice_seconds)
     total = sum(t[1] for t in timing)
     if total > MAX_SECONDS:
         raise StoryError(f'The episode is {total:.0f} s, the limit is {MAX_SECONDS}')
@@ -265,8 +303,8 @@ def edit(story, clips, voices, folder, seconds=None):
     inputs = [part for path in [*clips, *voices] for part in ('-i', str(path))]
     graph = ''
     for i, (_, length, stretch, hold) in enumerate(timing):
-        graph += (f'[{i}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,'
-                  f'setpts={stretch}*(PTS-STARTPTS),fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
+        graph += (f'[{i}:v]trim=start={SKIP},setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,'
+                  f'setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
                   f'trim=duration={length},setpts=PTS-STARTPTS[v{i}];')
         pitch = float(story['characters'][story['shots'][i]['who']].get('pitch', 1))
         graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},aformat=channel_layouts=stereo,apad,'
@@ -290,7 +328,7 @@ def fresh(story, folder):
     now = {}
     for i, shot in enumerate(story['shots']):
         key = f'{i + 1:02}'
-        now[key] = {'png': [picture_prompt(story, shot), shot.get('take', 0)], 'mp4': motion_prompt(shot),
+        now[key] = {'png': [picture_prompt(story, shot), shot.get('take', 0)], 'mp4': [motion_prompt(shot), shot.get('clip_take', 0)],
                     'mp3': shot['line']}
         old = before.get(key) or {}
         stale = [kind for kind in now[key] if old.get(kind) != now[key][kind]]
@@ -301,24 +339,18 @@ def fresh(story, folder):
     path.write_text(json.dumps(now, indent=1, ensure_ascii=False), encoding='utf-8')
 
 
-def make(story, speak=None, turn=gpu_turn):
+def make(story, speak=None, turn=gpu_turn, pictures_only=False):
     if speak is None:
         from commentary import speak
     check(story)
     folder = WORK / story['id']
     folder.mkdir(parents=True, exist_ok=True)
     fresh(story, folder)
-    count, clips, voices = len(story['shots']), [], []
-    for i in range(count):
-        if not (folder / f'shot-{i + 1:02}.mp4').is_file():
-            began = time.time()
-            with turn():
-                try:
-                    draw(story, i, folder)
-                finally:
-                    comfy_free()
-            print(f'Shot {i + 1} of {count} drawn in {time.time() - began:.0f} s', flush=True)
-        clips.append(folder / f'shot-{i + 1:02}.mp4')
+    draw_missing(story, folder, 'png', draw_picture, turn)
+    if pictures_only:
+        return folder, None
+    draw_missing(story, folder, 'mp4', draw_clip, turn)
+    clips, voices = [folder / f'shot-{i + 1:02}.mp4' for i in range(len(story['shots']))], []
     for i, shot in enumerate(story['shots']):
         voice = folder / f'shot-{i + 1:02}.mp3'
         if not voice.is_file():
@@ -338,13 +370,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('story', type=Path)
     parser.add_argument('--check', action='store_true', help='only check the story file')
+    parser.add_argument('--pictures', action='store_true', help='stop after the still pictures')
     args = parser.parse_args(argv)
     story = check(json.loads(args.story.read_text(encoding='utf-8')))
     if args.check:
         print(f"{story['id']}: {len(story['shots'])} shots, looks good")
         return
-    video, seconds = make(story)
-    print(f'{video} ({seconds} s)')
+    video, seconds = make(story, pictures_only=args.pictures)
+    print(f'{video} ({seconds} s)' if seconds else f'Pictures are in {video}')
 
 
 if __name__ == '__main__':

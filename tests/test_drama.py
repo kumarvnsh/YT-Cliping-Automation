@@ -68,16 +68,21 @@ def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
     def lavfi(source, out, *more):
         subprocess.run([ffmpeg(), '-y', '-v', 'error', '-f', 'lavfi', '-i', source, *more, str(out)], check=True)
 
-    def draw(story, i, folder):
+    def picture(story, i, folder):
+        (folder / f'shot-{i + 1:02}.png').write_bytes(b'x')
+
+    def clip(story, i, folder):
         drawn.append(i)
-        lavfi('testsrc2=size=120x208:rate=24:duration=1', folder / f'shot-{i + 1:02}.mp4', '-pix_fmt', 'yuv420p')
+        lavfi('testsrc2=size=120x208:rate=24:duration=1.4', folder / f'shot-{i + 1:02}.mp4', '-pix_fmt', 'yuv420p')
 
     def speak(text, path, voice):
         spoken.append(text)
         lavfi('sine=frequency=300:duration=1', path)
 
     monkeypatch.setattr(drama, 'WORK', tmp_path)
-    monkeypatch.setattr(drama, 'draw', draw)
+    monkeypatch.setattr(drama, 'draw_picture', picture)
+    monkeypatch.setattr(drama, 'draw_clip', clip)
+    monkeypatch.setattr(drama, 'cool_down', lambda: None)
     monkeypatch.setattr(drama, 'comfy_free', lambda: None)
     story = {**STORY, 'shots': STORY['shots'][:5]}
     video, seconds = drama.make(story, speak=speak, turn=contextlib.nullcontext)
@@ -86,3 +91,14 @@ def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
     assert json.loads((video.parent / 'metadata.json').read_text(encoding='utf-8'))['ai_generated'] is True
     drama.make(story, speak=speak, turn=contextlib.nullcontext)
     assert drawn == list(range(5)) and len(spoken) == 5
+
+
+def test_templates_take_the_prompt_seed_and_picture(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(drama, 'comfy_run', lambda graph, output, timeout: sent.append(graph))
+    monkeypatch.setattr(drama, 'comfy_upload', lambda picture, name: name)
+    drama.draw_picture(STORY, 1, tmp_path)
+    drama.draw_clip(STORY, 1, tmp_path)
+    picture, clip = ({n['_meta']['title']: n['inputs'] for n in g.values()} for g in sent)
+    assert 'orange tabby' in picture['PROMPT']['text'] and picture['SAMPLER']['seed'] == drama.seed_for(STORY, 1)
+    assert 'bangs the wooden spoon' in clip['PROMPT']['text'] and clip['START']['image'] == 'paw-court-01-02.png'
