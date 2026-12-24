@@ -33,6 +33,9 @@ from pathlib import Path
 
 import requests
 
+import drama_sound
+from drama_sound import SOUNDS
+
 ROOT = Path(__file__).resolve().parent
 WORK = ROOT / 'work' / 'dramas'
 TEMPLATES = ROOT / 'templates'
@@ -72,6 +75,8 @@ def check(story):
         problems.append(f'{len(shots)} shots, needs {SHOTS[0]} to {SHOTS[1]}')
     for i, shot in enumerate(shots, 1):
         line = str(shot.get('line') or '')
+        if shot.get('sound') and shot['sound'] not in SOUNDS:
+            problems.append(f'shot {i}: unknown sound {shot["sound"]!r}, use one of {", ".join(SOUNDS)}')
         if shot.get('who') not in cast:
             problems.append(f'shot {i}: unknown character {shot.get("who")!r}')
         if not line.strip() or len(line.split()) > MAX_WORDS:
@@ -173,9 +178,17 @@ def comfy_run(graph, output, timeout):
     if reply.status_code != 200:
         raise RuntimeError('ComfyUI refused the workflow: ' + reply.text[:500])
     job = reply.json()['prompt_id']
-    deadline, hot_since = time.time() + timeout, None
+    deadline, hot_since, missed = time.time() + timeout, None, 0
     while time.time() < deadline:
-        done = requests.get(f'{COMFY}/history/{job}', timeout=30).json().get(job)
+        try:
+            done = requests.get(f'{COMFY}/history/{job}', timeout=30).json().get(job)
+            missed = 0
+        except requests.RequestException:  # with the RAM full ComfyUI skips an answer now and then
+            missed += 1
+            if missed >= 10:
+                raise RuntimeError('ComfyUI stopped answering') from None
+            time.sleep(5)
+            continue
         if done:
             if (done.get('status') or {}).get('status_str') == 'error':
                 raise RuntimeError('ComfyUI failed: ' + json.dumps(done['status'].get('messages', []))[-500:])
@@ -353,17 +366,28 @@ def edit(story, clips, voices, folder, seconds=None):
         raise StoryError(f'The episode is {total:.0f} s, the limit is {MAX_SECONDS}')
     (folder / 'episode.ass').write_text(captions(story, timing, voice_seconds), encoding='utf-8')
     n = len(clips)
-    inputs = [part for path in [*clips, *voices] for part in ('-i', str(path))]
+    extras = [(drama_sound.write(folder / 'bed.wav', drama_sound.bed(total), 0.5), 0.0, 0.16)]
+    for shot, (start, _, _, _) in zip(story['shots'], timing):
+        if shot.get('sound'):
+            path = folder / f"sound-{shot['sound']}.wav"
+            extras.append((drama_sound.write(path, SOUNDS[shot['sound']](), 0.6), start, 0.32))
+    inputs = [part for path in [*clips, *voices, *(e[0] for e in extras)] for part in ('-i', str(path))]
     graph = ''
     for i, (_, length, stretch, hold) in enumerate(timing):
-        graph += (f'[{i}:v]trim=start={SKIP},setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,'
-                  f'setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
+        graph += (f'[{i}:v]trim=start={SKIP},setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase:'
+                  f'flags=lanczos,crop=1080:1920,setsar=1,setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
                   f'trim=duration={length},setpts=PTS-STARTPTS[v{i}];')
-        pitch = float(story['characters'][story['shots'][i]['who']].get('pitch', 1))
+        pitch = drama_sound.pitch_for(voices[i], story['characters'][story['shots'][i]['who']].get('voice_hz'))
         graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},aformat=channel_layouts=stereo,apad,'
                   f'atrim=duration={length},asetpts=PTS-STARTPTS[a{i}];')
     graph += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[vc][ac];'
-    graph += '[vc]ass=episode.ass[vout];[ac]loudnorm=I=-14:TP=-1.5:LRA=11[aout]'
+    graph += '[vc]ass=episode.ass[vout];'
+    for k, (_, start, gain) in enumerate(extras):
+        graph += (f'[{2 * n + k}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={gain},'
+                  f'adelay={round(start * 1000)}:all=1[x{k}];')
+    graph += '[ac]' + ''.join(f'[x{k}]' for k in range(len(extras)))
+    graph += (f'amix=inputs={len(extras) + 1}:duration=first:normalize=0,'
+              'loudnorm=I=-14:TP=-1.5:LRA=11[aout]')
     out = folder / 'episode.mp4'
     done = subprocess.run([ffmpeg(), '-y', '-v', 'error', *inputs, '-filter_complex', graph, '-map', '[vout]',
                            '-map', '[aout]', '-t', f'{total:.4f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19',

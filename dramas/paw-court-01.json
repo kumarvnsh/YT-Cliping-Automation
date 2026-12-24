@@ -6,18 +6,18 @@
   "tags": ["funny animals", "cat judge", "animated short", "funny cat", "Paw Court", "Shotsnip"],
   "style": "Stylised 3D animated film still, soft rounded shapes, detailed fur, big expressive eyes, warm cinematic light, vertical composition",
   "characters": {
-    "narrator": {"color": "FFFFFF", "pitch": 1.0},
-    "judge": {"look": "a very chubby orange tabby cat with a white chin, wearing a small red tie", "color": "3DA5FF", "pitch": 0.84},
-    "puppy": {"look": "a small golden retriever puppy with floppy ears and a blue collar", "color": "FFD36B", "pitch": 1.2},
-    "hamster": {"look": "a tiny grey hamster with round glasses", "color": "9CF29C", "pitch": 1.42}
+    "narrator": {"color": "FFFFFF"},
+    "judge": {"look": "a very chubby orange tabby cat with a white chin, wearing a small red tie", "color": "3DA5FF", "voice_hz": 92},
+    "puppy": {"look": "a small golden retriever puppy with floppy ears and a blue collar", "color": "FFD36B", "voice_hz": 215},
+    "hamster": {"look": "a tiny grey hamster with round glasses", "color": "9CF29C", "voice_hz": 270}
   },
   "shots": [
     {"who": "narrator", "line": "Somebody ate the last sausage. So the cat opened a court.",
      "image": "side view of a cosy home kitchen with a fridge, stove and hanging pans, {judge} sits on a tall stack of cookbooks on the left, facing right, {puppy} sits on the floor on the right, facing left, both faces clearly visible, an empty plate on the floor between them",
      "motion": "the camera slowly pushes in, the cat's tail flicks, the puppy looks up nervously"},
-    {"who": "judge", "line": "Order! Who ate my sausage?",
+    {"who": "judge", "line": "Order! Who ate my sausage?", "sound": "gavel",
      "image": "close-up of {judge} behind a kitchen table holding a wooden spoon like a judge's gavel, furious face",
-     "motion": "the cat bangs the wooden spoon on the table and glares forward"},
+     "motion": "the cat bangs the gavel on the table and glares forward"},
     {"who": "puppy", "line": "Not me, Your Honour. I only eat shoes.",
      "image": "close-up of {puppy} looking up with huge innocent eyes, a chewed slipper beside him, cosy home kitchen with hanging pans in the background, face clearly visible",
      "motion": "the puppy tilts his head to one side and blinks"},
@@ -30,10 +30,10 @@
     {"who": "hamster", "line": "I saw the thief! He was fat, orange, and wearing a tie.",
      "image": "{hamster} standing on an upside down teacup on a kitchen table like a witness, pointing one paw forward",
      "motion": "the hamster points forward excitedly with one paw"},
-    {"who": "judge", "line": "This court is now closed.",
+    {"who": "judge", "line": "This court is now closed.", "sound": "sting",
      "image": "close-up of {judge} frozen with wide shocked eyes, a bit of sausage stuck to his whiskers, cosy home kitchen with hanging pans in the background, face clearly visible",
      "motion": "the cat freezes, then his eyes slowly slide to the side"},
-    {"who": "narrator", "line": "The puppy got ten years anyway.",
+    {"who": "narrator", "line": "The puppy got ten years anyway.", "sound": "gavel",
      "image": "{puppy} sitting inside a cardboard box with bars cut into the front like a toy jail, looking unimpressed, kitchen floor",
      "motion": "the puppy sighs and rests his chin on the edge of the box"}
   ]

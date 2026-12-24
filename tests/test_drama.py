@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 import drama
+import drama_sound
 
 STORY = json.loads((Path(drama.ROOT) / 'dramas' / 'paw-court-01.json').read_text(encoding='utf-8'))
 
@@ -101,7 +102,7 @@ def test_templates_take_the_prompt_seed_and_picture(tmp_path, monkeypatch):
     drama.draw_clip(STORY, 1, tmp_path)
     picture, clip = ({n['_meta']['title']: n['inputs'] for n in g.values()} for g in sent)
     assert 'orange tabby' in picture['PROMPT']['text'] and picture['SAMPLER']['seed'] == drama.seed_for(STORY, 1)
-    assert 'bangs the wooden spoon' in clip['PROMPT']['text'] and clip['START']['image'] == 'paw-court-01-02.png'
+    assert 'bangs the gavel' in clip['PROMPT']['text'] and clip['START']['image'] == 'paw-court-01-02.png'
 
 
 class Reply:
@@ -131,3 +132,17 @@ def test_a_running_comfyui_is_used_and_left_running(monkeypatch):
     monkeypatch.setattr(drama.subprocess, 'Popen', lambda *a, **k: pytest.fail('started a second ComfyUI'))
     with drama.comfy_server():
         pass
+
+
+def test_voice_pitch_is_read_and_moved_to_the_character(tmp_path):
+    t = drama_sound._t(1.0)
+    line = drama_sound.write(tmp_path / 'line.wav', sum(drama_sound.np.sin(2 * 3.14159265 * 180 * n * t) / n
+                                                        for n in range(1, 6)), 0.5)
+    assert drama_sound.voice_hz(line) == pytest.approx(180, rel=0.03)
+    assert drama_sound.pitch_for(line, 120) == pytest.approx(120 / 180, rel=0.03)
+    assert drama_sound.pitch_for(line, None) == 1.0
+    out = tmp_path / 'deep.wav'
+    from live_clipper import ffmpeg
+    subprocess.run([ffmpeg(), '-y', '-v', 'error', '-i', str(line), '-af',
+                    'aresample=48000,' + drama.pitch_filter(drama_sound.pitch_for(line, 120)), str(out)], check=True)
+    assert drama_sound.voice_hz(out) == pytest.approx(120, rel=0.05)
