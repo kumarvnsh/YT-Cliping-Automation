@@ -51,7 +51,9 @@ BATCH = 4                 # pictures or clips per turn: the model stays loaded, 
 TOO_HOT = 88              # this long at 88 C (HOT_SECONDS) stops the job
 HOT_SECONDS = 20
 COOL = 72                 # the test clips touched 88 C, so each piece starts from a cooler card
-TAIL = 0.35               # quiet beat after each line
+TAIL = 0.15               # quiet beat after each line; the first episode's 0.35 felt slow
+CAPTION_WORDS = 3         # words on screen at once
+ZOOMS = {'in': "1+0.10*on/{n}", 'punch': "if(lt(on,{n}*0.45),1,1.28)", 'still': '1'}
 # Chatterbox has one voice, and stretching it into four characters sounded wrong (24 Dec). Kokoro has 28 English ones,
 # is already on the laptop and runs on the processor, so it never waits for the graphics card.
 VOICE = re.compile(r'[ab][fm]_[a-z]+')
@@ -62,6 +64,10 @@ DISTRESS = re.compile(r'\b(abandon\w*|starv\w*|abus\w*|bleed\w*|blood\w*|dying|d
 
 class StoryError(ValueError):
     pass
+
+
+def silent(shot):
+    return not str(shot.get('line') or '').strip()
 
 
 def check(story):
@@ -83,10 +89,15 @@ def check(story):
         line = str(shot.get('line') or '')
         if shot.get('sound') and shot['sound'] not in SOUNDS:
             problems.append(f'shot {i}: unknown sound {shot["sound"]!r}, use one of {", ".join(SOUNDS)}')
-        if shot.get('who') not in cast:
+        if shot.get('zoom', 'in') not in ZOOMS:
+            problems.append(f'shot {i}: unknown zoom {shot["zoom"]!r}, use one of {", ".join(ZOOMS)}')
+        if silent(shot):  # a reaction shot: nobody speaks, "seconds" says how long it lasts
+            if not 0.5 <= float(shot.get('seconds') or 0) <= 4:
+                problems.append(f'shot {i}: a shot without a line needs "seconds", 0.5 to 4')
+        elif shot.get('who') not in cast:
             problems.append(f'shot {i}: unknown character {shot.get("who")!r}')
-        if not line.strip() or len(line.split()) > MAX_WORDS:
-            problems.append(f'shot {i}: the line needs 1 to {MAX_WORDS} words')
+        if len(line.split()) > MAX_WORDS:
+            problems.append(f'shot {i}: the line can have {MAX_WORDS} words at most')
         for key in ('image', 'motion'):
             text = str(shot.get(key) or '')
             if not text.strip():
@@ -108,7 +119,9 @@ def picture_prompt(story, shot):
 
 
 def motion_prompt(shot):
-    return shot['motion'] + '. Smooth natural movement, the same characters, stable camera.'
+    # There is no lip sync, but a mouth that moves while the line plays already looks like talking.
+    talking = '' if silent(shot) or shot.get('offscreen') else ' while talking, the mouth opening and closing with every word'
+    return shot['motion'] + talking + '. Lively natural movement, the same characters, stable camera.'
 
 
 def seed_for(story, index, take=0):
@@ -316,13 +329,13 @@ def pitch_filter(pitch):
     return f'asetrate={round(48000 * pitch)},aresample=48000,atempo={1 / pitch:.5f}'
 
 
-def plan(clip_seconds, voice_seconds):
+def plan(clip_seconds, voice_seconds, fixed=None):
     """[(start, length, stretch, hold)] per shot. The clip is slowed a little to cover its line; if that is not
     enough the last frame holds. A clip longer than its line is trimmed."""
     out, at = [], 0.0
-    for clip, voice in zip(clip_seconds, voice_seconds):
+    for clip, voice, seconds in zip(clip_seconds, voice_seconds, fixed or [None] * len(clip_seconds)):
         # Whole frames only: picture and sound of every shot end together, so nothing drifts over the episode.
-        length = math.ceil(round(max(voice + TAIL, min(clip, 2.0)) * FPS, 3)) / FPS
+        length = math.ceil(round((seconds or max(voice + TAIL, 1.0)) * FPS, 3)) / FPS
         stretch = min(MAX_STRETCH, max(1.0, length / clip))
         hold = max(0.0, length - clip * stretch)
         out.append((round(at, 4), round(length, 4), round(stretch, 4), round(hold, 3)))
@@ -343,20 +356,38 @@ def _colour(rgb):
     return f'&H00{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}'
 
 
+def word_groups(line, seconds):
+    """[(start, end, words)]: a few words at a time, each on screen for its share of the letters. The voice gives no
+    word times, and for lines this short the share lands close enough."""
+    words = line.split()
+    groups = [words[i:i + CAPTION_WORDS] for i in range(0, len(words), CAPTION_WORDS)]
+    weights = [sum(len(w) + 2 for w in g) for g in groups]
+    out, at = [], 0.0
+    for group, weight in zip(groups, weights):
+        end = at + seconds * weight / sum(weights)
+        out.append((at, end, ' '.join(group)))
+        at = end
+    return out
+
+
 def captions(story, timing, voice_seconds):
-    """Each line in its speaker's colour, above the Shorts buttons, and the series name for the first shot."""
+    """Big captions in the speaker's colour, a few words at a time, and the hook on top for the first shot."""
     head = ('[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n'
             'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, '
             'Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, '
             'Alignment, MarginL, MarginR, MarginV, Encoding\n'
-            'Style: Series,Arial Black,62,&H00FFFFFF,&H000000FF,&H00000000,&H96000000,1,0,0,0,100,100,2,0,3,14,0,8,90,90,230,1\n'
-            'Style: Line,Arial Black,66,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,7,3,2,120,120,470,1\n\n'
+            'Style: Hook,Arial Black,64,&H00000000,&H000000FF,&H00FFFFFF,&H00FFFFFF,1,0,0,0,100,100,0,0,3,18,0,8,110,110,250,1\n'
+            'Style: Line,Arial Black,96,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,10,4,2,90,90,500,1\n\n'
             '[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n')
-    rows = [f"Dialogue: 2,{_stamp(0)},{_stamp(timing[0][1])},Series,,0,0,0,,{{\\fad(0,200)}}{_esc(story['series'])}"]
-    for shot, (start, length, _, _), voice in zip(story['shots'], timing, voice_seconds):
+    hook = story.get('hook') or story['series']
+    rows = [f"Dialogue: 2,{_stamp(0)},{_stamp(max(2.5, timing[0][1]))},Hook,,0,0,0,,{{\\fad(0,150)}}{_esc(hook)}"]
+    for shot, (start, _, _, _), voice in zip(story['shots'], timing, voice_seconds):
+        if silent(shot):
+            continue
         colour = _colour(story['characters'][shot['who']].get('color', 'FFFFFF'))
-        end = start + min(length, voice + 0.2)
-        rows.append(f"Dialogue: 1,{_stamp(start)},{_stamp(end)},Line,,0,0,0,,{{\\c{colour}&}}{_esc(shot['line'])}")
+        for begin, end, words in word_groups(shot['line'], voice):
+            rows.append(f"Dialogue: 1,{_stamp(start + begin)},{_stamp(start + end)},Line,,0,0,0,,"
+                        f"{{\\c{colour}&\\fscx82\\fscy82\\t(0,90,\\fscx100\\fscy100)}}{_esc(words.upper())}")
     return head + '\n'.join(rows) + '\n'
 
 
@@ -365,8 +396,8 @@ def edit(story, clips, voices, folder, seconds=None):
     from live_clipper import ffmpeg
     if seconds is None:
         from commentary import media_seconds as seconds
-    voice_seconds = [seconds(v) for v in voices]
-    timing = plan([seconds(c) - SKIP for c in clips], voice_seconds)
+    voice_seconds = [seconds(v) if v else 0.0 for v in voices]
+    timing = plan([seconds(c) - SKIP for c in clips], voice_seconds, [s.get('seconds') for s in story['shots']])
     total = sum(t[1] for t in timing)
     if total > MAX_SECONDS:
         raise StoryError(f'The episode is {total:.0f} s, the limit is {MAX_SECONDS}')
@@ -377,14 +408,21 @@ def edit(story, clips, voices, folder, seconds=None):
         if shot.get('sound'):
             path = folder / f"sound-{shot['sound']}.wav"
             extras.append((drama_sound.write(path, SOUNDS[shot['sound']](), 0.6), start + SOUND_DELAY.get(shot['sound'], 0), 0.32))
-    inputs = [part for path in [*clips, *voices, *(e[0] for e in extras)] for part in ('-i', str(path))]
+    quiet = drama_sound.write(folder / 'quiet.wav', drama_sound.np.zeros(drama_sound.RATE // 10), 0)
+    sounds = [v or quiet for v in voices]
+    inputs = [part for path in [*clips, *sounds, *(e[0] for e in extras)] for part in ('-i', str(path))]
     graph = ''
     for i, (_, length, stretch, hold) in enumerate(timing):
-        graph += (f'[{i}:v]trim=start={SKIP},setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=increase:'
-                  f'flags=lanczos,crop=1080:1920,setsar=1,setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
-                  f'trim=duration={length},setpts=PTS-STARTPTS[v{i}];')
-        pitch = drama_sound.pitch_for(voices[i], story['characters'][story['shots'][i]['who']].get('voice_hz'))
-        graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},volume={drama_sound.level_gain(voices[i])},'
+        zoom = ZOOMS[story['shots'][i].get('zoom', 'in')].format(n=max(1, round(length * FPS)))
+        graph += (f'[{i}:v]trim=start={SKIP},setpts=PTS-STARTPTS,scale=1620:2880:force_original_aspect_ratio=increase:'
+                  f'flags=lanczos,crop=1620:2880,setsar=1,setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
+                  f'trim=duration={length},setpts=PTS-STARTPTS,'
+                  f"zoompan=z='{zoom}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)*0.42':d=1:s=1080x1920:fps={FPS},setsar=1[v{i}];")
+        pitch, gain = 1.0, 1.0
+        if voices[i]:
+            pitch = drama_sound.pitch_for(voices[i], story['characters'][story['shots'][i]['who']].get('voice_hz'))
+            gain = drama_sound.level_gain(voices[i])
+        graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},volume={gain},'
                   f'aformat=channel_layouts=stereo,apad,'
                   f'atrim=duration={length},asetpts=PTS-STARTPTS[a{i}];')
     graph += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[vc][ac];'
@@ -413,7 +451,8 @@ def fresh(story, folder):
     for i, shot in enumerate(story['shots']):
         key = f'{i + 1:02}'
         now[key] = {'png': [picture_prompt(story, shot), shot.get('take', 0)], 'mp4': [motion_prompt(shot), shot.get('clip_take', 0)],
-                    'wav': [shot['line'], *(story['characters'][shot['who']].get(k) for k in ('voice', 'speed'))]}
+                    'wav': None if silent(shot) else
+                    [shot['line'], *(story['characters'][shot['who']].get(k) for k in ('voice', 'speed'))]}
         old = before.get(key) or {}
         stale = [kind for kind in now[key] if old.get(kind) != now[key][kind]]
         if 'png' in stale:
@@ -444,10 +483,11 @@ def make(story, speak=speak_lines, turn=gpu_turn, server=comfy_server, pictures_
         return folder, None
     draw_missing(story, folder, 'mp4', draw_clip, turn, server)
     names = [f'shot-{i + 1:02}' for i in range(len(story['shots']))]
-    clips, voices = [folder / f'{n}.mp4' for n in names], [folder / f'{n}.wav' for n in names]
+    clips, voices = [folder / f'{n}.mp4' for n in names], [
+        None if silent(shot) else folder / f'{n}.wav' for n, shot in zip(names, story['shots'])]
     lines = []
     for shot, voice in zip(story['shots'], voices):
-        if not voice.is_file():
+        if voice and not voice.is_file():
             person = story['characters'][shot['who']]
             lines.append({'text': shot['line'], 'voice': person['voice'], 'speed': person.get('speed', 1),
                           'output': voice})

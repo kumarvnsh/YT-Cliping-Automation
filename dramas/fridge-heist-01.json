@@ -1,0 +1,98 @@
+{
+  "id": "fridge-heist-01",
+  "series": "THE FRIDGE HEIST",
+  "hook": "POV: your pets at 3 AM",
+  "title": "What your pets are really doing at 3 AM 😂",
+  "description": "The plan was perfect. The team was not. 🍗 Who is the worst thief? 👇",
+  "tags": [
+    "funny animals",
+    "funny cat",
+    "funny dog",
+    "animated short",
+    "3 AM",
+    "Shotsnip"
+  ],
+  "style": "Stylised 3D animated film still, soft rounded shapes, detailed fur, big expressive eyes, cinematic light, vertical composition",
+  "characters": {
+    "boss": {
+      "look": "a very chubby orange tabby cat with a white chin, wearing black sunglasses and a black turtleneck",
+      "voice": "am_onyx",
+      "voice_hz": 86,
+      "color": "3DA5FF"
+    },
+    "puppy": {
+      "look": "a small golden retriever puppy with floppy ears and a blue collar",
+      "voice": "af_aoede",
+      "voice_hz": 220,
+      "color": "FFD36B"
+    },
+    "hamster": {
+      "look": "a tiny grey hamster with round glasses and a small climbing harness",
+      "voice": "bf_alice",
+      "voice_hz": 290,
+      "color": "9CF29C"
+    }
+  },
+  "shots": [
+    {
+      "who": "boss",
+      "line": "Tonight, we rob the fridge.",
+      "image": "front view of {boss} leaning over a kitchen table covered with a crayon drawing of a fridge, lit from above by one lamp, dark home kitchen at night, blue moonlight through the window, an open doorway in the back, face clearly visible",
+      "motion": "the cat slams one paw on the table and leans toward the camera",
+      "sound": "gavel",
+      "zoom": "punch"
+    },
+    {
+      "who": "puppy",
+      "line": "Boss, I can't see anything.",
+      "image": "front view of {puppy} with a black knitted ski mask pulled on backwards so it covers his whole face, only his floppy ears and nose sticking out, dark home kitchen at night, blue moonlight through the window, an open doorway in the back",
+      "motion": "the puppy turns his head left and right, confused, and bumps into a chair", "offscreen": true
+    },
+    {
+      "image": "extreme close-up of {boss} staring straight into the camera, sunglasses slid down his nose, completely unimpressed eyes",
+      "motion": "the cat slowly blinks once and does not move",
+      "seconds": 1.3,
+      "sound": "pop",
+      "zoom": "in"
+    },
+    {
+      "who": "hamster",
+      "line": "I'm in position! Also, I'm stuck.",
+      "image": "front view of {hamster} hanging upside down from the ceiling on a rope in front of a fridge, arms and legs spread out, dark home kitchen at night, blue moonlight through the window, an open doorway in the back, face clearly visible",
+      "motion": "the hamster swings and spins slowly on the rope, waving his little arms in panic"
+    },
+    {
+      "who": "boss",
+      "line": "It's beautiful.",
+      "image": "front view of {boss} bathed in bright golden light from an open fridge, mouth open in wonder, sunglasses pushed up on his head, seen from inside the fridge, a giant roast chicken in the foreground",
+      "motion": "the golden light grows brighter and the cat's eyes go wide and shiny"
+    },
+    {
+      "who": "puppy",
+      "line": "We did it! We did it!",
+      "image": "front view of {puppy} jumping in the air with pure joy, mouth wide open, knocked over pots and pans around him, dark home kitchen at night, blue moonlight through the window, an open doorway in the back",
+      "motion": "the puppy jumps up and down barking loudly, pots and pans fall around him",
+      "sound": "gavel"
+    },
+    {
+      "image": "wide shot of {boss}, {puppy} and {hamster} standing side by side in front of an open fridge, frozen in shock with huge eyes, a bright ceiling light suddenly on, bright home kitchen",
+      "motion": "all three animals freeze and slowly look up at the camera",
+      "seconds": 1.9,
+      "sound": "sting",
+      "zoom": "punch"
+    },
+    {
+      "who": "boss",
+      "line": "It was the dog.",
+      "image": "close-up of {boss} pointing one paw to the side with a calm innocent face, bright home kitchen background, face clearly visible",
+      "motion": "the cat points to the side and nods slowly"
+    },
+    {
+      "who": "puppy",
+      "line": "Totally worth it.",
+      "image": "front view of {puppy} sitting on the floor with a very round full belly, chicken bones around him, blissful happy face, bright home kitchen",
+      "motion": "the puppy falls slowly onto his back with a happy smile, belly up",
+      "sound": "pop"
+    }
+  ]
+}

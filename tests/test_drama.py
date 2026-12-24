@@ -24,7 +24,7 @@ def test_check_lists_every_problem_at_once():
     story['shots'][2]['image'] = 'an abandoned {dragon}'
     with pytest.raises(drama.StoryError) as err:
         drama.check(story)
-    for part in ("shot 1: unknown character 'ghost'", 'shot 2: the line needs', 'shot 3: {dragon} has no look',
+    for part in ("shot 1: unknown character 'ghost'", 'shot 2: the line can have', 'shot 3: {dragon} has no look',
                  'shot 3: animal suffering'):
         assert part in str(err.value)
 
@@ -43,11 +43,18 @@ def test_fill_sets_nodes_by_title_and_refuses_a_missing_one():
 
 
 def test_plan_slows_a_clip_then_holds_and_trims_long_ones():
-    slowed, held, trimmed = drama.plan([3.0, 3.0, 5.0], [3.25, 5.05, 2.05])
+    slowed, held, trimmed, reaction = drama.plan([3.0, 3.0, 5.0, 3.0], [3.45, 5.25, 2.25, 0], [None, None, None, 1.3])
     assert slowed[1] == 3.6 and slowed[2] == 1.2 and slowed[3] == 0
     assert held[2] == drama.MAX_STRETCH and held[3] == pytest.approx(1.35)
     assert trimmed[1] == 2.4 and trimmed[2] == 1.0
     assert trimmed[0] == pytest.approx(slowed[1] + held[1])
+    assert reaction[1] == 1.3
+
+
+def test_captions_show_a_few_words_at_a_time_for_the_whole_line():
+    groups = drama.word_groups('I only eat shoes and socks', 3.0)
+    assert [g[2] for g in groups] == ['I only eat', 'shoes and socks']
+    assert groups[0][0] == 0 and groups[0][1] == groups[1][0] and groups[1][1] == pytest.approx(3.0)
 
 
 def test_only_changed_shots_are_made_again(tmp_path):
@@ -86,13 +93,14 @@ def test_make_joins_shots_and_resumes(tmp_path, monkeypatch):
     monkeypatch.setattr(drama, 'draw_clip', clip)
     monkeypatch.setattr(drama, 'cool_down', lambda: None)
     monkeypatch.setattr(drama, 'comfy_free', lambda: None)
-    story = {**STORY, 'shots': STORY['shots'][:5]}
+    reaction = {'image': 'a cat', 'motion': 'it blinks', 'seconds': 1.2, 'zoom': 'punch'}
+    story = {**STORY, 'shots': [*STORY['shots'][:4], reaction]}
     video, seconds = drama.make(story, speak=speak, turn=contextlib.nullcontext, server=contextlib.nullcontext)
     from commentary import media_seconds
     assert media_seconds(video) == pytest.approx(seconds, abs=0.05)
     assert json.loads((video.parent / 'metadata.json').read_text(encoding='utf-8'))['ai_generated'] is True
     drama.make(story, speak=speak, turn=contextlib.nullcontext, server=contextlib.nullcontext)
-    assert drawn == list(range(5)) and len(spoken) == 5 and spoken[1][1] == 'am_onyx'
+    assert drawn == list(range(5)) and len(spoken) == 4 and spoken[1][1] == 'am_onyx'
 
 
 def test_templates_take_the_prompt_seed_and_picture(tmp_path, monkeypatch):

@@ -14,7 +14,7 @@
   "shots": [
     {"who": "narrator", "line": "Somebody ate the last sausage. So the cat opened a court.",
      "image": "side view of a cosy home kitchen with a fridge, stove and hanging pans, {judge} sits on a tall stack of cookbooks on the left, facing right, {puppy} sits on the floor on the right, facing left, both faces clearly visible, an empty plate on the floor between them",
-     "motion": "the camera slowly pushes in, the cat's tail flicks, the puppy looks up nervously"},
+     "motion": "the camera slowly pushes in, the cat's tail flicks, the puppy looks up nervously", "offscreen": true},
     {"who": "judge", "line": "Order! Who ate my sausage?", "sound": "gavel",
      "image": "close-up of {judge} behind a kitchen table holding a wooden spoon like a judge's gavel, furious face",
      "motion": "the cat bangs the wooden gavel on the table and glares forward"},
@@ -35,6 +35,6 @@
      "motion": "the cat freezes, then his eyes slowly slide to the side"},
     {"who": "narrator", "line": "The puppy got ten years anyway.", "sound": "gavel",
      "image": "{puppy} sitting inside a cardboard box with bars cut into the front like a toy jail, looking unimpressed, kitchen floor",
-     "motion": "the puppy sighs and rests his chin on the edge of the box"}
+     "motion": "the puppy sighs and rests his chin on the edge of the box", "offscreen": true}
   ]
 }
