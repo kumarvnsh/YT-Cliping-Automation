@@ -95,8 +95,8 @@ def check(story):
         if silent(shot):  # a reaction shot: nobody speaks, "seconds" says how long it lasts
             if not 0.5 <= float(shot.get('seconds') or 0) <= 4:
                 problems.append(f'shot {i}: a shot without a line needs "seconds", 0.5 to 4')
-        elif shot.get('mouth') and not (len(shot['mouth']) == 3 and all(0 < n < 1 for n in shot['mouth'])):
-            problems.append(f'shot {i}: "mouth" is [x, y, half width], each between 0 and 1')
+        elif shot.get('mouth') and not (len(shot['mouth']) in (6, 8) and all(0 < n < 1 for n in shot['mouth'])):
+            problems.append(f'shot {i}: "mouth" is x, y of the left corner, top lip middle and right corner, 0 to 1')
         elif not shot.get('mouth') and not shot.get('offscreen'):
             problems.append(f'shot {i}: say where the "mouth" is, or "offscreen": true when nobody is seen talking')
         if not silent(shot) and shot.get('who') not in cast:
@@ -432,7 +432,7 @@ def edit(story, clips, voices, folder, seconds=None):
     for i, shot in enumerate(story['shots']):
         clip = timed(clips[i], timing[i], folder / f'timed-{i + 1:02}.mp4')
         if shot.get('mouth') and voices[i]:
-            clip = drama_mouth.speak(clip, voices[i], folder / f'talking-{i + 1:02}.mp4', shot['mouth'], FPS)
+            clip = drama_mouth.speak(clip, voices[i], shot['line'], folder / f'talking-{i + 1:02}.mp4', shot['mouth'], FPS)
         ready.append(clip)
     inputs = [part for path in [*ready, *sounds, *(e[0] for e in extras)] for part in ('-i', str(path))]
     graph = ''

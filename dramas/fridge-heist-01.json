@@ -38,7 +38,7 @@
       "who": "boss",
       "line": "Tonight, we rob the fridge.",
       "image": "front view of {boss} leaning over a kitchen table covered with a crayon drawing of a fridge, lit from above by one lamp, dark home kitchen at night, blue moonlight through the window, an open doorway in the back, face clearly visible",
-      "motion": "the cat slams one paw on the table and leans toward the camera", "mouth": [0.5, 0.45, 0.06],
+      "motion": "the cat slams one paw on the table and leans toward the camera", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467],
       "sound": "gavel",
       "zoom": "punch"
     },
@@ -59,19 +59,19 @@
       "who": "hamster",
       "line": "I'm in position! Also, I'm stuck.",
       "image": "front view of {hamster} hanging upside down from the ceiling on a rope in front of a fridge, arms and legs spread out, dark home kitchen at night, blue moonlight through the window, an open doorway in the back, face clearly visible",
-      "motion": "the hamster swings and spins slowly on the rope, waving his little arms in panic", "mouth": [0.5, 0.5, 0.05]
+      "motion": "the hamster swings and spins slowly on the rope, waving his little arms in panic", "mouth": [0.45, 0.514, 0.5, 0.5, 0.55, 0.514]
     },
     {
       "who": "boss",
       "line": "It's beautiful.",
       "image": "front view of {boss} bathed in bright golden light from an open fridge, mouth slightly open in wonder, sunglasses pushed up on his head, seen from inside the fridge, a giant roast chicken in the foreground",
-      "motion": "the golden light grows brighter and the cat's eyes go wide and shiny", "mouth": [0.5, 0.45, 0.06]
+      "motion": "the golden light grows brighter and the cat's eyes go wide and shiny", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467]
     },
     {
       "who": "puppy",
       "line": "We did it! We did it!",
       "image": "front view of {puppy} jumping in the air with pure joy, happy closed mouth smile, knocked over pots and pans around him, dark home kitchen at night, blue moonlight through the window, an open doorway in the back",
-      "motion": "the puppy jumps up and down with joy, tail wagging, pots and pans fall around him", "mouth": [0.5, 0.45, 0.06],
+      "motion": "the puppy jumps up and down with joy, tail wagging, pots and pans fall around him", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467],
       "sound": "gavel"
     },
     {
@@ -85,13 +85,13 @@
       "who": "boss",
       "line": "It was the dog.",
       "image": "close-up of {boss} pointing one paw to the side with a calm innocent face, bright home kitchen background, face clearly visible",
-      "motion": "the cat points to the side and nods slowly", "mouth": [0.5, 0.45, 0.06]
+      "motion": "the cat points to the side and nods slowly", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467]
     },
     {
       "who": "puppy",
       "line": "Totally worth it.",
       "image": "front view of {puppy} sitting on the floor with a very round full belly, chicken bones around him, blissful happy face, bright home kitchen",
-      "motion": "the puppy falls slowly onto his back with a happy smile, belly up", "mouth": [0.5, 0.45, 0.06],
+      "motion": "the puppy falls slowly onto his back with a happy smile, belly up", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467],
       "sound": "pop"
     }
   ]

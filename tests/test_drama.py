@@ -171,21 +171,30 @@ def test_every_line_says_who_is_seen_talking():
     story['shots'][2]['mouth'] = [300, 200, 40]
     with pytest.raises(drama.StoryError) as err:
         drama.check(story)
-    assert 'shot 2: say where the "mouth" is' in str(err.value) and 'shot 3: "mouth" is [x, y' in str(err.value)
+    assert 'shot 2: say where the "mouth" is' in str(err.value) and 'shot 3: "mouth" is x, y' in str(err.value)
 
 
-def test_the_mouth_follows_the_voice(tmp_path):
+def test_the_mouth_follows_the_voice(tmp_path, monkeypatch):
     t = drama_sound._t(0.5)
     tone = sum(drama_sound.np.sin(2 * 3.14159265 * 150 * n * t) / n for n in range(1, 5))
     voice = drama_sound.write(tmp_path / 'v.wav', drama_sound.np.concatenate([tone, tone * 0, tone]), 0.5)
-    drops = [d for d, _ in drama_mouth.openness(voice, 45, 30)]
-    assert min(drops[2:13]) > 0.6 and max(drops[21:29]) < 0.05 and min(drops[32:43]) > 0.6
+    # a made-up word cannot be matched to sounds: the mouth then follows loudness
+    jaws = [jaw for jaw, _ in drama_mouth.shapes(voice, 'Zzqx!', 45, 30)]
+    assert min(jaws[2:13]) > 0.6 and max(jaws[21:29]) < 0.05 and min(jaws[32:43]) > 0.6
+    # "mama": shut on both Ms, open on both AHs, shut in the pause after it
+    monkeypatch.setattr(drama_mouth, 'sounds', lambda *_: [
+        ('mama', 0, 0.8, [('M', 0, 0.1), ('AA', 0.1, 0.4), ('M', 0.4, 0.5), ('AA', 0.5, 0.8)]),
+        ('<sil>', 0.8, 1.5, [('SIL', 0.8, 1.5)])])
+    jaws = [jaw for jaw, _ in drama_mouth.shapes(voice, 'mama', 45, 30)]
+    assert jaws[0] == jaws[12] == 0 and jaws[6] > 0.6 and jaws[18] > 0.4 and max(jaws[25:]) < 0.05
 
 
-def test_only_the_area_around_the_mouth_changes():
+def test_the_mouth_opens_at_the_lip_line():
     np = drama_sound.np
+    *place, lips = drama_mouth.lip_line([0.4, 0.52, 0.5, 0.5, 0.6, 0.52], 300, 400)
+    assert place == pytest.approx([150, 200, 30, 0]) and lips == pytest.approx((1, 1, 8 / 30, 0))
     frame = np.random.default_rng(2).integers(60, 200, (400, 300, 3), dtype=np.uint8)
-    assert drama_mouth.open_mouth(frame, 150, 200, 20, 0, 0, 0.5) is frame
-    opened = drama_mouth.open_mouth(frame, 150, 200, 20, 0, 1, 0.5)
-    assert (opened[:180] == frame[:180]).all() and (opened[270:] == frame[270:]).all()
-    assert opened[205, 150].max() < 100  # the dark inside of the mouth
+    assert drama_mouth.open_mouth(frame, *place, lips, 0, 0.5) is frame
+    opened = drama_mouth.open_mouth(frame, *place, lips, 1, 0.5)
+    assert (opened[:180] == frame[:180]).all() and (opened[345:] == frame[345:]).all()
+    assert opened[206, 150].max() < 100  # the dark inside of the mouth
