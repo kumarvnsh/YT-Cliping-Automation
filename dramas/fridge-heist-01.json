@@ -37,19 +37,19 @@
     {
       "who": "boss",
       "line": "Tonight, we rob the fridge.",
-      "image": "front view of {boss} leaning over a kitchen table covered with a crayon drawing of a fridge, lit from above by one lamp, dark home kitchen at night, blue moonlight through the window, an open doorway in the back, face clearly visible",
-      "motion": "the cat slams one paw on the table and leans toward the camera", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467],
+      "image": "front view of {boss} leaning far forward over a kitchen table toward the camera, both paws flat on a crayon drawing of a fridge, one eyebrow raised, sly scheming smirk like a movie gangster, lit from above by one lamp, dark home kitchen at night, blue moonlight through the window, face clearly visible",
+      "clip_take": 1, "motion": "the cat silently leans a little toward the camera with a calm serious face, taps the drawing once with one paw, lips pressed together", "mouth": [0.468, 0.4895, 0.534, 0.470, 0.594, 0.4905],
       "sound": "gavel",
       "zoom": "punch"
     },
     {
       "who": "puppy",
       "line": "Boss, I can't see anything.",
-      "image": "front view of {puppy} with a black knitted ski mask pulled on backwards so it covers his whole face, only his floppy ears and nose sticking out, dark home kitchen at night, blue moonlight through the window, an open doorway in the back",
+      "take": 2, "image": "front view of {puppy} sitting, wearing a thick black knitted wool beanie hat that is much too big and has slipped all the way down over both of his eyes, the wool covers the top half of his face down to his nose, his eyes are completely hidden, only his big black nose and small worried closed mouth are visible under the hat, floppy ears sticking out at the sides, head tilted, dark home kitchen at night, blue moonlight through the window",
       "motion": "the puppy turns his head left and right, confused, and bumps into a chair", "offscreen": true
     },
     {
-      "image": "extreme close-up of {boss} staring straight into the camera, sunglasses slid down his nose, completely unimpressed eyes",
+      "take": 2, "image": "extreme close-up of a very chubby orange tabby cat with a white chin, wearing a black turtleneck, black sunglasses pushed up on top of his head between the ears, bare face, heavy half-closed eyelids, bored completely unimpressed eyes staring straight into the camera, flat closed mouth, dark home kitchen at night",
       "motion": "the cat slowly blinks once and does not move",
       "seconds": 1.3,
       "sound": "pop",
@@ -58,20 +58,20 @@
     {
       "who": "hamster",
       "line": "I'm in position! Also, I'm stuck.",
-      "image": "front view of {hamster} hanging upside down from the ceiling on a rope in front of a fridge, arms and legs spread out, dark home kitchen at night, blue moonlight through the window, an open doorway in the back, face clearly visible",
-      "motion": "the hamster swings and spins slowly on the rope, waving his little arms in panic", "mouth": [0.45, 0.514, 0.5, 0.5, 0.55, 0.514]
+      "take": 2, "image": "one single tiny grey hamster with round glasses and a small climbing harness, upside down in the air, his feet up at the top and his head at the bottom, dangling from one rope in front of a closed fridge, arms spread wide, wide worried eyes, small closed mouth, mouth shut, empty kitchen floor far below, only one animal in the picture, dark home kitchen at night, blue moonlight through the window, face clearly visible",
+      "clip_take": 1, "motion": "the hamster hangs still, upside down, and the rope sways him gently from side to side like a pendulum, he blinks nervously, silent, lips pressed together", "mouth": [0.436, 0.623, 0.463, 0.616, 0.494, 0.6235, 0.463, 0.6315]
     },
     {
       "who": "boss",
       "line": "It's beautiful.",
-      "image": "front view of {boss} bathed in bright golden light from an open fridge, mouth slightly open in wonder, sunglasses pushed up on his head, seen from inside the fridge, a giant roast chicken in the foreground",
-      "motion": "the golden light grows brighter and the cat's eyes go wide and shiny", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467]
+      "take": 4, "image": "front view of a very chubby orange tabby cat with a white chin, wearing a black turtleneck, black sunglasses pushed up on top of his head between the ears, bare face, enormous sparkling teary eyes full of love, tiny closed mouth, mouth shut, bathed in bright golden light, seen from inside an open fridge, a giant roast chicken in the foreground",
+      "motion": "the golden light grows brighter and the cat's eyes go wide and shiny", "mouth": [0.46, 0.501, 0.518, 0.479, 0.572, 0.498]
     },
     {
       "who": "puppy",
       "line": "We did it! We did it!",
-      "image": "front view of {puppy} jumping in the air with pure joy, happy closed mouth smile, knocked over pots and pans around him, dark home kitchen at night, blue moonlight through the window, an open doorway in the back",
-      "motion": "the puppy jumps up and down with joy, tail wagging, pots and pans fall around him", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467],
+      "take": 7, "image": "front view of {puppy} leaping in the air with arms and legs spread out like a star, huge sparkling eyes, tiny closed mouth, mouth shut, flying pots and pans around him, dark home kitchen at night, blue moonlight through the window, an open doorway in the back",
+      "motion": "the puppy lands and bounces happily up and down on the spot, always facing the camera, ears flapping, tail wagging, silent, lips pressed together, pans swing behind him", "mouth": [0.470, 0.468, 0.508, 0.457, 0.575, 0.4745, 0.508, 0.4685],
       "sound": "gavel"
     },
     {
@@ -85,13 +85,13 @@
       "who": "boss",
       "line": "It was the dog.",
       "image": "close-up of {boss} pointing one paw to the side with a calm innocent face, bright home kitchen background, face clearly visible",
-      "motion": "the cat points to the side and nods slowly", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467]
+      "motion": "the cat points to the side and nods slowly", "mouth": [0.553, 0.514, 0.603, 0.492, 0.673, 0.517]
     },
     {
       "who": "puppy",
       "line": "Totally worth it.",
-      "image": "front view of {puppy} sitting on the floor with a very round full belly, chicken bones around him, blissful happy face, bright home kitchen",
-      "motion": "the puppy falls slowly onto his back with a happy smile, belly up", "mouth": [0.44, 0.467, 0.5, 0.45, 0.56, 0.467],
+      "take": 4, "image": "front view of {puppy} slumped on his back against a kitchen cabinet like a person on a sofa, legs spread, an enormous perfectly round bulging belly like a beach ball, eyes closed in bliss, mouth shut, lips pressed together, smug content face, one chicken drumstick bone on his belly, bright home kitchen",
+      "clip_take": 1, "motion": "the puppy dozes with his eyes closed and his face still, breathing deeply, his big round belly rises and falls and wobbles like jelly, one paw pats the belly, silent, lips pressed together", "mouth": [0.545, 0.430, 0.598, 0.416, 0.643, 0.437],
       "sound": "pop"
     }
   ]
