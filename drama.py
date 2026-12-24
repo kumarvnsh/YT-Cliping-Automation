@@ -384,7 +384,8 @@ def edit(story, clips, voices, folder, seconds=None):
                   f'flags=lanczos,crop=1080:1920,setsar=1,setpts={stretch}*PTS,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.5:.2f},'
                   f'trim=duration={length},setpts=PTS-STARTPTS[v{i}];')
         pitch = drama_sound.pitch_for(voices[i], story['characters'][story['shots'][i]['who']].get('voice_hz'))
-        graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},aformat=channel_layouts=stereo,apad,'
+        graph += (f'[{n + i}:a]aresample=48000,{pitch_filter(pitch)},volume={drama_sound.level_gain(voices[i])},'
+                  f'aformat=channel_layouts=stereo,apad,'
                   f'atrim=duration={length},asetpts=PTS-STARTPTS[a{i}];')
     graph += ''.join(f'[v{i}][a{i}]' for i in range(n)) + f'concat=n={n}:v=1:a=1[vc][ac];'
     graph += '[vc]ass=episode.ass[vout];'

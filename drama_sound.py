@@ -72,12 +72,25 @@ def write(path, audio, peak):
     return path
 
 
-def voice_hz(path):
-    """The median pitch of a spoken line, or None when no voice is found."""
+def _samples(path):
     from live_clipper import ffmpeg
     raw = subprocess.run([ffmpeg(), '-v', 'error', '-i', str(path), '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
                          capture_output=True, check=True, timeout=60).stdout
-    audio = np.frombuffer(raw, '<i2').astype(float)
+    return np.frombuffer(raw, '<i2').astype(float)
+
+
+def level_gain(path, target=0.12):
+    """How much to turn a line up or down so every character speaks equally loud. Pauses are left out."""
+    audio = _samples(path) / 32768
+    frames = audio[:len(audio) // 800 * 800].reshape(-1, 800)
+    power = np.sqrt((frames ** 2).mean(axis=1)) if len(frames) else np.zeros(1)
+    speech = power[power > power.max() * 0.2]
+    return round(float(min(4.0, target / np.sqrt((speech ** 2).mean()))), 3) if len(speech) else 1.0
+
+
+def voice_hz(path):
+    """The median pitch of a spoken line, or None when no voice is found."""
+    audio = _samples(path)
     size, found = 800, []
     loud = np.sqrt(np.mean(audio ** 2)) if len(audio) else 0
     for at in range(0, len(audio) - size, 400):

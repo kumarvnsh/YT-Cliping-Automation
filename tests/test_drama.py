@@ -147,3 +147,10 @@ def test_voice_pitch_is_read_and_moved_to_the_character(tmp_path):
     subprocess.run([ffmpeg(), '-y', '-v', 'error', '-i', str(line), '-af',
                     'aresample=48000,' + drama.pitch_filter(drama_sound.pitch_for(line, 150)), str(out)], check=True)
     assert drama_sound.voice_hz(out) == pytest.approx(150, rel=0.05)
+
+
+def test_quiet_and_loud_lines_end_up_equal(tmp_path):
+    tone = drama_sound.np.sin(2 * 3.14159265 * 200 * drama_sound._t(1.0))
+    quiet = drama_sound.level_gain(drama_sound.write(tmp_path / 'quiet.wav', tone, 0.1))
+    loud = drama_sound.level_gain(drama_sound.write(tmp_path / 'loud.wav', tone, 0.4))
+    assert quiet == pytest.approx(4 * loud, rel=0.01)
