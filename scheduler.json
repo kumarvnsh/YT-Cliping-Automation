@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "scan_minutes": 240,
   "post_minutes": 240,
   "require_gta_moment_review": true,
