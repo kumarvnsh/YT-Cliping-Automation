@@ -1,5 +1,6 @@
 {
   "enabled": false,
+  "stories": {"enabled": false, "post_hour_ist": 19},
   "scan_minutes": 240,
   "post_minutes": 240,
   "require_gta_moment_review": true,

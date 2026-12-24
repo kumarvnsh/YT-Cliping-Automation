@@ -435,7 +435,8 @@ def attempt_tick(scan_only=False,run_now=False):
             cleanup_report['bytes_freed'] += segment_report['bytes_removed']
             cleanup_report['raw_segments'] = segment_report
             save(ROOT/'work/dashboard/cleanup.json', cleanup_report)
-            if not config.get('enabled',False):
+            # Stories replaced the clips (owner, 24 Dec), so Studio HQ's posting switch can't bring clips back alongside them.
+            if not config.get('enabled',False) or (config.get('stories') or {}).get('enabled'):
                 progress(state,'paused','Automatic posting is paused')
                 return {'status':'disabled'}
             if any(row['status'] in ('pending','uncertain') for row in state['uploads']):
