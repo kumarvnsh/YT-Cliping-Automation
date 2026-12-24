@@ -1,0 +1,6 @@
+# Only for drama.py's edit step, in its own venv (D:\AI-Video\edit-venv), so the live worker is not touched.
+numpy
+opencv-python-headless
+pocketsphinx>=5,<6
+requests>=2.32
+av>=11,<19
