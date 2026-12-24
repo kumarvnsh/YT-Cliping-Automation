@@ -36,6 +36,7 @@ SHAPES = {
     'JH': [(.24, .15)], 'TH': [(.26, .5)], 'DH': [(.26, .5)], 'T': [(.24, .6)], 'D': [(.24, .6)],
     'N': [(.24, .6)], 'K': [(.32, .55)], 'G': [(.32, .55)], 'NG': [(.3, .55)], 'HH': [(.4, .55)],
     'Y': [(.28, .85)], 'SIL': [(0, .5)]}
+NEW_WORDS = {'flatmate': 'F L AE T M EY T', 'flatmates': 'F L AE T M EY T S', 'gerald': 'JH EH R AH L D'}     # not in PocketSphinx's list
 SHUT = ('M', 'B', 'P')
 
 
@@ -48,6 +49,9 @@ def sounds(voice, line):
     raw = np.clip(drama_sound._samples(voice), -32768, 32767).astype('<i2').tobytes()
     words = re.findall(r"[a-z']+", line.lower().replace('\u2019', "'"))
     finder = Decoder(samprate=16000, bestpath=False, loglevel='FATAL')
+    for word, spoken in NEW_WORDS.items():
+        if word in words and finder.lookup_word(word) is None:
+            finder.add_word(word, spoken, True)
     if not words or any(finder.lookup_word(w) is None for w in words):
         return None
 

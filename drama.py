@@ -41,9 +41,9 @@ WORK = ROOT / 'work' / 'dramas'
 TEMPLATES = ROOT / 'templates'
 COMFY = 'http://127.0.0.1:8188'
 COMFY_HOME = Path(os.environ.get('COMFY_HOME') or r'D:\AI-Video')
-SHOTS = (5, 12)
+SHOTS = (5, 20)
 MAX_WORDS = 14            # one breath, and it fits in two caption lines
-MAX_SECONDS = 60
+MAX_SECONDS = 90         # a part of a series runs about a minute
 SOUND_DELAY = {'gavel': 0.45}  # the knock lands after the first word instead of on top of it
 MAX_STRETCH = 1.35        # a clip can be slowed this much before it looks like slow motion
 FPS = 30
@@ -60,6 +60,7 @@ ZOOMS = {'in': "1+0.10*on/{n}", 'punch': "if(lt(on,{n}*0.45),1,1.28)", 'still': 
 VOICE = re.compile(r'[ab][fm]_[a-z]+')
 VOICE_MODELS = Path(os.environ.get('HISTOLD_VOICE_DIR') or r'D:\histold\voice')
 # YouTube stopped paying channels built on animals in distress being rescued (July 2026), so stories stay comedy.
+# A story without animals says "animals": false.
 DISTRESS = re.compile(r'\b(abandon\w*|starv\w*|abus\w*|bleed\w*|blood\w*|dying|dead|dies|drown\w*|injur\w*|wound\w*)\b', re.I)
 
 
@@ -110,7 +111,7 @@ def check(story):
             for name in re.findall(r'\{(\w+)\}', text):
                 if not (cast.get(name) or {}).get('look'):
                     problems.append(f'shot {i}: {{{name}}} has no look')
-        if DISTRESS.search(' '.join(str(shot.get(k) or '') for k in ('line', 'image', 'motion'))):
+        if story.get('animals', True) and DISTRESS.search(' '.join(str(shot.get(k) or '') for k in ('line', 'image', 'motion'))):
             problems.append(f'shot {i}: animal suffering is not allowed, keep it funny')
     if problems:
         raise StoryError('; '.join(problems))
