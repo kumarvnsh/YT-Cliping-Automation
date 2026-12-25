@@ -1,0 +1,245 @@
+{
+  "id": "zombie-flatmate-04",
+  "series": "MY ZOMBIE FLATMATE",
+  "hook": "My Zombie Flatmate, Part 4",
+  "title": "My landlady must not see my hand. 🧟 Part 4",
+  "description": "Tea time went very wrong. 🫖 Who was Gerald before? Part 5 is next. 👇",
+  "tags": [
+    "claymation",
+    "zombie",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "milo": {
+      "look": "a skinny clay student with messy brown hair, big round white eyes, thick eyebrows and a red hoodie",
+      "voice": "am_puck",
+      "color": "FFD36B"
+    },
+    "gerald": {
+      "look": "a friendly green clay zombie with spiky black hair, big round bulging eyes, a pink apron and yellow rubber gloves",
+      "voice": "bm_lewis",
+      "color": "9CF29C"
+    },
+    "crump": {
+      "voice": "bf_emma",
+      "color": "FF9AD5",
+      "look": "a short round clay old lady with curly purple hair, cat eye glasses, a green dress, long red nails and a huge black handbag on her arm"
+    }
+  },
+  "shots": [
+    {
+      "who": "milo",
+      "line": "My landlady is coming for tea. And my whole hand is green.",
+      "image": "close-up, {milo} holds up one open hand next to his face and stares at it in panic, that whole hand is bright zombie green, bright morning kitchen",
+      "motion": "he keeps his green hand up and stares at it, only his eyes and eyebrows move",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "Gerald turned pale. That is hard when you are green.",
+      "image": "front view, {gerald} in a small old kitchen with teal cupboards and hanging pans holds both yellow gloves on his cheeks, terrified huge eyes, closed mouth",
+      "motion": "he trembles with fear, his gloves stay on his cheeks",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "gerald",
+      "line": "Mrs. Crump? She must not see your hand!",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans, scared worried eyebrows, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "Why? What happens when she sees it?",
+      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans, confused, one eyebrow raised, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "He did not answer. He just washed plates. Very fast.",
+      "image": "side view, {gerald} washes plates at a sink full of white soap bubbles in a small old kitchen with teal cupboards and hanging pans, a tall stack of clean white plates next to him",
+      "motion": "he scrubs a plate very fast, soap bubbles fly around",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "The bell rang. I had to hide my hand somewhere.",
+      "image": "{milo} stands in a small old kitchen with teal cupboards and hanging pans and looks around in panic, one hand hidden behind his back, a round blue teapot on the table in front of him",
+      "motion": "he looks quickly left and right",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "I chose the teapot. It was not my best idea.",
+      "image": "front view, {milo} in a small old kitchen with teal cupboards and hanging pans stands with one arm stuck inside a big round blue clay teapot up to the wrist, embarrassed face",
+      "motion": "he pulls at the teapot, but his hand is stuck",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "Then she came in. And her handbag came in after her.",
+      "image": "{crump} stands in an open yellow front door and smiles sweetly, a huge black handbag on her arm",
+      "motion": "she stands still and smiles, the big handbag swings a little",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "crump",
+      "line": "Hello, dear! And how is my favourite tenant?",
+      "image": "front view close-up, {crump} in a small old kitchen with teal cupboards and hanging pans, very sweet closed smile, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "Fine, I said. I'm just a man who loves his teapot.",
+      "image": "front view, {milo} sits at a kitchen table with a big nervous closed smile, one arm stuck inside a big round blue clay teapot",
+      "motion": "he nods slowly with a nervous smile, holding the teapot",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Her handbag moved. I decided not to ask.",
+      "image": "close-up of a huge black leather clay handbag standing on a wooden kitchen table between two tea cups, its clasp is closed, something round pushes against it from the inside",
+      "motion": "the handbag wobbles and bulges as if something small is moving inside",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "crump",
+      "line": "Now be a good boy, and pour me some tea.",
+      "image": "front view close-up, {crump} sits at a kitchen table in front of a white tea cup, sweet closed smile, teal cupboards behind her, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "So I poured the tea. With my hand still inside.",
+      "image": "close-up of a big round blue clay teapot tilted above a white tea cup on a wooden table, tea flows from its spout into the cup, the arm of a red hoodie goes into the top of the teapot",
+      "motion": "tea flows calmly from the spout into the cup",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Then a green finger came out of the spout. It waved.",
+      "image": "macro close-up of the spout of a blue clay teapot, one tiny bright green clay finger sticks out of the end of the spout, blurred kitchen background",
+      "motion": "the little green finger wiggles from side to side like a wave",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "Gerald dropped a plate. In forty years, he never dropped one.",
+      "image": "a white plate lies broken in pieces on a tiled kitchen floor, behind it the black shoes and the pink apron of {gerald}, his yellow gloves hang down",
+      "motion": "the broken pieces wobble and come to rest",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "gerald",
+      "line": "It is a very healthy tea, Mrs. Crump.",
+      "image": "front view, {gerald} in a small old kitchen with teal cupboards and hanging pans, very nervous closed smile, his two yellow gloves folded in front of his chest, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "She smiled. She leaned over. And she smelled me.",
+      "image": "side view, {crump} leans over a kitchen table with her nose very close to the cheek of {milo}, he sits frozen with huge scared eyes",
+      "motion": "she slowly leans closer and sniffs, he stays frozen",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "crump",
+      "line": "My, my. He is turning much faster than you did, Gerald.",
+      "image": "front view close-up, {crump} in a small old kitchen with teal cupboards and hanging pans, cold satisfied closed smile, one eyebrow raised, dramatic warm light, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
+      "zoom": "punch",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ],
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "Than you did? Gerald was a normal person once?",
+      "image": "close-up of {milo} in a small old kitchen with teal cupboards and hanging pans, shocked, eyes huge, mouth closed, he looks to the side",
+      "motion": "he slowly turns his eyes to the side, frozen with shock",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "I turned around. And Gerald was crying.",
+      "image": "close-up of {gerald} at a kitchen sink, he looks down at a white plate in his yellow gloves, very sad eyes, one shiny blue clay tear on his cheek, warm evening light",
+      "motion": "he looks down sadly, the tear slowly rolls down his cheek",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}

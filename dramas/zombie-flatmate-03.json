@@ -34,8 +34,8 @@
     {
       "who": "milo",
       "line": "My zombie flatmate has one rule. Last night, I broke it.",
-      "image": "close-up, {milo} stands right in front of an old bright red clay cupboard and slowly reaches for its door with one hand, scared face lit by a warm lamp",
-      "motion": "his hand moves slowly closer to the red door, he swallows nervously",
+      "image": "close-up, {milo} stands right in front of a small old bright red clay cupboard with two closed doors, a rusty chain and a padlock across the two doors, and slowly reaches for the doors with one hand, scared face lit by a warm lamp, dark kitchen",
+      "motion": "his hand touches the chain and moves slowly, he stares at the red doors, the doors stay closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -43,19 +43,21 @@
     {
       "who": "milo",
       "line": "Never open the red cupboard, he said. So I thought of nothing else.",
-      "image": "{milo} lies awake in bed at night with the blanket up to his chin, huge tired eyes staring at the ceiling, blue moonlight, cosy bedroom",
+      "image": "close-up of {milo} lying awake in bed in a dark bedroom at night, the thick blue blanket is pulled up to his chin and covers his arms and body completely, only his head on the white pillow is visible, huge tired eyes look up, soft blue moonlight from a window",
       "motion": "he lies still, only his eyes blink and move",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "At breakfast, it knocked. At lunch, it knocked twice.",
-      "image": "{milo} sits at a small kitchen table with a bowl of cereal and stares sideways at an old bright red clay cupboard with a rusty padlock right next to him, bright morning light",
-      "motion": "he stays frozen with the spoon in his hand, only his eyes move to the red cupboard",
+      "image": "{milo} sits at a small wooden table with a bowl of cereal, his hands are under the table, he stares sideways with worried eyes, behind him against the wall stands one tall narrow bright red clay cupboard with two closed doors, one rusty chain and one padlock hang across the two doors, small old kitchen, bright morning light",
+      "motion": "he sits frozen with the bowl, only his eyes move slowly to the side, his mouth stays closed, the red cupboard stays still and closed",
       "zoom": "in",
       "offscreen": true,
-      "sound": "gavel"
+      "sound": "gavel",
+      "take": 1
     },
     {
       "who": "milo",
@@ -64,12 +66,12 @@
       "motion": "he stands almost still and blinks, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4781,
+        0.5685,
+        0.5333,
+        0.5643,
+        0.5896,
+        0.5673
       ]
     },
     {
@@ -79,19 +81,19 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4458,
+        0.4477,
+        0.5365,
+        0.4315,
+        0.6229,
+        0.4471
       ]
     },
     {
       "who": "milo",
       "line": "He is a terrible liar. His ear fell off.",
       "image": "front view, {gerald} with an embarrassed closed smile in a small old kitchen with teal cupboards and hanging pans, one of his ears is missing, a small green clay ear lies on the wooden counter in front of him",
-      "motion": "he looks down at the ear on the counter and then up again, embarrassed",
+      "motion": "his body stays still, only his eyes look down at the counter and then up again, he blinks, his mouth stays closed, the ear on the counter lies still",
       "zoom": "punch",
       "offscreen": true,
       "sound": "pop"
@@ -99,26 +101,29 @@
     {
       "who": "milo",
       "line": "And now a second finger was green. I needed answers.",
-      "image": "extreme close-up of an open clay hand held up, red sleeve cuff at the wrist, plain blurred kitchen background, the thumb and two fingers are skin coloured, the pinky finger and the ring finger are bright zombie green",
-      "motion": "the hand slowly turns a little, the two green fingers wiggle",
+      "image": "extreme close-up of one open cartoon clay hand held up, palm to the camera, five separate thick fingers spread wide, the whole hand is the same plain beige skin colour, red hoodie sleeve cuff at the wrist, plain blurred kitchen background",
+      "motion": "the hand stays in place, the two green fingers wiggle a little, the other fingers stay still",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "The key was easy to find. It was in the soup.",
-      "image": "close-up of a big pot of orange soup on an old stove, a wooden ladle lifts a big old rusty key out of the soup, bright kitchen",
-      "motion": "the ladle slowly rises, soup drips from the key",
+      "image": "close-up of a big white clay pot full of orange soup on an old stove, a big old rusty key stands upright in the middle of the soup, half of the key sticks out of the soup, steam, nobody is there, bright kitchen",
+      "motion": "the soup bubbles slowly, the rusty key gently rocks in the soup, light steam rises",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "So I waited until midnight. Gerald is a very deep sleeper.",
-      "image": "{gerald} sleeps in a small wooden bed with his eyes closed, a blue sleeping cap on his head, hugging a shiny white plate like a teddy bear, warm night lamp",
+      "image": "{gerald} is fast asleep on his back in a small wooden bed, both eyes fully closed with big green eyelids, a blue sleeping cap on his head, he hugs one shiny white dinner plate against his chest with both yellow gloves, blue blanket over his legs, warm night lamp",
       "motion": "he breathes slowly and peacefully, eyes stay closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
@@ -131,52 +136,57 @@
     {
       "line": "",
       "seconds": 1.2,
-      "image": "extreme close-up at floor level, a black clay shoe steps on a yellow rubber duck on a wooden floor, the duck is squashed flat with big surprised eyes",
-      "motion": "the shoe presses the rubber duck down and it squashes",
+      "image": "extreme close-up at floor level, one black clay shoe and the end of a blue jeans leg press down on top of a yellow rubber duck toy on a wooden floor, the soft duck is squashed flat and wide under the shoe, big surprised eyes, dark hallway at night",
+      "motion": "the black shoe slowly presses the rubber duck down and the duck squashes flat",
       "zoom": "punch",
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "I turned the key. The door opened by itself.",
-      "image": "close-up of the doors of an old bright red clay cupboard, one door is slightly open, a big rusty key is stuck in the lock, warm golden light shines out of the gap",
-      "motion": "the red door slowly swings open a little more, golden light gets brighter",
+      "image": "close-up of the two doors of a small old bright red clay cupboard in a dark kitchen, one door is slightly open, a big rusty key is stuck in the lock, warm golden light shines out of the gap between the doors",
+      "motion": "empty still life, only the golden light glows and flickers through the gap, the big rusty key sways a little in the lock, the doors stay almost still, nothing comes out, the frame stays empty",
       "zoom": "in",
       "offscreen": true,
-      "sound": "gavel"
+      "sound": "gavel",
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "I expected bones. Or monsters. Or more soup.",
       "image": "front view, {milo} holds a wooden soup ladle in front of him like a sword, wearing a metal cooking pot on his head as a helmet, brave but terrified face, warm golden light on his face",
-      "motion": "he trembles and holds the ladle tightly",
+      "motion": "he trembles a little and holds the ladle tightly, his eyes move, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "It was shoes. And the shoes were knocking.",
-      "image": "front view of a wide open old bright red clay cupboard, its shelves are completely full of neat pairs of old colourful clay shoes, warm golden light inside",
-      "motion": "the shoes tap up and down on the shelves by themselves",
+      "image": "front view of a small old bright red clay cupboard with its two doors wide open to the left and right, its shelves are completely full of neat pairs of old colourful clay shoes, warm golden light inside, dark kitchen",
+      "motion": "empty still life of clay shoes, every shoe hops up and down in place on its shelf, the warm light flickers softly, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "Forty pairs. Boots, sneakers, one pair of bunny slippers.",
       "image": "close-up of a wooden shelf with a neat row of clay shoes, brown boots, blue sneakers and in the middle one pair of small pink bunny slippers, warm golden light",
-      "motion": "the shoes gently tap on the shelf",
+      "motion": "empty still life of clay shoes, the shoes and the bunny slippers hop up and down in place on the shelf, the bunny ears wobble, nothing enters the frame",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "One pair for every tenant who lived here before me.",
-      "image": "{milo} holds one old brown shoe in both hands and looks at it, sad and thoughtful, an open red cupboard behind him, warm golden light",
-      "motion": "he slowly turns the shoe and looks at it",
+      "image": "front view close-up, {milo} stands in a dark kitchen and holds one old brown shoe in front of his chest, looks down at it, sad and thoughtful, closed mouth, far behind him in the blurred background a small bright red clay cupboard with open doors glows with warm golden light",
+      "motion": "he holds the shoe still and looks down at it sadly, he blinks slowly, his mouth stays closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "gerald",
@@ -185,12 +195,12 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "punch",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4333,
+        0.5084,
+        0.5312,
+        0.494,
+        0.6271,
+        0.5096
       ],
       "sound": "sting"
     },
@@ -201,30 +211,33 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
+        0.4427,
+        0.4736,
+        0.5396,
+        0.4567,
+        0.6375,
         0.47
       ]
     },
     {
       "who": "milo",
       "line": "Then I saw the last shelf. One empty space, exactly my size.",
-      "image": "close-up of a wooden shelf inside an old red cupboard, neat pairs of old clay shoes on the left and on the right, one clean empty gap in the middle, warm golden light",
-      "motion": "slow camera move toward the empty gap, the shoes stay still",
+      "image": "straight front close-up of one single long wooden shelf inside a bright red clay cupboard, one pair of old blue clay shoes stands at the far left end, one pair of old yellow clay shoes stands at the far right end, the whole wide middle of the shelf is completely empty bare wood, warm golden light",
+      "motion": "empty still life, a completely still cupboard, only the warm light flickers softly on the shelves, nothing moves, nothing enters the frame",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1,
+      "clip_take": 1
     },
     {
       "who": "milo",
       "line": "I looked down. My own shoes were gone.",
-      "image": "extreme close-up at floor level of two bare clay feet with round toes next to each other on a wooden kitchen floor, the ends of blue jeans, one big toe is bright zombie green",
+      "image": "extreme close-up at floor level of two bare chunky cartoon clay feet with short round toes next to each other on a wooden kitchen floor, the ends of blue jeans, both feet are the same plain beige skin colour",
       "motion": "the toes wiggle nervously",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 1
     }
   ]
 }
