@@ -40,8 +40,8 @@
     {
       "who": "milo",
       "line": "This is Gerald, forty years ago. Yes. He was human.",
-      "image": "close-up portrait, {young} stands on a sunny city street and smiles happily at the camera, a guitar on his back",
-      "motion": "he smiles and blinks, his big hair sways in the wind",
+      "image": "close-up portrait, {young} stands on a sunny city street and smiles happily at the camera with closed mouth, the neck of a guitar on his back is visible behind his shoulder, arms hang down outside the picture",
+      "motion": "he smiles with closed mouth and blinks, his big hair sways in the wind",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -50,7 +50,7 @@
       "who": "milo",
       "line": "Now he is green, and he is crying into the dishwater.",
       "image": "close-up of {gerald} at a kitchen sink full of soap bubbles, very sad, one shiny blue clay tear on his cheek, a white plate in his hands",
-      "motion": "he looks down sadly and slowly wipes the plate, the tear rolls down",
+      "motion": "he looks down sadly and slowly wipes the plate, the blue tear rolls down, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -61,12 +61,12 @@
       "motion": "he stands almost still and blinks, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.491,
+        0.52,
+        0.551,
+        0.512,
+        0.613,
+        0.5195
       ]
     },
     {
@@ -76,52 +76,54 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.436,
+        0.491,
+        0.545,
+        0.477,
+        0.645,
+        0.4895
       ]
     },
     {
       "who": "milo",
       "line": "He showed me his old photo. So much hair.",
-      "image": "close-up of two yellow rubber gloves holding a small wooden picture frame, in the frame a photo of {young}, warm kitchen light behind",
-      "motion": "the gloves hold the frame still and tilt it slightly",
+      "image": "close-up of two yellow rubber gloves holding a small wooden picture frame, in the frame a portrait photo of {young}, blurred warm teal kitchen behind",
+      "motion": "the gloves hold the frame still and tilt it slightly, the photo stays the same, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "gerald",
       "line": "The rent was ten dollars. I did not read the lease.",
-      "image": "{young} sits at a wooden desk and happily signs a very long paper scroll that rolls down to the floor, looking away from the paper",
-      "motion": "he signs with a big swing of the pen and smiles",
+      "image": "{young} sits at an old empty wooden desk and happily signs a very long blank paper scroll that rolls down to the floor, smiling with closed mouth, looking away from the paper, only the paper and a pen on the desk, plain cream wall behind",
+      "motion": "he signs slowly with small pen strokes and smiles with closed mouth, the paper lies still",
       "zoom": "in",
       "offscreen": true,
-      "sound": "gavel"
+      "sound": "gavel",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "Okay. That one hurt.",
       "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans with a guilty embarrassed face, looking to the side, closed mouth",
-      "motion": "he slowly looks away, embarrassed",
+      "motion": "he slowly looks away, embarrassed, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "So we stayed up all night. I taught him video games.",
-      "image": "{milo} and {gerald} sit next to each other on an old brown sofa, both hold game controllers and stare forward, colourful light from a TV on their faces",
-      "motion": "they press buttons and lean left and right together",
+      "image": "front view, {milo} on the left and {gerald} on the right sit next to each other on an old brown sofa, both of his hands wear thick yellow rubber gloves, both hold black game controllers in front of them and stare forward with closed mouths, colourful light on their faces, plain dark wall behind",
+      "motion": "they press buttons and lean left and right together, their mouths stay closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "His ear fell off again. He still won.",
-      "image": "{gerald} sits on an old brown sofa and raises both arms in victory, happy, one of his ears is missing, a small green clay ear lies on the cushion beside him",
-      "motion": "he happily shakes his raised arms",
+      "image": "front view, {gerald} sits on an old brown sofa and raises both arms in victory, happy closed smile, one of his ears is missing, a small green clay ear lies on the empty sofa cushion beside him, plain dark wall behind",
+      "motion": "he happily shakes his raised arms, his face stays the same, the small green clay ear lies still on the sofa",
       "zoom": "punch",
       "offscreen": true,
       "sound": "pop"
@@ -129,16 +131,17 @@
     {
       "who": "milo",
       "line": "He taught me to wash a plate. Slowly. With love.",
-      "image": "{milo} and {gerald} stand side by side at a kitchen sink full of soap bubbles, each holding a white plate, happy calm faces, warm light",
-      "motion": "they gently wipe their plates, small soap bubbles float up",
+      "image": "front view, {milo} in a closed red hoodie on the left and {gerald} on the right stand side by side at a kitchen sink full of white soap bubbles, each holding one white plate, both smile happily with closed mouths, teal cupboards and hanging pans behind, warm light",
+      "motion": "they stand still and gently wipe their plates, small soap bubbles float up, their mouths do not move",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "By midnight I had two green hands, and one real friend.",
-      "image": "{milo} sits at a kitchen table and looks at his two raised hands with a small calm smile, both of his hands are bright zombie green, a cup of tea in front of him",
-      "motion": "he slowly turns his green hands and smiles a little",
+      "image": "front view, {milo} sits at a kitchen table and looks at his two raised open hands with a small calm closed smile, both of his hands are bright zombie green clay from the wrist to the fingertips, his face is normal skin colour, a white cup of tea in front of him, teal cupboards behind, night",
+      "motion": "he slowly turns his two green hands and smiles a little, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -149,12 +152,12 @@
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.444,
+        0.485,
+        0.545,
+        0.484,
+        0.646,
+        0.482
       ]
     },
     {
@@ -164,19 +167,19 @@
       "motion": "he stands almost still and blinks, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.427,
+        0.523,
+        0.524,
+        0.538,
+        0.619,
+        0.517
       ]
     },
     {
       "who": "milo",
       "line": "He looked away. Very fast. I thought he was just shy.",
       "image": "{gerald} sits at a kitchen table at night and turns his face away, guilty worried eyes, closed mouth, candle light",
-      "motion": "he slowly turns his head away and looks down",
+      "motion": "he slowly turns his head away and looks down, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -184,48 +187,50 @@
       "who": "milo",
       "line": "Then he went to bed. And left his diary on the table.",
       "image": "close-up of a thick old brown leather book with a small brass lock lying on a wooden kitchen table at night, a burning candle next to it, no people",
-      "motion": "the candle flame flickers, slow camera move toward the book",
+      "motion": "the candle flame flickers, slow camera move toward the book, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "I never read anything. But this one had a lock on it.",
-      "image": "{milo} leans over a kitchen table at night, his face very close to a thick old brown leather book, curious eyes, candle light",
-      "motion": "he leans closer to the book, his eyes get bigger",
+      "image": "{milo} leans over a kitchen table at night, his face very close to a closed thick old brown leather book with a small brass lock, both of his hands are bright zombie green clay and lie on the table, his face is normal skin colour, curious eyes, closed mouth, candle light",
+      "motion": "he leans a little closer to the book, his eyes get bigger, his hands and the lock stay still, his mouth stays closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "Day one. The new one is called Milo. He is nice.",
-      "image": "top view of an open old book on a wooden table, wavy scribbled lines and a simple childlike pencil drawing of a smiling boy with messy hair and a red hoodie, candle light",
-      "motion": "the candle light flickers on the pages",
+      "image": "top view of an open old book on a wooden table, on the left page only a few wavy pencil squiggle lines, on the right page a simple childlike pencil drawing of a smiling boy with messy brown hair, big round eyes and a red hoodie, candle light",
+      "motion": "only the candle light flickers softly on the pages, the book and the drawing lie completely still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Day five. We played games. I will miss him.",
-      "image": "close-up of {milo} holding an open old brown book in front of his chest at night, his smile fades, candle light on his face",
-      "motion": "his smile slowly disappears, only his eyes move over the page",
+      "image": "close-up of {milo} at night holding an open old brown book in front of his chest, both of his hands are bright zombie green clay, his face is normal skin colour, his smile fades, closed mouth, candle light on his face, dark kitchen",
+      "motion": "his smile slowly disappears, only his eyes move over the page, his mouth stays closed, the book stays still",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "gerald",
       "line": "When the new one turns, I go free.",
-      "image": "extreme close-up of {milo}, shocked, huge eyes, closed mouth, candle light on his face, dark kitchen behind him",
-      "motion": "he freezes, his eyes slowly get bigger",
+      "image": "extreme close-up of {milo}, frozen with shock, huge round eyes, raised eyebrows, small tightly closed straight mouth, lips pressed together, candle light on his face, dark kitchen behind him",
+      "motion": "he is frozen with shock, his mouth keeps the same small open round shape and does not move, only his eyes slowly get bigger",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "And then I heard Gerald behind me.",
       "image": "{gerald} stands still in a kitchen doorway at night, holding a small candle low in front of his chest, very serious sad face, long shadow on the wall behind him",
-      "motion": "he stands completely still and looks forward, only the candle flame moves",
+      "motion": "he stands completely still and looks forward with closed mouth, only the candle flame moves",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"

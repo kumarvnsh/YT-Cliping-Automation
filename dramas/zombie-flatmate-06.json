@@ -1,0 +1,249 @@
+{
+  "id": "zombie-flatmate-06",
+  "series": "MY ZOMBIE FLATMATE",
+  "hook": "My Zombie Flatmate, Part 6",
+  "title": "I found out why my flatmate is so nice. 🧟 Part 6",
+  "description": "One flat, one line of tape, one very sad zombie. 💔 What is in her handbag? Part 7 is next. 👇",
+  "tags": [
+    "claymation",
+    "zombie",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "milo": {
+      "look": "a skinny clay student with messy brown hair, big round white eyes, thick eyebrows and a red hoodie",
+      "voice": "am_puck",
+      "color": "FFD36B"
+    },
+    "gerald": {
+      "look": "a friendly green clay zombie with spiky black hair, big round bulging eyes, a pink apron and yellow rubber gloves",
+      "voice": "bm_lewis",
+      "color": "9CF29C"
+    },
+    "crump": {
+      "voice": "bf_emma",
+      "color": "FF9AD5",
+      "look": "a short round clay old lady with curly purple hair, cat eye glasses, a green dress, long red nails and a huge black handbag on her arm"
+    },
+    "young": {
+      "look": "a cheerful young human clay man with light skin, a giant round cloud of black hair, big round eyes and a yellow striped sweater",
+      "voice": "bm_lewis",
+      "color": "9CF29C"
+    }
+  },
+  "shots": [
+    {
+      "who": "milo",
+      "line": "My best friend was waiting for me to become a zombie.",
+      "image": "close-up of {milo} at night holding an old brown leather book tightly against his chest, hurt angry eyes, closed mouth, candle light, both of his hands are bright zombie green",
+      "motion": "he breathes slowly and frowns",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "When I turn, you go free? That is your plan?",
+      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans at night, hurt angry eyebrows, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "gerald",
+      "line": "I can explain. Please. Sit down. I made soup.",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans at night, guilty worried eyes, small closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "I did not want soup. I wanted a new flatmate.",
+      "image": "{milo} stands in a small old kitchen with teal cupboards and hanging pans at night with crossed arms and turns his face away, angry, closed mouth, a bowl of soup on the table in front of him, both of his hands are bright zombie green",
+      "motion": "he slowly turns his head further away",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "So I took a roll of tape, and I split the flat.",
+      "image": "top view of a wooden floor with one long straight line of bright yellow tape across it, a roll of yellow tape lying at the end, no people",
+      "motion": "slow camera move along the yellow tape line",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "My side had the bed, the sofa and the TV.",
+      "image": "{milo} sits on an old brown sofa with a proud stubborn face, closed mouth, a lamp and a TV beside him, a yellow tape line on the floor, both of his hands are bright zombie green",
+      "motion": "he sits still and lifts his chin",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "His side had the sink. He was fine with that.",
+      "image": "{gerald} stands at a kitchen sink and washes a white plate, small sad smile, a yellow tape line on the floor behind him",
+      "motion": "he slowly wipes the plate and looks down",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Day two. I washed my own dishes. I mean, I did not.",
+      "image": "{milo} stands next to a kitchen sink with a huge wobbly tower of dirty plates, looking up at it, worried, closed mouth, both of his hands are bright zombie green",
+      "motion": "the tower of plates wobbles slightly, he slowly looks up",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "The plates were now taller than me. One of them moved.",
+      "image": "close-up of a huge leaning tower of dirty plates and bowls in a small old kitchen, two tiny round cartoon eyes look out from between the plates",
+      "motion": "the tiny eyes blink, the tower wobbles slightly",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "Gerald stood at the line. His gloves were shaking.",
+      "image": "{gerald} stands right behind a yellow tape line on the kitchen floor, his two yellow gloves pressed together in front of his chest, looking longingly forward",
+      "motion": "his gloved hands tremble, his eyes stay wide",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "gerald",
+      "line": "May I wash one? Just one small spoon?",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans, big begging eyes, small closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "No, I said. And his ear fell off. From sadness.",
+      "image": "close-up of a small green clay ear lying on a wooden floor exactly on a line of yellow tape, no people",
+      "motion": "the small ear rocks gently and comes to rest",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "That night I could not sleep. I heard him cry.",
+      "image": "{milo} lies in bed at night under a blue blanket, eyes wide open, looking at the ceiling, closed mouth, blue moonlight",
+      "motion": "he lies still and blinks slowly",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Then a cup came over the line. It was tea.",
+      "image": "close-up of a steaming white tea cup on a wooden floor next to a line of yellow tape, one yellow rubber glove gently lets go of the saucer, night, warm light",
+      "motion": "the steam rises slowly, the glove stays still",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "gerald",
+      "line": "I was going to let it happen. Forty years is so long.",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans at night, very sad honest eyes, small closed mouth, candle light, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "gerald",
+      "line": "Then you made me tea. Nobody ever made me tea.",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans at night, shiny touched eyes, tiny closed smile, one blue clay tear on his cheek, candle light, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "I looked at the tape. I looked at him. I hate tape.",
+      "image": "close-up of a bright zombie green hand pulling a strip of yellow tape off a wooden floor",
+      "motion": "the green hand slowly pulls the tape up",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "We washed plates until morning. It took nine hours.",
+      "image": "{milo} and {gerald} stand side by side at a kitchen sink full of soap bubbles, each holding a white plate, happy tired faces, orange morning light",
+      "motion": "they gently wipe their plates, small soap bubbles float up",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "gerald",
+      "line": "There is one way out. The keys. In her handbag.",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans, serious secret look, eyes looking forward, small closed mouth, orange morning light, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "The handbag? The one that moves by itself?",
+      "image": "close-up of a huge black leather handbag with a gold clasp standing alone on a wooden table in a dark room, slightly open, two tiny glowing yellow eyes inside",
+      "motion": "the two tiny eyes blink inside the bag",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}
