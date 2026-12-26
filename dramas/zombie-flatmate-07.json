@@ -1,0 +1,243 @@
+{
+  "id": "zombie-flatmate-07",
+  "series": "MY ZOMBIE FLATMATE",
+  "hook": "My Zombie Flatmate, Part 7",
+  "title": "I pretended to be a zombie at dinner. 🧟 Part 7",
+  "description": "Forty tiny keys, and one of them knows my name. 🔑 Can we steal them? Part 8 is next. 👇",
+  "tags": [
+    "claymation",
+    "zombie",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "milo": {
+      "look": "a skinny clay student with messy brown hair, big round white eyes, thick eyebrows and a red hoodie",
+      "voice": "am_puck",
+      "color": "FFD36B"
+    },
+    "gerald": {
+      "look": "a friendly green clay zombie with spiky black hair, big round bulging eyes, a pink apron and yellow rubber gloves",
+      "voice": "bm_lewis",
+      "color": "9CF29C"
+    },
+    "crump": {
+      "voice": "bf_emma",
+      "color": "FF9AD5",
+      "look": "a short round clay old lady with curly purple hair, cat eye glasses, a green dress, long red nails and a huge black handbag on her arm"
+    },
+    "fake": {
+      "look": "a young clay man with a bright green painted face, green ears, green hands, big round eyes, messy brown hair and a red hoodie",
+      "voice": "am_puck",
+      "color": "FFD36B"
+    }
+  },
+  "shots": [
+    {
+      "who": "milo",
+      "line": "Tonight I must act like a zombie. Or I become one.",
+      "image": "close-up of {fake} looking straight at the camera with a scared face, closed mouth, small old kitchen behind him",
+      "motion": "he blinks nervously, his eyes look left and right",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "The plan. Mrs. Crump comes for dinner. We steal her keys.",
+      "image": "close-up of a simple childlike pencil drawing on paper, a round lady with a big handbag and an arrow pointing at a key, lying on a wooden table, no text",
+      "motion": "slow camera move over the drawing",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Gerald painted my face green. With pea soup.",
+      "image": "{gerald} holds a small paint brush and a bowl of green soup, next to him sits {fake} with closed mouth, in a small old kitchen with teal cupboards and hanging pans",
+      "motion": "he gently moves the brush, both stay in place",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "gerald",
+      "line": "Now walk slowly. And think of nothing.",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans, serious teacher look, small closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "Think of nothing? I trained for this my whole life.",
+      "image": "close-up of {fake} with a proud silly face, half closed eyes, closed mouth, small old kitchen behind him",
+      "motion": "he slowly tilts his head to the side",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Seven o'clock. The bell. The purple hair.",
+      "image": "{crump} stands in an open yellow front door at night, smiling, a huge black leather handbag in her hand",
+      "motion": "she stands still, smiles and blinks",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "crump",
+      "line": "Oh, look at you! All green, and so early!",
+      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans, delighted wide smile, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "fake",
+      "line": "Dishes. Must wash all the dishes.",
+      "image": "front view close-up of {fake} in a small old kitchen with teal cupboards and hanging pans, empty sleepy look, half closed eyes, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "She clapped. She believed me. I was almost insulted.",
+      "image": "close-up of {fake} with one raised eyebrow, slightly offended face, closed mouth, warm candle light",
+      "motion": "he slowly raises one eyebrow and looks to the side",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Gerald served the soup. And washed each plate before we finished.",
+      "image": "{gerald} stands at a kitchen sink and washes a white plate, looking nervously over his shoulder, warm candle light",
+      "motion": "he quickly wipes the plate, his eyes look to the side",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "The handbag had its own chair. And its own spoon.",
+      "image": "a huge black leather handbag with a gold clasp stands on a wooden chair at a small dining table with candles in a cosy old kitchen with teal cupboards, a silver spoon and a bowl of soup in front of it, no people",
+      "motion": "the candle flames flicker, the handbag moves very slightly",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "Then Gerald dropped his ear in her soup. On purpose.",
+      "image": "close-up of a white bowl of orange soup on a wooden table, a small green clay ear floats in the soup",
+      "motion": "the ear floats slowly, small ripples in the soup",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "crump",
+      "line": "Gerald! Not again! Where is my napkin?",
+      "image": "front view close-up of {crump} at a small dining table with candles in a cosy old kitchen with teal cupboards, angry frown, closed mouth, face large and clearly visible",
+      "motion": "she sits almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "That was my moment. I opened the bag. Just a little.",
+      "image": "close-up of two bright green clay hands with red sleeves carefully holding a huge black leather handbag with a gold clasp, dark kitchen",
+      "motion": "the green hands stay on the bag, the clasp shines",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Inside, forty tiny keys. And they were whispering.",
+      "image": "view into an open black handbag full of many tiny golden keys, each key has two tiny round cartoon eyes, soft golden glow",
+      "motion": "the tiny eyes blink, the golden glow pulses softly",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "Help us. Take us home. Please hurry.",
+      "image": "extreme close-up of three tiny golden keys with big sad cartoon eyes, dark background, soft golden glow",
+      "motion": "the keys tremble slightly and blink",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "And one key was brand new. It had my face.",
+      "image": "extreme close-up of one shiny new golden key, the round top of the key is a tiny golden face of a boy with messy hair, dark background",
+      "motion": "the key slowly turns and shines",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "Then something wet fell on the table. My green face.",
+      "image": "close-up of {milo} with only half of his face painted green, green soup drops run down his cheek, scared eyes, closed mouth, candle light",
+      "motion": "the green drops slowly run down, his eyes get bigger",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "crump",
+      "line": "Milo, dear. Why are you dripping?",
+      "image": "front view close-up of {crump} at a small dining table with candles in a cosy old kitchen with teal cupboards, suspicious narrow eyes, small closed smile, dark room behind her, face large and clearly visible",
+      "motion": "she sits almost still and blinks slowly, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "milo",
+      "line": "And behind me, the handbag closed. With my hand inside.",
+      "image": "close-up of a bright green clay hand with a red sleeve stuck inside a closed black leather handbag with a gold clasp, dark kitchen",
+      "motion": "the green hand pulls slightly, the bag shakes a little",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}
