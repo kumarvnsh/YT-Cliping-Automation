@@ -28,10 +28,10 @@
     "crump": {
       "voice": "bf_emma",
       "color": "FF9AD5",
-      "look": "a short round clay old lady with curly purple hair, cat eye glasses, a green dress, long red nails and a huge black handbag on her arm"
+      "look": "a short round clay old lady with curly purple hair, cat eye glasses, a green dress, long red nails and a huge plain black leather handbag with a gold clasp on her arm"
     },
     "fake": {
-      "look": "a young clay man with a bright green painted face, green ears, green hands, big round eyes, messy brown hair and a red hoodie",
+      "look": "a skinny young clay student boy with messy brown hair, thick brown eyebrows, big round white eyes and a red hoodie, his whole face, ears and neck are painted bright green like face paint",
       "voice": "am_puck",
       "color": "FFD36B"
     }
@@ -40,8 +40,8 @@
     {
       "who": "milo",
       "line": "Tonight I must act like a zombie. Or I become one.",
-      "image": "close-up of {fake} looking straight at the camera with a scared face, closed mouth, small old kitchen behind him",
-      "motion": "he blinks nervously, his eyes look left and right",
+      "image": "front view close-up of {fake} looking straight at the camera with a scared face, closed mouth, arms hang down outside the picture, in a small old kitchen with teal cupboards and hanging pans at night",
+      "motion": "he blinks nervously, his eyes look left and right, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -49,47 +49,48 @@
     {
       "who": "milo",
       "line": "The plan. Mrs. Crump comes for dinner. We steal her keys.",
-      "image": "close-up of a simple childlike pencil drawing on paper, a round lady with a big handbag and an arrow pointing at a key, lying on a wooden table, no text",
-      "motion": "slow camera move over the drawing",
+      "image": "a flat childish wax crayon drawing on a sheet of white paper lying on a wooden table, drawn with thick crayon lines by a small child: a round old lady with purple curly hair holding a black handbag, beside her a yellow key, a red crayon arrow pointing at the key, flat two dimensional drawing on paper, nothing written",
+      "motion": "slow camera move over the drawing, the paper lies still, nothing enters the frame",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "Gerald painted my face green. With pea soup.",
-      "image": "{gerald} holds a small paint brush and a bowl of green soup, next to him sits {fake} with closed mouth, in a small old kitchen with teal cupboards and hanging pans",
-      "motion": "he gently moves the brush, both stay in place",
+      "image": "front view, two different people side by side in a small old kitchen with teal cupboards and hanging pans: on the left {gerald} holding a small paint brush and a white bowl of green soup, on the right sits {fake} with closed mouth, no apron, arms hang down outside the picture",
+      "motion": "the zombie on the left gently moves the small brush, both stay in place, their mouths stay closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "gerald",
       "line": "Now walk slowly. And think of nothing.",
-      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans, serious teacher look, small closed mouth, face large and clearly visible",
+      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans, serious teacher look, small closed mouth, arms hang down outside the picture, face large and clearly visible",
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4301,
+        0.4083,
+        0.5389,
+        0.3885,
+        0.6494,
+        0.4083
       ]
     },
     {
       "who": "milo",
       "line": "Think of nothing? I trained for this my whole life.",
-      "image": "close-up of {fake} with a proud silly face, half closed eyes, closed mouth, small old kitchen behind him",
-      "motion": "he slowly tilts his head to the side",
+      "image": "front view close-up of {fake} with a proud silly face, half closed eyes, closed smiling mouth, arms hang down outside the picture, in a small old kitchen with teal cupboards and hanging pans",
+      "motion": "he slowly tilts his head to the side, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Seven o'clock. The bell. The purple hair.",
-      "image": "{crump} stands in an open yellow front door at night, smiling, a huge black leather handbag in her hand",
-      "motion": "she stands still, smiles and blinks",
+      "image": "front view, a short round clay old lady with curly purple hair, cat eye glasses and a green dress stands in an open yellow front door at night, closed mouth smile, she holds a huge plain black leather clay handbag with a gold clasp and two handles in front of her with both hands, dark blue night behind her",
+      "motion": "she stands still, smiles and blinks, the handbag stays still, her mouth stays closed",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"
@@ -97,54 +98,55 @@
     {
       "who": "crump",
       "line": "Oh, look at you! All green, and so early!",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans, delighted wide smile, closed mouth, face large and clearly visible",
+      "image": "front view close-up portrait, head and shoulders, a round clay old lady with curly purple hair in tight rolls, black pointed cat eye glasses, purple eyebrows, rosy cheeks, a green dress with a round green collar, green buttons and short green sleeves, in a small old kitchen with teal cupboards and hanging pans, delighted happy eyes, lips pressed together in a small closed smile, arms hang down outside the picture, face large and clearly visible",
       "motion": "she stands almost still and blinks, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.4603,
+        0.4672,
+        0.5456,
+        0.4817,
+        0.6259,
+        0.4653
+      ],
+      "take": 2
     },
     {
       "who": "fake",
       "line": "Dishes. Must wash all the dishes.",
-      "image": "front view close-up of {fake} in a small old kitchen with teal cupboards and hanging pans, empty sleepy look, half closed eyes, closed mouth, face large and clearly visible",
+      "image": "front view close-up of {fake} in a small old kitchen with teal cupboards and hanging pans, empty sleepy look, half closed eyes, small closed mouth, arms hang down outside the picture, face large and clearly visible",
       "motion": "he stands almost still and blinks, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4962,
+        0.5323,
+        0.554,
+        0.5261,
+        0.6092,
+        0.5323
       ]
     },
     {
       "who": "milo",
       "line": "She clapped. She believed me. I was almost insulted.",
-      "image": "close-up of {fake} with one raised eyebrow, slightly offended face, closed mouth, warm candle light",
-      "motion": "he slowly raises one eyebrow and looks to the side",
+      "image": "front view close-up of {fake} with one raised eyebrow, slightly offended face, closed mouth, arms hang down outside the picture, in a small old kitchen with teal cupboards and hanging pans, warm candle light",
+      "motion": "he slowly raises one eyebrow and looks to the side, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Gerald served the soup. And washed each plate before we finished.",
-      "image": "{gerald} stands at a kitchen sink and washes a white plate, looking nervously over his shoulder, warm candle light",
-      "motion": "he quickly wipes the plate, his eyes look to the side",
+      "image": "front view, {gerald} stands behind a kitchen sink and washes one white plate with both yellow gloves, he looks nervously to the side, small closed mouth, teal cupboards and hanging pans behind, warm candle light",
+      "motion": "he quickly wipes the plate, his eyes look to the side, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "The handbag had its own chair. And its own spoon.",
-      "image": "a huge black leather handbag with a gold clasp stands on a wooden chair at a small dining table with candles in a cosy old kitchen with teal cupboards, a silver spoon and a bowl of soup in front of it, no people",
-      "motion": "the candle flames flicker, the handbag moves very slightly",
+      "image": "a huge plain black leather clay handbag with a gold clasp and two handles stands on a wooden chair at a small dining table with two candles in a cosy old kitchen with teal cupboards, in front of the bag on the table a white bowl of orange soup and one silver spoon, empty room, nothing else",
+      "motion": "the candle flames flicker, the handbag stands still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -152,57 +154,60 @@
     {
       "who": "milo",
       "line": "Then Gerald dropped his ear in her soup. On purpose.",
-      "image": "close-up of a white bowl of orange soup on a wooden table, a small green clay ear floats in the soup",
-      "motion": "the ear floats slowly, small ripples in the soup",
+      "image": "close-up of a white bowl filled with smooth plain orange soup on a wooden table, a single small detached ear shape sculpted from light green clay with curved outer rim and ear lobe floats in the middle, the rest of the soup is completely plain and empty, only one ear, no face, no body",
+      "motion": "the green clay ear floats slowly, small ripples in the soup, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1
     },
     {
       "who": "crump",
       "line": "Gerald! Not again! Where is my napkin?",
-      "image": "front view close-up of {crump} at a small dining table with candles in a cosy old kitchen with teal cupboards, angry frown, closed mouth, face large and clearly visible",
+      "image": "front view close-up portrait, head and shoulders, a round clay old lady with curly purple hair in tight rolls, black pointed cat eye glasses, purple eyebrows, rosy cheeks, a green dress with a round green collar, green buttons and short green sleeves, in a cosy old kitchen with teal cupboards, candle light, angry frown, small closed mouth, arms hang down outside the picture, face large and clearly visible",
       "motion": "she sits almost still and blinks, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.4695,
+        0.4686,
+        0.5456,
+        0.4522,
+        0.6201,
+        0.4643
+      ],
+      "take": 2
     },
     {
       "who": "milo",
       "line": "That was my moment. I opened the bag. Just a little.",
-      "image": "close-up of two bright green clay hands with red sleeves carefully holding a huge black leather handbag with a gold clasp, dark kitchen",
-      "motion": "the green hands stay on the bag, the clasp shines",
+      "image": "close-up of two bright zombie green clay cartoon hands with red hoodie sleeves resting on a huge plain black leather clay handbag with a gold clasp and two handles, the closed bag stands on a wooden table, dark empty kitchen",
+      "motion": "the green clay hands stay still on the bag, the gold clasp shines, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Inside, forty tiny keys. And they were whispering.",
-      "image": "view into an open black handbag full of many tiny golden keys, each key has two tiny round cartoon eyes, soft golden glow",
-      "motion": "the tiny eyes blink, the golden glow pulses softly",
+      "image": "view from directly above into an open plain black leather handbag, the inside is full of many tiny golden clay keys, each key has two tiny round white cartoon eyes on its round top, cute, soft golden glow, dark plain background around the bag, nothing else",
+      "motion": "the tiny eyes blink, the golden glow pulses softly, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "Help us. Take us home. Please hurry.",
-      "image": "extreme close-up of three tiny golden keys with big sad cartoon eyes, dark background, soft golden glow",
-      "motion": "the keys tremble slightly and blink",
+      "image": "extreme close-up of three small golden clay keys standing side by side, each key has two big cute sad round white cartoon eyes on its round top, dark background, soft golden glow",
+      "motion": "the three keys tremble slightly and blink, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "And one key was brand new. It had my face.",
-      "image": "extreme close-up of one shiny new golden key, the round top of the key is a tiny golden face of a boy with messy hair, dark background",
-      "motion": "the key slowly turns and shines",
+      "image": "extreme close-up of one shiny new golden clay key standing upright, the round top of the key is a cute tiny golden cartoon boy face with messy hair and big round white cartoon eyes, plain dark background",
+      "motion": "the key shines and slowly blinks, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"
@@ -210,34 +215,37 @@
     {
       "who": "milo",
       "line": "Then something wet fell on the table. My green face.",
-      "image": "close-up of {milo} with only half of his face painted green, green soup drops run down his cheek, scared eyes, closed mouth, candle light",
-      "motion": "the green drops slowly run down, his eyes get bigger",
+      "image": "front view close-up of {milo}, his face is split down the middle, the left half of his face is bright green paint, the right half of his face is normal peach skin, green paint drops run down his chin, scared wide eyes, closed mouth, head and shoulders only, no hands, in a cosy old kitchen with teal cupboards, candle light",
+      "motion": "the green drops slowly run down, his eyes get bigger, his mouth stays closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "crump",
       "line": "Milo, dear. Why are you dripping?",
-      "image": "front view close-up of {crump} at a small dining table with candles in a cosy old kitchen with teal cupboards, suspicious narrow eyes, small closed smile, dark room behind her, face large and clearly visible",
+      "image": "front view close-up portrait, head and shoulders, a round clay old lady with curly purple hair in tight rolls, black pointed cat eye glasses, purple eyebrows, rosy cheeks, a green dress with a round green collar, green buttons and short green sleeves, in a cosy old kitchen with teal cupboards, candle light, suspicious narrow half closed eyes, small closed smile, dark room behind her, arms hang down outside the picture, face large and clearly visible",
       "motion": "she sits almost still and blinks slowly, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.4519,
+        0.4382,
+        0.5356,
+        0.4508,
+        0.6176,
+        0.4334
+      ],
+      "take": 2
     },
     {
       "who": "milo",
       "line": "And behind me, the handbag closed. With my hand inside.",
-      "image": "close-up of a bright green clay hand with a red sleeve stuck inside a closed black leather handbag with a gold clasp, dark kitchen",
-      "motion": "the green hand pulls slightly, the bag shakes a little",
+      "image": "close-up of a big plain black leather clay handbag with a gold clasp standing on a wooden table, a red sleeve with a thin bright green clay wrist sticks straight up out of the top of the handbag, the hand is deep inside the bag and not visible, like an arm in a cookie jar, dark empty kitchen",
+      "motion": "the green arm pulls slightly, the bag shakes a little, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 2
     }
   ]
 }
