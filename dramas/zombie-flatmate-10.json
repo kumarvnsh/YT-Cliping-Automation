@@ -1,0 +1,178 @@
+{
+  "id": "zombie-flatmate-10",
+  "series": "MY ZOMBIE FLATMATE",
+  "hook": "My Zombie Flatmate, Part 10",
+  "title": "I read page nine. She is in big trouble. 🧟 Part 10",
+  "description": "Forty years of dishes. Who pays for that? 💸 Part 11 is next. 👇",
+  "tags": [
+    "claymation",
+    "zombie",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "milo": {
+      "look": "a skinny clay student with messy brown hair, big round white eyes, thick eyebrows and a red hoodie",
+      "voice": "am_puck",
+      "color": "FFD36B"
+    },
+    "gerald": {
+      "look": "a friendly green clay zombie with spiky black hair, big round bulging eyes, a pink apron and yellow rubber gloves",
+      "voice": "bm_lewis",
+      "color": "9CF29C"
+    },
+    "crump": {
+      "voice": "bf_emma",
+      "color": "FF9AD5",
+      "look": "a short round clay old lady with curly purple hair, bright pink cat eye glasses, a green dress, long red nails and a huge plain black leather handbag with a gold clasp on her arm"
+    }
+  },
+  "shots": [
+    {
+      "who": "milo",
+      "line": "Page nine! She owes him money!",
+      "image": "close-up of {milo} with huge excited eyes, closed mouth, his two green hands hold a long open roll of old yellow paper with wavy scribbled lines, a small old kitchen with teal cupboards and hanging pans at night",
+      "motion": "he shakes the paper roll with both hands, the paper flutters",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "Listen. A flatmate who works must be paid.",
+      "image": "extreme close-up of an old yellow paper page with wavy scribbled lines, a bright green clay finger points at one line, candle light, no readable letters",
+      "motion": "the green finger slowly moves along the wavy line",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Every day. In cash. Or the lease is broken.",
+      "image": "close-up of a small pile of golden coins on a long open roll of old yellow paper with wavy scribbled lines, candle light, no people",
+      "motion": "the coins shine, the candle light flickers",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "gerald",
+      "line": "But I only washed the dishes.",
+      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round confused cartoon eyes look out of the gap",
+      "motion": "the eyes blink slowly inside the gap",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Gerald. That is work.",
+      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans at night, serious kind face, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "gerald",
+      "line": "Oh. I thought it was a hobby.",
+      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round shiny touched cartoon eyes look out of the gap",
+      "motion": "the eyes blink slowly inside the gap",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Forty years of plates. I did the maths.",
+      "image": "{milo} sits at a kitchen table at night behind a big pile of crumpled paper balls, a pencil in his green hand, very focused, closed mouth",
+      "motion": "he scribbles with the pencil",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "I failed maths. My hand did not.",
+      "image": "top view of a bright green clay hand with a red sleeve writing quickly on white paper with a pencil, wavy scribbled lines, no readable letters",
+      "motion": "the green hand quickly draws wavy lines",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "milo",
+      "line": "Three plates a day. Five dollars a plate.",
+      "image": "close-up of three clean white plates standing in a wooden dish rack, a small golden coin on the edge of each plate, warm candle light, no people",
+      "motion": "slow camera move along the three plates",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "Two hundred and nineteen thousand dollars.",
+      "image": "extreme close-up of {milo} at night, mouth closed, eyes extremely wide in shock, his hair stands up",
+      "motion": "he freezes, his eyes slowly get bigger",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "gerald",
+      "line": "That is a lot of sponges.",
+      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two huge round shocked cartoon eyes look out of the gap",
+      "motion": "the eyes blink slowly inside the gap",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "The keys whispered. The shoes knocked. They all heard it.",
+      "image": "a long row of many different old shoes in front of a bright red cupboard with a chain in a dark hallway, the shoes jump a little",
+      "motion": "the shoes hop up and down",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "milo",
+      "line": "But she will want proof. Real proof.",
+      "image": "close-up of {milo} at night, thinking hard, worried eyebrows, closed mouth, candle light",
+      "motion": "he slowly looks down and frowns",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "gerald",
+      "line": "Proof? Milo. Look under a plate.",
+      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round smiling cartoon eyes look out of the gap, one eye half closed",
+      "motion": "one eye winks inside the gap",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "milo",
+      "line": "I turned one over. And I got goosebumps.",
+      "image": "close-up of two bright green clay hands with red sleeves holding a white plate upside down, small wavy scribbles on the bottom of the plate, candle light",
+      "motion": "the hands slowly tilt the plate toward the light",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "milo",
+      "line": "Then the front door opened. She was early.",
+      "image": "{crump} stands in an open yellow front door at night as a dark shape against the light, a huge black handbag in her hand",
+      "motion": "she stands completely still, long shadow in front of her",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}
