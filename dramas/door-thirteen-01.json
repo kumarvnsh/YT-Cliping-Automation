@@ -1,0 +1,191 @@
+{
+  "id": "door-thirteen-01",
+  "series": "NEVER OPEN DOOR 13",
+  "hook": "Never Open Door 13, Part 1",
+  "title": "Room 13 is empty. So who is calling me? 🚪 Part 1",
+  "description": "My first night at this hotel. One rule. 🗝️ What is behind me? Part 2 is next. 👇",
+  "tags": [
+    "claymation",
+    "mystery",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "nina": {
+      "look": "a young clay woman with a short black bob haircut, big round white eyes, a purple hotel uniform with golden buttons and a green ring",
+      "voice": "af_bella",
+      "color": "FFD36B"
+    },
+    "moth": {
+      "look": "a very tall thin grey clay man with two feathery moth antennae on his head, big round yellow eyes and a long grey suit",
+      "voice": "bm_george",
+      "color": "9AD8FF"
+    },
+    "guest": {
+      "look": "a dark shape behind a door",
+      "voice": "af_bella",
+      "color": "FF9AD5"
+    }
+  },
+  "shots": [
+    {
+      "who": "nina",
+      "line": "Room thirteen is calling me. Room thirteen is empty.",
+      "image": "close-up of an old red telephone on a wooden hotel desk, the receiver jumps up, behind it {nina} looks at it with a scared face, closed mouth, an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "the red phone shakes and jumps on the desk, she leans back",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "First night at Hotel Moonlight. There is only one rule.",
+      "image": "an old tall crooked hotel building at night, one single window glows yellow, big full moon behind it, no text, no people",
+      "motion": "the yellow window flickers, thin clouds move past the moon",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "moth",
+      "line": "Never open door thirteen. And never touch my lamps.",
+      "image": "front view close-up of {moth} in an old hotel lobby at night with warm lamps and a dark red carpet, very serious face, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "My boss is Mister Moth. He is hugging a lamp.",
+      "image": "{moth} lovingly hugs a tall glowing floor lamp in an old hotel lobby at night with warm lamps and a dark red carpet, eyes closed, happy, closed mouth",
+      "motion": "he slowly rocks from side to side with the lamp",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "So I picked up the phone.",
+      "image": "close-up of {nina} holding an old red telephone receiver to her ear, nervous eyes, closed mouth, an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "she slowly presses the receiver to her ear and blinks",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "guest",
+      "line": "Three cheese sandwiches, please. And hurry, Nina.",
+      "image": "extreme close-up of an old red telephone receiver lying on a wooden desk, warm lamp light, no people",
+      "motion": "the receiver trembles slightly",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "How do you know my name?",
+      "image": "front view close-up of {nina} in an old hotel lobby at night with warm lamps and a dark red carpet, confused worried face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "guest",
+      "line": "You ask me that every night.",
+      "image": "extreme close-up of an old red telephone on a wooden desk, the lamp next to it goes dark, no people",
+      "motion": "the lamp light flickers and gets darker",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "Every night? I started two hours ago!",
+      "image": "extreme close-up of {nina}, shocked huge eyes, closed mouth, dark hotel lobby behind her",
+      "motion": "she freezes, her eyes slowly get bigger",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Still, I made the sandwiches. I respect cheese.",
+      "image": "{nina} walks through a long dark hotel corridor with red carpet and small wall lamps and carries a silver tray with three cheese sandwiches, careful face, closed mouth",
+      "motion": "she walks slowly forward, the tray wobbles",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Eleven. Twelve. And then, this one.",
+      "image": "an old dark green wooden door at the end of a long dark hotel corridor with red carpet and small wall lamps, a golden number 13 on the door, light shines out from under the door, no people",
+      "motion": "slow camera move toward the door, the light under the door flickers",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "nina",
+      "line": "It opened. Just a little.",
+      "image": "close-up of an old dark green wooden door that is open a tiny gap, warm yellow light shines out of the gap, a silver tray with sandwiches on the red carpet in front of it, no people",
+      "motion": "the door slowly opens a little more",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "A hand took the plate. With my ring on it!",
+      "image": "close-up of a clay hand with a purple sleeve and a big green ring reaching out of a dark door gap and holding a silver tray with sandwiches",
+      "motion": "the clay hand slowly pulls the tray into the gap",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "Then a note came out. In my handwriting.",
+      "image": "close-up of a small folded white paper note on a dark red carpet in front of an old green door, wavy scribbled lines on it, no readable letters",
+      "motion": "the small note slides forward over the carpet",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "It says, do not turn around.",
+      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, looking down, very scared face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "And right behind me, something burped.",
+      "image": "{nina} stands frozen in front in a long dark hotel corridor with red carpet and small wall lamps, scared huge eyes, closed mouth, far behind her in the dark a huge old brown leather suitcase with two round yellow eyes",
+      "motion": "she stands completely still, the yellow eyes behind her blink",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}
