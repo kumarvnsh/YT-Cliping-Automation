@@ -28,7 +28,7 @@
     "crump": {
       "voice": "bf_emma",
       "color": "FF9AD5",
-      "look": "a short round clay old lady with curly purple hair, bright pink cat eye glasses, a green dress, long red nails and a huge plain black leather handbag with a gold clasp on her arm"
+      "look": "a short round clay old lady with big curly purple hair, bright pink cat eye glasses, big round white eyes, a dark green long-sleeved dress with a white collar and white cuffs, long red fingernails"
     },
     "zed": {
       "look": "a young clay zombie man with bright green skin, green ears, green hands, big round bulging eyes, messy brown hair and a red hoodie",
@@ -41,7 +41,7 @@
       "color": "9CF29C"
     },
     "maid": {
-      "look": "a short round clay old lady with bright green skin, curly purple hair, bright pink cat eye glasses, a pink apron and yellow rubber gloves",
+      "look": "a short round clay old lady zombie with bright green clay skin, green face, green nose, green ears, big curly purple hair, bright pink cat eye glasses, big round white eyes, a pink apron and yellow rubber gloves",
       "voice": "bf_emma",
       "color": "FF9AD5"
     }
@@ -50,8 +50,8 @@
     {
       "who": "milo",
       "line": "The red cupboard exploded. With plates!",
-      "image": "a tall bright red cupboard with both doors wide open in a dark hallway, hundreds of clean white plates pour out of it, bright light inside, no people",
-      "motion": "the plates slide and tumble out of the cupboard",
+      "image": "front view of one tall old bright red clay cupboard with both doors wide open to the left and right in a dark hallway at night, a huge avalanche of many round clean white clay plates pours out of the cupboard down onto the wooden floor, bright warm light inside the cupboard, empty room",
+      "motion": "many white plates pour out of the cupboard, slide down and tumble over the floor toward the camera, nothing else enters the frame",
       "zoom": "punch",
       "offscreen": true,
       "sound": "gavel"
@@ -59,70 +59,77 @@
     {
       "who": "milo",
       "line": "Clean plates. Forty years of them. He kept them all.",
-      "image": "{gerald} stands proudly in front of a huge wall of stacked clean white plates, bright warm light",
-      "motion": "he stands still and proudly lifts his chin",
+      "image": "front view, {gerald} stands proudly with a small closed smile in front of a huge wall of high stacks of clean white clay plates, his arms hang down at his sides, bright warm light",
+      "motion": "he stands still, slowly lifts his chin and blinks proudly, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "gerald",
       "line": "I wrote the date under every single one.",
-      "image": "front view close-up, {gerald} in front of stacks of white plates, brave proud eyes, small closed smile, face large and clearly visible",
+      "image": "front view close-up portrait, head and shoulders, {gerald}, happy proud eyes, raised chin, happy closed smile with the corners of the mouth up, behind him high stacks of clean white clay plates, warm light, arms hang down outside the picture, face large and clearly visible",
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.419,
+        0.476,
+        0.543,
+        0.4745,
+        0.666,
+        0.471,
+        0.543,
+        0.4775
+      ],
+      "take": 1
     },
     {
       "who": "crump",
       "line": "No. No, no, no. That is not possible.",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night, shocked pale face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {crump}, very wide open shocked eyes, high raised purple eyebrows, small tightly closed mouth, lips pressed together in one thin line, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.466,
+        0.523,
+        0.533,
+        0.51,
+        0.6025,
+        0.525
+      ],
+      "take": 1
     },
     {
       "who": "zed",
       "line": "Page nine, Mrs. Crump. Cash, please.",
-      "image": "front view close-up of {zed} in a small old kitchen with teal cupboards and hanging pans at night, calm confident smile, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, calm confident closed smile, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.379,
+        0.466,
+        0.4385,
+        0.4837,
+        0.499,
+        0.4755,
+        0.4385,
+        0.4867
       ]
     },
     {
       "who": "milo",
       "line": "She opened her handbag. Two dollars. And a mint.",
-      "image": "close-up of an open black leather handbag on a wooden table, two small golden coins and one white round candy lie in front of it, no people",
-      "motion": "the coins shine, one coin rolls a little and falls flat",
+      "image": "close-up from above of one plain black leather handbag lying on a wooden table with its top wide open toward the camera, the inside of the handbag is dark and completely empty, in front of it exactly two plain smooth blank golden clay discs and one round white candy, warm candle light, empty room",
+      "motion": "the golden coins shine, one coin wobbles a little and falls flat, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
-      "sound": "pop"
+      "sound": "pop",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "So the lease broke. All of them did.",
-      "image": "close-up of an old yellow paper roll with wavy scribbled lines, it tears apart in the middle, golden light shines out of the tear, no people",
-      "motion": "the paper tears slowly, golden light gets brighter",
+      "image": "close-up of one old yellow paper scroll with simple black wavy lines, the paper is torn in the middle from top to bottom, bright golden light shines out of the wide tear, dark background, empty room",
+      "motion": "the tear slowly opens wider, the golden light gets brighter, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -130,24 +137,24 @@
     {
       "who": "milo",
       "line": "Forty keys flew out. Forty pairs of shoes walked home.",
-      "image": "a row of many different old shoes walks out through an open yellow front door into bright morning sunlight, no people, no legs",
-      "motion": "the empty shoes hop forward toward the light",
+      "image": "view from inside a dark hallway through a wide open yellow front door into bright golden morning sunlight, on the wooden floor a long row of many different empty old colourful clay shoes, all shoes point toward the open door, empty room, only empty shoes",
+      "motion": "the empty shoes hop forward one after the other toward the bright light, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "My hands. My nose. My terrible skin. All back!",
-      "image": "close-up of {milo} happy and relieved, normal light skin, both of his normal clay hands raised in front of him, closed smile, morning light",
-      "motion": "he turns his hands and smiles",
+      "image": "front view close-up, {milo} very happy and relieved with a big closed smile, his face is normal skin colour, he holds both open hands up beside his face with the palms to the camera, chunky smooth clay cartoon hands in the same normal skin colour as his face, in a small old kitchen with teal cupboards and hanging pans, bright golden morning light",
+      "motion": "he slowly turns both hands, looks at them and smiles happily, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "And Gerald got his hair back. So much hair.",
-      "image": "close-up of {young} in a small old kitchen with teal cupboards and hanging pans touching his giant round hair with both hands, amazed happy eyes, closed smile, morning light",
-      "motion": "he gently pats his giant hair, it wobbles",
+      "image": "front view close-up, {young} touches the left and the right side of his giant round hair with both hands, chunky smooth clay cartoon hands, amazed happy eyes, closed smile, in a small old kitchen with teal cupboards and hanging pans, bright golden morning light",
+      "motion": "he gently pats his giant hair with both hands, the hair wobbles, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "pop"
@@ -155,46 +162,52 @@
     {
       "who": "gerald",
       "line": "Milo? What do I do now?",
-      "image": "front view close-up of {young} in a small old kitchen with teal cupboards and hanging pans, unsure soft eyes, small closed smile, morning light, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, a cheerful young human clay man with light skin, a giant round cloud of black hair made of big round clay balls, big round white eyes, thick black eyebrows, rosy cheeks and a thick yellow long-sleeved turtleneck sweater with white stripes on the body and on both long sleeves, unsure soft eyes, small closed smile, in a small old kitchen with teal cupboards and hanging pans, bright golden morning light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
-      ]
+        0.466,
+        0.5775,
+        0.528,
+        0.5864,
+        0.59,
+        0.575,
+        0.528,
+        0.5894
+      ],
+      "take": 1
     },
     {
       "who": "milo",
       "line": "Anything. But today, I wash the dishes.",
-      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans, warm smile, closed mouth, morning light, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, warm closed smile, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans, bright golden morning light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.456,
+        0.518,
+        0.533,
+        0.529,
+        0.611,
+        0.5135,
+        0.533,
+        0.532
       ]
     },
     {
       "who": "milo",
       "line": "He sings now. Every Friday. His ears stay on.",
-      "image": "{young} stands on a small stage with a guitar and a microphone stand, warm spotlight, happy, closed smile",
-      "motion": "he gently strums the guitar and sways",
+      "image": "front view, a cheerful young human clay man with light skin, a giant round cloud of black hair made of big round clay balls, big round white eyes, thick black eyebrows, rosy cheeks and a thick yellow long-sleeved turtleneck sweater with white stripes on the body and on both long sleeves, stands on a small empty stage and plays a brown wooden guitar, chunky smooth simple clay cartoon hands, one microphone stand beside him, dark red curtain behind, warm spotlight, happy closed smile",
+      "motion": "he gently strums the guitar and sways left and right, his mouth stays closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "And the flat? It has a new flatmate.",
-      "image": "a yellow front door slowly opens to a small old kitchen with teal cupboards, warm light inside, no people",
-      "motion": "the door slowly opens",
+      "image": "front view of one half open yellow front door, behind the door a small old kitchen with teal cupboards, warm light inside, empty room",
+      "motion": "the yellow door slowly opens wide, warm light gets brighter, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -202,24 +215,24 @@
     {
       "who": "milo",
       "line": "She is very polite. And she never read page ten.",
-      "image": "{maid} stands at a kitchen sink full of soap bubbles and washes a white plate, grumpy face, closed mouth",
-      "motion": "she grumpily wipes the plate, soap bubbles float up",
+      "image": "front view, {maid} stands behind a kitchen sink full of white soap bubbles and washes one white clay plate with both yellow gloves, grumpy face, lowered purple eyebrows, closed mouth, in a small old kitchen with teal cupboards and hanging pans, bright golden morning light",
+      "motion": "she grumpily wipes the plate, white soap bubbles float up, her mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "crump",
       "line": "Tea, dear?",
-      "image": "front view close-up of {maid} in a small old kitchen with teal cupboards and hanging pans, forced polite smile, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {maid}, forced polite closed smile, in a small old kitchen with teal cupboards and hanging pans, bright golden morning light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4636,
+        0.482,
+        0.535,
+        0.4835,
+        0.6117,
+        0.478
       ],
       "sound": "sting"
     }

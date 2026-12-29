@@ -35,8 +35,8 @@
     {
       "who": "milo",
       "line": "Page nine! She owes him money!",
-      "image": "close-up of {milo} with huge excited eyes, closed mouth, his two green hands hold a long open roll of old yellow paper with wavy scribbled lines, a small old kitchen with teal cupboards and hanging pans at night",
-      "motion": "he shakes the paper roll with both hands, the paper flutters",
+      "image": "front view close-up, {milo} with huge excited eyes, closed mouth, his face is normal skin colour, he holds a big long sheet of old yellow paper in front of his chest with both hands, the paper shows only simple wavy lines, his whole face is visible above the paper, both hands are bright zombie green clay, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "he shakes the big paper up and down fast with both hands, the paper flutters and flaps, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -44,16 +44,16 @@
     {
       "who": "milo",
       "line": "Listen. A flatmate who works must be paid.",
-      "image": "extreme close-up of an old yellow paper page with wavy scribbled lines, a bright green clay finger points at one line, candle light, no readable letters",
-      "motion": "the green finger slowly moves along the wavy line",
+      "image": "close-up of an old yellow paper page that shows only simple black wavy lines, one single bright zombie green clay cartoon hand with a red hoodie sleeve comes from the right side and points at one wavy line with its index finger, wooden table, night, warm candle light",
+      "motion": "the green finger slowly moves along the wavy line, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Every day. In cash. Or the lease is broken.",
-      "image": "close-up of a small pile of golden coins on a long open roll of old yellow paper with wavy scribbled lines, candle light, no people",
-      "motion": "the coins shine, the candle light flickers",
+      "image": "close-up of a small pile of plain shiny golden clay coins lying on a long sheet of old yellow paper that shows only simple black wavy lines, the coins are smooth and blank, one candle beside it, dark wooden table at night, empty room",
+      "motion": "the golden coins glitter, the candle flame flickers, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -61,47 +61,47 @@
     {
       "who": "gerald",
       "line": "But I only washed the dishes.",
-      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round confused cartoon eyes look out of the gap",
-      "motion": "the eyes blink slowly inside the gap",
+      "image": "close-up of an old bright red clay cupboard with two doors, a narrow black gap between the doors, two big round confused white cartoon eyes look out of the black gap, dark hallway at night, empty room",
+      "motion": "the eyes blink slowly inside the black gap, the doors stay still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Gerald. That is work.",
-      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans at night, serious kind face, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, serious kind face, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.479,
+        0.503,
+        0.526,
+        0.5025,
+        0.576,
+        0.5016
       ]
     },
     {
       "who": "gerald",
       "line": "Oh. I thought it was a hobby.",
-      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round shiny touched cartoon eyes look out of the gap",
-      "motion": "the eyes blink slowly inside the gap",
+      "image": "close-up of an old bright red clay cupboard with two doors, a narrow black gap between the doors, two big round touched shiny white cartoon eyes look out of the black gap, dark hallway at night, empty room",
+      "motion": "the eyes blink slowly inside the black gap, the doors stay still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Forty years of plates. I did the maths.",
-      "image": "{milo} sits at a kitchen table at night behind a big pile of crumpled paper balls, a pencil in his green hand, very focused, closed mouth",
-      "motion": "he scribbles with the pencil",
+      "image": "front view, {milo} sits behind a wooden kitchen table at night and looks down at the table, very focused face, closed mouth, his face is normal skin colour, a big pile of crumpled white paper balls lies on the table in front of him, one bright zombie green clay hand holds a yellow pencil, his other arm hangs down behind the table, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "he scribbles with the pencil and shakes his head, his mouth stays closed, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "I failed maths. My hand did not.",
-      "image": "top view of a bright green clay hand with a red sleeve writing quickly on white paper with a pencil, wavy scribbled lines, no readable letters",
-      "motion": "the green hand quickly draws wavy lines",
+      "image": "top view close-up of one single bright zombie green clay cartoon hand with a red hoodie sleeve holding a yellow pencil and drawing on one sheet of white paper, the paper shows only simple wavy lines, dark wooden table, night, warm candle light",
+      "motion": "the green hand quickly moves the pencil left and right, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -109,16 +109,16 @@
     {
       "who": "milo",
       "line": "Three plates a day. Five dollars a plate.",
-      "image": "close-up of three clean white plates standing in a wooden dish rack, a small golden coin on the edge of each plate, warm candle light, no people",
-      "motion": "slow camera move along the three plates",
+      "image": "close-up of three clean plain white clay plates standing side by side in a wooden dish rack, one smooth blank golden coin lies in front of each plate, wooden kitchen counter, teal cupboards behind, night, warm candle light, empty room",
+      "motion": "slow camera move along the three plates, everything stays still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Two hundred and nineteen thousand dollars.",
-      "image": "extreme close-up of {milo} at night, mouth closed, eyes extremely wide in shock, his hair stands up",
-      "motion": "he freezes, his eyes slowly get bigger",
+      "image": "extreme front view close-up portrait, {milo}, extremely shocked face, extremely wide eyes with tiny pupils, his messy brown hair stands straight up, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture",
+      "motion": "he freezes, his eyes slowly get bigger, his hair trembles, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "gavel"
@@ -126,16 +126,16 @@
     {
       "who": "gerald",
       "line": "That is a lot of sponges.",
-      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two huge round shocked cartoon eyes look out of the gap",
-      "motion": "the eyes blink slowly inside the gap",
+      "image": "close-up of an old bright red clay cupboard with two doors, a narrow black gap between the doors, two big round huge shocked white cartoon eyes look out of the black gap, dark hallway at night, empty room",
+      "motion": "the eyes blink slowly inside the black gap, the doors stay still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "The keys whispered. The shoes knocked. They all heard it.",
-      "image": "a long row of many different old shoes in front of a bright red cupboard with a chain in a dark hallway, the shoes jump a little",
-      "motion": "the shoes hop up and down",
+      "image": "a long row of many different old colourful clay shoes standing side by side on the wooden floor of a dark hallway at night, behind the shoes one old bright red clay cupboard with two closed doors, a heavy rusty chain and one big padlock across the two doors, dim spooky light, empty room",
+      "motion": "the shoes hop up and down again and again, the cupboard doors stay closed, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "gavel"
@@ -143,24 +143,24 @@
     {
       "who": "milo",
       "line": "But she will want proof. Real proof.",
-      "image": "close-up of {milo} at night, thinking hard, worried eyebrows, closed mouth, candle light",
-      "motion": "he slowly looks down and frowns",
+      "image": "front view close-up portrait, head and shoulders, {milo}, thinking hard, worried eyebrows, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture",
+      "motion": "he slowly looks down and frowns, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "gerald",
       "line": "Proof? Milo. Look under a plate.",
-      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round smiling cartoon eyes look out of the gap, one eye half closed",
-      "motion": "one eye winks inside the gap",
+      "image": "close-up of an old bright red clay cupboard with two doors, a narrow black gap between the doors, two big round smiling white cartoon eyes look out of the black gap, dark hallway at night, empty room",
+      "motion": "the eyes blink slowly inside the black gap, the doors stay still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "I turned one over. And I got goosebumps.",
-      "image": "close-up of two bright green clay hands with red sleeves holding a white plate upside down, small wavy scribbles on the bottom of the plate, candle light",
-      "motion": "the hands slowly tilt the plate toward the light",
+      "image": "close-up of two bright zombie green clay cartoon hands with red hoodie sleeves holding one white clay plate upside down by its edges, one hand on the left and one hand on the right, the bottom of the plate shows only small simple black wavy lines, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "the green hands slowly tilt the plate toward the light, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"
@@ -168,8 +168,8 @@
     {
       "who": "milo",
       "line": "Then the front door opened. She was early.",
-      "image": "{crump} stands in an open yellow front door at night as a dark shape against the light, a huge black handbag in her hand",
-      "motion": "she stands completely still, long shadow in front of her",
+      "image": "front view from inside a dark hallway at night, an open yellow front door, in the bright doorway stands the black silhouette of a short round old lady with big round curly hair, a wide dress and one huge black handbag in her hand, only a dark shape against strong blue moonlight, long shadow on the floor toward the camera",
+      "motion": "the dark shape stands completely still, the handbag swings slightly, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"

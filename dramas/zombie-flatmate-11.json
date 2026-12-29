@@ -28,7 +28,7 @@
     "crump": {
       "voice": "bf_emma",
       "color": "FF9AD5",
-      "look": "a short round clay old lady with curly purple hair, bright pink cat eye glasses, a green dress, long red nails and a huge plain black leather handbag with a gold clasp on her arm"
+      "look": "a short round clay old lady with big curly purple hair, bright pink cat eye glasses, big round white eyes, a dark green long-sleeved dress with a white collar and white cuffs, long red fingernails"
     },
     "zed": {
       "look": "a young clay zombie man with bright green skin, green ears, green hands, big round bulging eyes, messy brown hair and a red hoodie",
@@ -40,8 +40,8 @@
     {
       "who": "milo",
       "line": "One minute to midnight. My face is turning green!",
-      "image": "close-up of {milo} at night, scared huge eyes, closed mouth, a bright green patch grows on his neck and one cheek",
-      "motion": "he touches his cheek with his green hand, his eyes look left and right",
+      "image": "front view close-up, {milo} with a scared face and huge eyes, closed mouth, his face is normal skin colour, one raised hand lies flat against his own cheek on the right side of the picture, five fingers, the whole hand from the wrist to the fingertips is bright zombie green clay, his other arm hangs down outside the picture, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "he quickly rubs and pats his cheek with the green hand, his eyes look left and right, he turns his head, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -49,8 +49,8 @@
     {
       "who": "milo",
       "line": "Let me go back five minutes. She walked in.",
-      "image": "{crump} stands in a small old kitchen with teal cupboards and hanging pans at night, angry narrow eyes, closed mouth",
-      "motion": "she stands still, her handbag swings a little",
+      "image": "front view, {crump} stands in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, angry narrow eyes, lowered purple eyebrows, small closed mouth, one huge plain black leather handbag with a gold clasp hangs on her arm",
+      "motion": "she stands still and blinks, her handbag swings a little, her mouth stays closed",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -58,77 +58,79 @@
     {
       "who": "crump",
       "line": "Why is my zombie laughing in the cupboard?",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night, suspicious angry face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {crump}, suspicious angry face, one raised purple eyebrow, small closed mouth, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.468,
+        0.4856,
+        0.541,
+        0.4716,
+        0.623,
+        0.4798
       ]
     },
     {
       "who": "milo",
       "line": "I gave her a bill. My first ever bill.",
-      "image": "close-up of a bright green clay hand with a red sleeve holding out a long white paper strip with wavy scribbled lines, dark kitchen, no readable letters",
-      "motion": "the paper strip unrolls downward and swings",
+      "image": "close-up of one single bright zombie green clay cartoon hand with a red hoodie sleeve holding the top end of one very long narrow white paper strip, the paper strip hangs straight down and shows only simple black wavy lines, blurred dark kitchen with teal cupboards, warm candle light",
+      "motion": "the long paper strip swings slowly left and right, the green hand stays still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Two hundred and nineteen thousand. Cash, please.",
-      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans at night, brave proud face, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, brave proud face, raised chin, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.474,
+        0.5238,
+        0.529,
+        0.5238,
+        0.585,
+        0.5238
       ]
     },
     {
       "who": "milo",
       "line": "She laughed so hard that her glasses jumped.",
-      "image": "close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night laughing loudly, eyes closed, head back",
-      "motion": "she laughs and her shoulders shake",
+      "image": "front view close-up, {crump} laughs loudly with a wide open mouth, eyes closed, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture",
+      "motion": "she laughs hard, her shoulders and her head shake up and down, her glasses jump",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "crump",
       "line": "Forty years of plates? Prove it, dear.",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night, cold smile, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks slowly, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {crump}, cold closed smile, half closed eyes, lips pressed together, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.441,
+        0.4904,
+        0.531,
+        0.5064,
+        0.625,
+        0.4885,
+        0.531,
+        0.5094
       ]
     },
     {
       "who": "milo",
       "line": "So I showed her a plate. The writing under it.",
-      "image": "close-up of two bright green clay hands with red sleeves holding a white plate upside down, small wavy scribbles on the bottom of the plate, dark kitchen",
-      "motion": "the hands slowly push the plate forward",
+      "image": "close-up of two bright zombie green clay cartoon hands with red hoodie sleeves holding one white clay plate upside down by its edges, one hand on the left and one hand on the right, the bottom of the plate shows only simple black wavy lines, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "the green hands slowly push the plate forward toward the camera, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "She took it. And she let it fall.",
-      "image": "close-up of a white plate broken into pieces on a wooden floor, two black shoes and the hem of a green dress behind it, night",
-      "motion": "the pieces rock and come to rest",
+      "image": "close-up of one white clay plate broken into five big pieces on a dark wooden kitchen floor, behind the pieces two black clay shoes and the lower edge of a dark green dress, night, warm candle light",
+      "motion": "the broken pieces rock a little and come to rest, the shoes stand still, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
       "sound": "gavel"
@@ -136,23 +138,23 @@
     {
       "who": "crump",
       "line": "Oops. What plate?",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night, fake innocent smile, raised eyebrows, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {crump}, fake innocent sweet closed smile, high raised purple eyebrows, lips pressed together, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.449,
+        0.4851,
+        0.532,
+        0.4982,
+        0.618,
+        0.4832
       ]
     },
     {
       "who": "milo",
       "line": "Then the clock. Midnight. Night twelve.",
-      "image": "a round old wall clock with simple black hands and no numbers on a dark kitchen wall, both hands point straight up, moonlight, no people",
-      "motion": "the pendulum light moves slowly over the clock",
+      "image": "close-up of one round old wooden wall clock with a plain empty white clock face, no numbers, two simple black clock hands, on a dark kitchen wall at night, blue moonlight from the side, empty room",
+      "motion": "the moonlight slowly moves over the clock, everything stays still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "gavel"
@@ -160,47 +162,49 @@
     {
       "who": "milo",
       "line": "First my nose. Then my ears.",
-      "image": "extreme close-up of {zed}, surprised, looking down at his own green nose, closed mouth, a small old kitchen with teal cupboards and hanging pans at night",
-      "motion": "his eyes cross and look at his nose",
+      "image": "extreme front view close-up portrait, {milo}, surprised face, cross-eyed, both pupils look down at his own nose, small closed mouth, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture",
+      "motion": "his crossed eyes look down at his nose, he blinks, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Then I had one thought. Only one.",
-      "image": "close-up of {zed} in a small old kitchen with teal cupboards and hanging pans at night, completely empty dreamy look, closed mouth",
-      "motion": "he stares forward, his head tilts slowly",
+      "image": "front view close-up portrait, head and shoulders, {milo}, completely empty dreamy look, half closed eyelids, small closed mouth, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture",
+      "motion": "he stares forward, his head slowly tilts to the side, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "zed",
       "line": "I want to wash something.",
-      "image": "front view close-up of {zed} in a small old kitchen with teal cupboards and hanging pans at night, dreamy happy look, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, dreamy happy look, small closed smile, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.511,
+        0.4755,
+        0.568,
+        0.4842,
+        0.625,
+        0.4735,
+        0.568,
+        0.4872
       ]
     },
     {
       "who": "milo",
       "line": "She took out her red pen. Tenant forty one.",
-      "image": "close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night happily holding a red pen and an open black notebook, closed smile",
-      "motion": "she slowly raises the red pen",
+      "image": "front view close-up, {crump} with a happy mean closed smile, she holds one plain red pen up in one hand and one small closed plain black notebook in her other hand, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "she slowly raises the red pen, her mouth stays closed, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "But behind her, the red cupboard began to shake.",
-      "image": "a tall bright red cupboard with two closed doors, a thick chain and a big padlock, in a dark hallway at night, bright light shines through the gap, no people",
-      "motion": "the cupboard shakes, the chain swings, the light flickers",
+      "image": "one tall old bright red clay cupboard with two closed doors, a heavy rusty chain and one big padlock across the two doors, dark hallway at night, bright light shines through the narrow gap between the doors, empty room",
+      "motion": "the cupboard shakes hard, the chain swings, the light flickers, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"

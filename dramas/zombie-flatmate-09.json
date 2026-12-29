@@ -35,8 +35,8 @@
     {
       "who": "milo",
       "line": "My own hand just slapped me!",
-      "image": "close-up of {milo} with a shocked face, closed mouth, his own raised green hand pressed flat against his cheek, a small old kitchen with teal cupboards and hanging pans at night",
-      "motion": "the green hand pats his cheek again and again, he blinks",
+      "image": "front view close-up, {milo} with a shocked face and huge eyes, closed mouth, his face is normal skin colour, one raised hand lies flat against his own cheek on the right side of the picture, five fingers, the whole hand from the wrist to the fingertips is bright zombie green clay, his other arm hangs down outside the picture, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "the green hand slaps his cheek hard again and again, his head jerks to the side with every slap, he blinks, his mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "pop"
@@ -44,23 +44,23 @@
     {
       "who": "milo",
       "line": "Stop it. You are my hand.",
-      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans at night, confused raised eyebrows, looking down, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, confused raised eyebrows, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.487,
+        0.494,
+        0.551,
+        0.487,
+        0.614,
+        0.493
       ]
     },
     {
       "who": "milo",
       "line": "It said no. Hands can say no.",
-      "image": "close-up of one bright green clay hand with a red sleeve, one finger raised, a small old kitchen with teal cupboards and hanging pans at night",
-      "motion": "the raised green finger slowly moves left and right",
+      "image": "close-up of one single bright zombie green clay cartoon hand with a red hoodie sleeve, the hand is a fist with only the index finger raised, pointing straight up, blurred dark kitchen with teal cupboards, warm candle light",
+      "motion": "the raised green finger slowly moves left and right, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -68,32 +68,32 @@
     {
       "who": "milo",
       "line": "Then it washed a plate. All by itself.",
-      "image": "close-up of one bright green clay hand with a red sleeve holding a yellow sponge on a white plate in a sink full of soap bubbles, night",
-      "motion": "the green hand wipes the plate in small circles",
+      "image": "close-up of one single bright zombie green clay cartoon hand with a red hoodie sleeve pressing a yellow sponge on one clean white clay plate in a kitchen sink full of white soap bubbles, night, warm candle light, empty room",
+      "motion": "the green hand wipes the plate in small circles, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "I do not wash plates. This was serious.",
-      "image": "{milo} stands at a kitchen sink at night and stares down at the soap bubbles in horror, closed mouth",
-      "motion": "he slowly shakes his head, his eyes are big",
+      "image": "front view, {milo} stands behind a kitchen sink full of white soap bubbles at night and stares down at the bubbles in horror, huge eyes, small closed mouth, his face is normal skin colour, his arms hang down behind the sink, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "he slowly shakes his head, his eyes are big, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Gerald? Is that you doing this?",
-      "image": "{milo} stands in a dark hallway and looks at a tall bright red cupboard with two closed doors, a chain and a big padlock",
-      "motion": "he slowly leans closer to the red cupboard",
+      "image": "back view from behind, {milo} stands on the left side in a dark hallway at night and looks at one old bright red clay cupboard with two closed doors, a heavy rusty chain and one big padlock across the two doors, his arms hang down, both of his hands are bright zombie green clay, dim spooky light",
+      "motion": "he slowly leans closer to the red cupboard, the doors stay closed, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "From the cupboard. One knock.",
-      "image": "close-up of a big padlock and a thick chain on bright red cupboard doors, dark hallway, no people",
-      "motion": "the padlock shakes once and hangs still",
+      "image": "close-up of one big grey padlock and a thick rusty chain across the two closed doors of an old bright red clay cupboard, dark hallway at night, dim spooky light, empty room",
+      "motion": "the padlock shakes once and hangs still, the doors stay closed, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
       "sound": "gavel"
@@ -101,40 +101,40 @@
     {
       "who": "gerald",
       "line": "The green part is still my friend, Milo.",
-      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round cartoon eyes look out of the gap",
-      "motion": "the eyes blink slowly inside the gap",
+      "image": "close-up of an old bright red clay cupboard with two doors, the doors are open only a tiny crack, a narrow black gap between the doors, two big round white cartoon eyes with black pupils look out of the black gap, the rest of the gap is pure black, dark hallway at night, empty room",
+      "motion": "the eyes blink slowly inside the black gap, the doors stay still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "So I let go. And my hand took me for a walk.",
-      "image": "{milo} is pulled forward through a dark hallway by his own stretched out green hand, surprised face, closed mouth",
-      "motion": "he stumbles forward behind his stretched out hand",
+      "image": "side view, {milo} stumbles forward through a dark hallway at night, one arm is stretched out straight in front of him, its hand is bright zombie green clay with spread fingers, his body leans back, surprised face, closed mouth, his face is normal skin colour, his other arm hangs down, its hand is bright zombie green clay",
+      "motion": "he stumbles forward behind his stretched out hand, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Past the shoes. All forty pairs.",
-      "image": "a long row of many different old shoes on a wooden floor in a dark hallway, warm light from the side, no people",
-      "motion": "slow camera move along the row of shoes",
+      "image": "a long row of many different old clay shoes standing side by side on a wooden floor in a dark hallway at night, warm light from the side, empty room",
+      "motion": "slow camera move along the row of shoes, the shoes stand still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "It took the ketchup. I got scared.",
-      "image": "close-up of one bright green clay hand with a red sleeve holding a red ketchup bottle over a white plate, a small old kitchen with teal cupboards and hanging pans at night",
-      "motion": "the green hand slowly tilts the bottle",
+      "image": "close-up of one single bright zombie green clay cartoon hand with a red hoodie sleeve holding one plain red ketchup squeeze bottle without a label over one clean white clay plate on a wooden table, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "the green hand slowly tilts the bottle, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "It drew a number. Nine.",
-      "image": "top view of a white plate on a wooden table, one big simple number 9 drawn in red ketchup on the plate, no other text",
-      "motion": "slow camera move toward the plate",
+      "image": "top view of one big empty clean white clay plate on a dark wooden table, warm candle light, the plate is completely empty and plain, empty room",
+      "motion": "slow camera move toward the plate, everything stays still, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -142,31 +142,31 @@
     {
       "who": "milo",
       "line": "Nine? Nine what? Nine plates?",
-      "image": "front view close-up of {milo} in a small old kitchen with teal cupboards and hanging pans at night, puzzled face, one raised eyebrow, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still and blinks, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {milo}, puzzled face, one raised eyebrow, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.483,
+        0.543,
+        0.531,
+        0.539,
+        0.582,
+        0.541
       ]
     },
     {
       "who": "milo",
       "line": "It pointed at the drawer. At my lease.",
-      "image": "close-up of an open wooden kitchen drawer with a very thick roll of old yellow paper inside, a bright green clay hand points at it, night",
-      "motion": "the green finger taps the paper roll",
+      "image": "close-up of an open wooden kitchen drawer, inside lies one very thick roll of plain old yellow paper tied with a string, one single bright zombie green clay cartoon hand with a red hoodie sleeve points at the paper roll with one finger, night, warm candle light",
+      "motion": "the green finger taps the paper roll, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "gerald",
       "line": "Page nine, Milo! Nobody ever reads page nine!",
-      "image": "extreme close-up of a dark gap between two bright red cupboard doors, two big round excited cartoon eyes look out of the gap",
-      "motion": "the eyes get bigger, the doors shake a little",
+      "image": "close-up of an old bright red clay cupboard with two doors, the doors are open only a tiny crack, a narrow black gap between the doors, two very big round excited white cartoon eyes with black pupils look out of the black gap, the rest of the gap is pure black, dark hallway at night, warm light, empty room",
+      "motion": "the eyes get bigger, the doors shake a little, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "gavel"
@@ -174,16 +174,16 @@
     {
       "who": "milo",
       "line": "Me neither. I signed it in four seconds.",
-      "image": "{milo} stands in a small old kitchen with teal cupboards and hanging pans at night with a guilty embarrassed face, looking to the side, closed mouth",
-      "motion": "he slowly looks away and blinks",
+      "image": "front view close-up portrait, head and shoulders, {milo}, guilty embarrassed face, he looks to the side, small closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture",
+      "motion": "he slowly looks away and blinks, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "So I did it. The scariest thing in my life. I read.",
-      "image": "close-up of {milo} at night behind a long open roll of old yellow paper with wavy scribbled lines, only his big nervous eyes look over the top edge, candle light",
-      "motion": "his eyes slowly move from side to side, then they get very big",
+      "image": "front view close-up, {milo} at night behind a big old yellow paper scroll that fills the lower half of the picture, only his hair, eyebrows and big nervous eyes look over the top edge of the paper, the paper shows only simple wavy lines, both of his hands hold the edges of the paper, both hands are bright zombie green clay, warm candle light",
+      "motion": "his eyes slowly move from side to side, then they get very big, the paper stays still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"

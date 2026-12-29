@@ -28,79 +28,82 @@
     "crump": {
       "voice": "bf_emma",
       "color": "FF9AD5",
-      "look": "a short round clay old lady with curly purple hair, bright pink cat eye glasses, a green dress, long red nails and a huge plain black leather handbag with a gold clasp on her arm"
+      "look": "a short round clay old lady with big curly purple hair, bright pink cat eye glasses, big round white eyes, a dark green long-sleeved dress with a white collar and white cuffs, long red fingernails"
     }
   },
   "shots": [
     {
       "who": "milo",
       "line": "Her handbag is eating my hand!",
-      "image": "close-up of {milo} with a scared face and big eyes, closed mouth, his right arm is stuck deep inside a huge black leather handbag with a gold clasp on a table, a small old kitchen with teal cupboards and hanging pans at night",
-      "motion": "he pulls his arm back again and again, the bag shakes",
-      "zoom": "punch",
+      "image": "front view close-up, {milo}, the hoodie is closed with white strings, he stands behind a wooden kitchen table, on the table in front of him stands a huge plain black leather clay handbag with a gold clasp and two handles, one of his arms goes from above deep into the open top of the bag, his other hand is bright zombie green clay and pushes against the side of the bag, panicked face with huge eyes, closed mouth, his face is normal skin colour, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "he pulls hard and fast with his whole body, leans far back and jerks his arm up again and again, the big bag shakes and jumps on the table, his hand stays inside the bag, his mouth stays closed",
+      "zoom": "in",
       "offscreen": true,
-      "sound": "sting"
+      "sound": "sting",
+      "take": 1
     },
     {
       "who": "crump",
       "line": "Naughty boy. That bag bites.",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night, sweet but scary smile, narrow eyes, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {crump}, sweet but scary closed smile, narrow eyes, lips pressed together, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
         0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.5145,
+        0.535,
+        0.517,
+        0.6,
+        0.5145
       ]
     },
     {
       "who": "milo",
       "line": "I looked at Gerald. Gerald looked at his plates.",
-      "image": "{gerald} stands next to a tall stack of clean white plates in a small old kitchen with teal cupboards and hanging pans at night, nervous eyes, closed mouth",
-      "motion": "he slowly looks at the plates and then forward",
+      "image": "front view, {gerald} stands next to one tall stack of clean white plates on a wooden table, he looks sideways at the plates, nervous eyes, small closed mouth, arms hang down outside the picture, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "he slowly looks at the plates and then forward, the plates stand still, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Forty years. He never broke one on purpose.",
-      "image": "close-up of one yellow rubber glove resting gently on top of a tall stack of clean white plates, warm candle light",
-      "motion": "the glove stays on the plates, the candle light flickers",
+      "image": "close-up of an empty yellow rubber glove lying flat on top of a tall stack of clean white clay plates on a wooden table, the glove is empty and limp, dark kitchen, warm candle light, nothing else",
+      "motion": "the glove stays still on the plates, only the candle light flickers, nothing enters the frame",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "gerald",
       "line": "Sorry, my darlings.",
-      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans at night, brave sad eyes, small closed mouth, candle light, face large and clearly visible",
+      "image": "front view close-up portrait, head and shoulders, {gerald}, brave sad eyes, small closed mouth, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.408,
+        0.515,
+        0.533,
+        0.496,
+        0.663,
+        0.523
       ]
     },
     {
       "who": "milo",
       "line": "He broke forty. All of them. For me.",
-      "image": "a kitchen floor covered with many broken white plates and pieces, two black shoes stand in the middle, night",
-      "motion": "small pieces rock and come to rest",
+      "image": "close-up at floor level of a big pile of smashed white clay plates, hundreds of sharp broken white pieces and shards, half plates and crumbs on a dark kitchen floor, teal cupboards behind, night, warm candle light, empty room",
+      "motion": "the white pieces rock a little and come to rest, the shoes stand still, nothing enters the frame",
       "zoom": "punch",
       "offscreen": true,
-      "sound": "gavel"
+      "sound": "gavel",
+      "take": 1
     },
     {
       "who": "milo",
       "line": "The bag got so scared, it opened.",
-      "image": "a huge black leather handbag with a gold clasp wide open on a wooden table, two tiny round scared cartoon eyes inside the dark opening, no people",
-      "motion": "the tiny eyes get bigger, the bag trembles",
+      "image": "close-up of a huge plain black leather clay handbag with a gold clasp and two handles standing on a wooden table in a dark kitchen, the bag is wide open at the top, two big round scared white cartoon eyes look out of the dark opening, empty room",
+      "motion": "the two cartoon eyes get bigger and blink, the bag trembles, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -108,78 +111,80 @@
     {
       "who": "milo",
       "line": "I grabbed the keys, and I ran!",
-      "image": "{milo} runs through a dark hallway and holds a big ring of tiny golden keys in front of his chest, scared face, closed mouth, both of his hands are bright zombie green",
-      "motion": "he runs forward, the keys swing",
+      "image": "front view, {milo} runs towards the camera through a dark hallway, he holds a big golden ring full of tiny golden clay keys with both hands in front of his chest, both of his hands are bright zombie green clay from the wrist to the fingertips, his face is normal skin colour, scared face, closed mouth",
+      "motion": "he runs forward on the spot, his shoulders bounce up and down, the keys swing, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "I almost reached the door. Then I looked back.",
-      "image": "{milo} stands in front of a closed yellow door at night and looks back over his shoulder, worried, closed mouth, a ring of tiny golden keys in his green hand",
-      "motion": "he slowly turns his head back and stops",
+      "image": "front view, {milo} stands in front of a closed yellow front door in a hallway at night and looks to the side with worried eyes, closed mouth, he holds a big golden ring full of tiny golden clay keys in front of his chest with both hands, both of his hands are bright zombie green clay from the wrist to the fingertips, his face is normal skin colour",
+      "motion": "he slowly turns his head to the side and stops, his green hands and the keys stay still, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "She had Gerald. By the ear. The good one.",
-      "image": "{crump} stands next to {gerald} in a small old kitchen with teal cupboards and hanging pans at night and holds his green ear with two fingers, she looks angry, he looks sad, closed mouths",
-      "motion": "both stand almost still, he blinks sadly",
+      "image": "close-up, the head of {gerald} on the right side, very sad face, closed mouth, his head is pulled to the left, a single arm in a dark green sleeve with a white cuff comes in from the left edge of the picture, its clay hand with long red fingernails pinches his green ear, his own arms hang down outside the picture, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light",
+      "motion": "both stand almost still, he blinks sadly, her hand stays on his ear, their mouths stay closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "crump",
       "line": "The keys, dear. Or he goes in the cupboard.",
-      "image": "front view close-up of {crump} in a small old kitchen with teal cupboards and hanging pans at night, cold serious face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks slowly, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {crump}, cold serious angry face, lowered purple eyebrows, small closed mouth, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.453,
+        0.482,
+        0.531,
+        0.472,
+        0.605,
+        0.481
       ]
     },
     {
       "who": "gerald",
       "line": "Run, Milo. Please. Just run.",
-      "image": "front view close-up, {gerald} in a small old kitchen with teal cupboards and hanging pans at night, very sad brave eyes, small closed mouth, face large and clearly visible",
+      "image": "front view close-up portrait, head and shoulders, {gerald}, very sad brave eyes, raised worried eyebrows, small closed mouth, in a small old kitchen with teal cupboards and hanging pans at night, warm candle light, arms hang down outside the picture, face large and clearly visible",
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.433,
+        0.473,
+        0.55,
+        0.46,
+        0.68,
+        0.478
       ]
     },
     {
       "who": "milo",
       "line": "I am not good at many things. Like leaving.",
-      "image": "close-up of {milo} at night, soft sad honest face, closed mouth, warm light from the side",
-      "motion": "he looks down and slowly breathes out",
+      "image": "front view close-up portrait, head and shoulders, {milo} in a dark hallway at night, soft sad honest face, his face is normal skin colour, closed mouth, warm light from the side, arms hang down outside the picture",
+      "motion": "he slowly looks down and breathes out, his mouth stays closed",
       "zoom": "in",
-      "offscreen": true
+      "offscreen": true,
+      "take": 1
     },
     {
       "who": "milo",
       "line": "I gave her the keys. And she smiled.",
-      "image": "close-up of a bright green clay hand with a red sleeve holding out a ring of tiny golden keys, dark hallway",
-      "motion": "the keys swing gently on the ring",
+      "image": "close-up of one single bright zombie green clay cartoon hand with a red hoodie sleeve holding out a big golden ring full of tiny golden clay keys, blurred dark hallway",
+      "motion": "the keys swing gently on the ring, the green hand stays still, nothing else enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Then she locked him in anyway.",
-      "image": "a tall bright red cupboard with two closed doors, a thick chain and a big padlock, in a dark hallway at night, no people",
-      "motion": "slow camera move toward the padlock",
+      "image": "front view of one old bright red clay cupboard with two closed doors standing alone in a dark hallway at night, a heavy rusty chain and one big padlock across the two doors, dim spooky light",
+      "motion": "the camera moves slowly closer to the padlock, the doors stay closed, the chain sways a little, nothing enters the frame",
       "zoom": "in",
       "offscreen": true,
       "sound": "gavel"
@@ -187,16 +192,16 @@
     {
       "who": "milo",
       "line": "Now it is quiet. Nobody washes. Nobody hums.",
-      "image": "an empty kitchen sink at night, two yellow rubber gloves hang over the edge, one white plate beside them, blue moonlight, no people",
-      "motion": "a single drop falls from the tap",
+      "image": "close-up of an empty clay kitchen sink with a metal tap at night, two empty yellow rubber gloves hang flat over the front edge of the sink, one white plate stands beside them, blue moonlight, empty room",
+      "motion": "one single drop falls from the tap, everything else stays still, nothing enters the frame",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "milo",
       "line": "Three nights left. And my hand just moved. Without me.",
-      "image": "close-up of {milo} at night staring in shock at his own raised green hand, closed mouth, blue moonlight",
-      "motion": "the green fingers slowly wiggle, his eyes get bigger",
+      "image": "front view close-up, {milo} at night holds up one open hand on the right side of the picture next to his face, palm to the camera, five fingers spread wide, the whole hand from the wrist to the fingertips is bright zombie green clay, his face is normal skin colour, he stares at the green hand in shock, closed mouth, his other arm hangs down outside the picture, dark hallway, blue moonlight",
+      "motion": "the green fingers wiggle one after another, he stares at his hand and his eyes get bigger, his mouth stays closed",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"
