@@ -33,7 +33,8 @@
     "pip": {
       "look": "a small round pale blue clay ghost with a red bellboy hat and a kind smile",
       "voice": "bm_fable",
-      "color": "B8F0E0"
+      "color": "B8F0E0",
+      "speed": 0.92
     }
   },
   "shots": [

@@ -21,9 +21,10 @@
       "color": "FFD36B"
     },
     "pip": {
-      "look": "a small round pale blue clay ghost with a red bellboy hat with golden rims, two big round black eyes and a kind smile",
+      "look": "a small round pale blue clay ghost with a smooth rounded body, a short wavy lower edge, two tiny round stub arms, two big round shiny black eyes, soft pink cheeks and a small kind smile, on his head a round red bellboy hat with a flat top and two golden rims",
       "voice": "bm_fable",
-      "color": "B8F0E0"
+      "color": "B8F0E0",
+      "speed": 0.92
     }
   },
   "shots": [
@@ -32,7 +33,7 @@
       "line": "I screamed. The ghost screamed louder.",
       "image": "{nina} on the left and {pip} floating on the right look at each other in shock, both with wide open round mouths and huge eyes, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "both shake with fright, the ghost bounces up and down in the air",
-      "zoom": "punch",
+      "zoom": "in",
       "offscreen": true,
       "sound": "sting"
     },
@@ -47,25 +48,25 @@
     {
       "who": "nina",
       "line": "Pip goes through walls. The bags do not.",
-      "image": "a huge old brown leather suitcase with two round yellow eyes  pressed flat against a dark red wall in a long dark hotel corridor with red carpet and small wall lamps, annoyed eyes, a pale blue glow on the wall, no people",
-      "motion": "the suitcase bumps against the wall and bounces back",
-      "zoom": "punch",
+      "image": "the old brown leather suitcase with two round yellow eyes hops after {pip} and bumps into a dark red wall in a long dark hotel corridor, {pip} floats through the wall",
+      "motion": "the ghost goes through the wall, the suitcase bumps against it and bounces back",
+      "zoom": "in",
       "offscreen": true,
       "sound": "gavel"
     },
     {
       "who": "nina",
       "line": "Pip, where are all the guests?",
-      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, curious worried face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, curious worried face, lips pressed tightly together, thin closed mouth line, in a long dark hotel corridor with red carpet and small wall lamps, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4833,
+        0.5066,
+        0.5375,
+        0.5,
+        0.5896,
+        0.5042
       ]
     },
     {
@@ -79,16 +80,16 @@
     {
       "who": "nina",
       "line": "Room four. She is still brushing her hair.",
-      "image": "an old clay lady sits on a bed and brushes her extremely long white hair, the white hair fills the whole small old hotel room like a river, spider webs, calm face, closed mouth",
-      "motion": "she slowly brushes her long hair, the hair waves gently",
+      "image": "front view, one funny cute round old clay grandma with a big round nose, rosy cheeks and small round glasses sits on a bed and brushes her extremely long fluffy white hair with a big wooden hairbrush, the soft white hair fills the whole small old hotel room like a cosy river, only the lamp and the bed frame look out of the hair, happy calm face, closed mouth, chunky smooth clay cartoon hands",
+      "motion": "the old grandma slowly brushes her long white hair, the hair waves gently like water, her mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "Room seven. He is still reading the news.",
-      "image": "a clay man with a hat sits in an armchair behind a big yellowed old newspaper with wavy scribbles, thick grey dust and spider webs all over him, old hotel room, no readable letters",
-      "motion": "he slowly lowers the newspaper a little, dust falls down",
+      "image": "front view, one funny round old clay man with a big round red nose, a bushy white moustache, small round glasses and a grey hat sits in an armchair and looks over the top edge of a big yellowed old newspaper, the newspaper shows only wavy grey scribble lines, thick grey dust and spider webs on his hat and on the armchair, cosy old hotel room, chunky smooth clay cartoon hands",
+      "motion": "the old man slowly lowers the newspaper a little and looks up, fine dust falls down, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -103,31 +104,31 @@
     {
       "who": "nina",
       "line": "Pip, when did somebody last check out?",
-      "image": "front view close-up of {nina} in an old hotel lobby at night with warm lamps and a dark red carpet, serious face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, serious face, lips pressed tightly together, thin closed mouth line, in an old hotel lobby at night with warm lamps and a dark red carpet, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.5073,
+        0.4471,
+        0.5729,
+        0.4447,
+        0.6333,
+        0.4471
       ]
     },
     {
       "who": "pip",
       "line": "Checkout is in the morning, miss.",
-      "image": "close-up of a golden desk bell covered in thick spider webs on an old wooden hotel desk, warm lamp light, no people",
-      "motion": "a small spider web moves gently in the air, dust floats",
+      "image": "close-up of one golden desk bell covered in thick spider webs on an old wooden hotel desk, warm lamp light, dust, dark blurred hotel lobby behind it, empty lobby",
+      "motion": "locked camera, quiet still life, fine dust floats slowly through the warm light",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "So? Morning comes every day.",
-      "image": "close-up of {nina} at an old wooden hotel desk, one eyebrow raised, hands on her hips, closed mouth, an old hotel lobby at night with warm lamps and a dark red carpet",
-      "motion": "she tilts her head and blinks",
+      "image": "front view close-up portrait, head and shoulders, {nina}, unimpressed face, one eyebrow raised high, lips pressed tightly together, thin closed mouth line, behind an old wooden hotel desk in an old hotel lobby at night with warm lamps and a dark red carpet, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she slowly tilts her head and raises one eyebrow, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
@@ -143,8 +144,8 @@
     {
       "who": "nina",
       "line": "I opened the guest book. Nobody left. For a hundred years.",
-      "image": "a huge old open guest book on a wooden hotel desk, wavy scribbled lines, thick dust, warm lamp light, no readable letters, no people",
-      "motion": "an old page turns slowly, dust rises into the light",
+      "image": "one huge old open book with yellowed pages lies on an old wooden hotel desk, the pages show only rows of wavy scribble lines, thick grey dust, warm lamp light, dark hotel lobby, empty lobby",
+      "motion": "locked camera, quiet still life, one old page slowly turns over, dust rises into the light",
       "zoom": "in",
       "offscreen": true,
       "sound": "pop"
@@ -152,8 +153,8 @@
     {
       "who": "nina",
       "line": "And the last name in the book is mine.",
-      "image": "{nina} bends over a huge old open guest book on a wooden desk, shocked huge eyes, closed mouth, an old hotel lobby at night with warm lamps and a dark red carpet",
-      "motion": "she slowly leans closer to the book, her eyes get bigger",
+      "image": "front view, {nina}, looks down at one huge old open book that lies on the wooden desk in front of her, shocked huge eyes, small closed mouth, the pages show only wavy scribble lines, in an old hotel lobby at night with warm lamps and a dark red carpet, arms hang down behind the desk",
+      "motion": "she slowly leans closer to the book, her eyes get bigger, her mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -168,8 +169,8 @@
     {
       "who": "nina",
       "line": "And the one above that.",
-      "image": "extreme close-up of {nina}, pale terrified face, huge eyes, closed mouth, in the dark lobby behind her a red telephone glows",
-      "motion": "she freezes and slowly turns her eyes to the side",
+      "image": "extreme close-up portrait, {nina}, pale terrified face, huge eyes, lips pressed tightly together, thin closed mouth line, dark hotel lobby at night, behind her on a wooden desk stands one old red telephone that glows red, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she freezes, only her eyes slowly turn to the side, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"
