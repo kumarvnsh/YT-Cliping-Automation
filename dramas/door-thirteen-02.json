@@ -1,0 +1,197 @@
+{
+  "id": "door-thirteen-02",
+  "series": "NEVER OPEN DOOR 13",
+  "hook": "Never Open Door 13, Part 2",
+  "title": "The suitcase in my hotel is hungry 🧳 Part 2",
+  "description": "It ate my shoe. Then it ate a chair. 🧀 Who is under the hat? Part 3 is next. 👇",
+  "tags": [
+    "claymation",
+    "mystery",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "nina": {
+      "look": "a young clay woman with a short black bob haircut, big round white eyes, a purple hotel uniform with golden buttons and a green ring",
+      "voice": "af_bella",
+      "color": "FFD36B"
+    },
+    "moth": {
+      "look": "a very tall thin grey clay man with two feathery moth antennae on his head, big round yellow eyes and a long grey suit",
+      "voice": "bm_george",
+      "color": "9AD8FF"
+    },
+    "suitcase": {
+      "look": "a huge old brown leather suitcase with two round yellow eyes and a wide open mouth",
+      "voice": "am_onyx",
+      "color": "E8A15C"
+    },
+    "pip": {
+      "look": "a small round pale blue clay ghost with a red bellboy hat and a kind smile",
+      "voice": "bm_fable",
+      "color": "B8F0E0"
+    }
+  },
+  "shots": [
+    {
+      "who": "nina",
+      "line": "I turned around. The suitcase is eating my shoe.",
+      "image": "close-up of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, biting on a small black shoe, in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "motion": "the suitcase chews fast and shakes the black shoe from side to side",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "The note told me not to look. Too late.",
+      "image": "{nina} presses her back against an old dark green wooden door in a long dark hotel corridor with red carpet and small wall lamps, scared huge eyes, closed mouth",
+      "motion": "she presses herself back against the door, her eyes move quickly",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "suitcase",
+      "line": "More.",
+      "image": "extreme close-up of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, brown leather tongue, dark corridor, no people",
+      "motion": "the suitcase slowly opens and closes its mouth",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "I threw my other shoe. Gone.",
+      "image": "a small black shoe flies through the air toward a huge old brown leather suitcase with two round yellow eyes and a wide open mouth in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "motion": "the shoe flies into the open mouth of the suitcase, the mouth snaps shut",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "Then it ate a chair. And a plant.",
+      "image": "a huge old brown leather suitcase with two round yellow eyes and a wide open mouth with a wooden chair leg and green plant leaves sticking out of its mouth, in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "motion": "the suitcase chews, the plant leaves wobble",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "nina",
+      "line": "What do you want from me?",
+      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, scared worried face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "suitcase",
+      "line": "Cheese.",
+      "image": "close-up of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, big sad begging eyes looking up, dark corridor, no people",
+      "motion": "the suitcase looks up and slowly blinks its yellow eyes",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Finally. Somebody I understand.",
+      "image": "{nina} kneels on the red carpet and holds out a big piece of yellow cheese to a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, relieved face, closed mouth, in a long dark hotel corridor with red carpet and small wall lamps",
+      "motion": "she holds out the cheese, the suitcase leans closer",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "moth",
+      "line": "Ah. You met the luggage from room nine.",
+      "image": "front view close-up of {moth} in a long dark hotel corridor with red carpet and small wall lamps, calm serious face, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "And where is the guest from room nine?",
+      "image": "close-up of {nina} looking up with a suspicious face, one eyebrow raised, closed mouth, a long dark hotel corridor with red carpet and small wall lamps",
+      "motion": "she tilts her head and narrows her eyes",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "moth",
+      "line": "Still packing.",
+      "image": "{moth} walks away from the camera through a long dark hotel corridor with red carpet and small wall lamps and hugs a small glowing table lamp, seen from behind",
+      "motion": "he slowly walks away into the dark corridor with the lamp",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "So I looked. Nobody. Only dust.",
+      "image": "an old dark hotel bedroom full of thick grey dust and spider webs, an empty bed, moonlight through the window, no people",
+      "motion": "dust floats slowly through the moonlight",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "And a breakfast older than my grandma.",
+      "image": "close-up of an old breakfast tray with a grey dusty egg and grey dusty toast covered in spider webs, on a dusty hotel bed, no people",
+      "motion": "a tiny spider walks slowly over the dusty toast",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Then the suitcase coughed. Out came a hat.",
+      "image": "a small red round bellboy hat with a golden rim lies on the dark red carpet in front of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "motion": "the small red hat rolls forward over the carpet",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "Whose hat is this?",
+      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, confused face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "pip",
+      "line": "Mine, miss. Please do not scream.",
+      "image": "a small red round bellboy hat with a golden rim floats in the air in the middle of a long dark hotel corridor with red carpet and small wall lamps, a soft pale blue glow under it, no people",
+      "motion": "the red hat floats up and down, the pale blue glow gets brighter",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}
