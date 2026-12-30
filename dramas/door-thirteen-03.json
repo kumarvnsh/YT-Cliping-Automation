@@ -1,0 +1,178 @@
+{
+  "id": "door-thirteen-03",
+  "series": "NEVER OPEN DOOR 13",
+  "hook": "Never Open Door 13, Part 3",
+  "title": "Nobody ever checked out of my hotel 👻 Part 3",
+  "description": "Meet Pip. He carries the bags. Badly. 🧳 Why is my name in the book? Part 4 is next. 👇",
+  "tags": [
+    "claymation",
+    "mystery",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "nina": {
+      "look": "a young clay woman with a chin-length straight black bob haircut, black eyebrows, big round white eyes with black pupils, small round nose, big round ears, rosy cheeks, a purple hotel uniform jacket with long purple sleeves, a round collar and three big round golden buttons",
+      "voice": "af_bella",
+      "color": "FFD36B"
+    },
+    "pip": {
+      "look": "a small round pale blue clay ghost with a red bellboy hat with golden rims, two big round black eyes and a kind smile",
+      "voice": "bm_fable",
+      "color": "B8F0E0"
+    }
+  },
+  "shots": [
+    {
+      "who": "nina",
+      "line": "I screamed. The ghost screamed louder.",
+      "image": "{nina} on the left and {pip} floating on the right look at each other in shock, both with wide open round mouths and huge eyes, in a long dark hotel corridor with red carpet and small wall lamps",
+      "motion": "both shake with fright, the ghost bounces up and down in the air",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "pip",
+      "line": "Sorry, miss. I am Pip. I carry the bags.",
+      "image": "close-up of {pip} floating politely in a long dark hotel corridor with red carpet and small wall lamps, shy face, closed mouth",
+      "motion": "the little ghost bows slowly in the air and floats up and down",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Pip goes through walls. The bags do not.",
+      "image": "a huge old brown leather suitcase with two round yellow eyes  pressed flat against a dark red wall in a long dark hotel corridor with red carpet and small wall lamps, annoyed eyes, a pale blue glow on the wall, no people",
+      "motion": "the suitcase bumps against the wall and bounces back",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "nina",
+      "line": "Pip, where are all the guests?",
+      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, curious worried face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "pip",
+      "line": "In their rooms, miss. Come and see.",
+      "image": "{pip} floats through a long dark hotel corridor with red carpet and small wall lamps with many closed wooden doors on both sides, holds a small glowing lantern",
+      "motion": "the little ghost floats slowly forward down the corridor",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Room four. She is still brushing her hair.",
+      "image": "an old clay lady sits on a bed and brushes her extremely long white hair, the white hair fills the whole small old hotel room like a river, spider webs, calm face, closed mouth",
+      "motion": "she slowly brushes her long hair, the hair waves gently",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Room seven. He is still reading the news.",
+      "image": "a clay man with a hat sits in an armchair behind a big yellowed old newspaper with wavy scribbles, thick grey dust and spider webs all over him, old hotel room, no readable letters",
+      "motion": "he slowly lowers the newspaper a little, dust falls down",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "pip",
+      "line": "He is nearly finished, miss.",
+      "image": "close-up of {pip} floating in an old hotel room, proud face, closed mouth",
+      "motion": "the little ghost nods slowly and floats up and down",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Pip, when did somebody last check out?",
+      "image": "front view close-up of {nina} in an old hotel lobby at night with warm lamps and a dark red carpet, serious face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "pip",
+      "line": "Checkout is in the morning, miss.",
+      "image": "close-up of a golden desk bell covered in thick spider webs on an old wooden hotel desk, warm lamp light, no people",
+      "motion": "a small spider web moves gently in the air, dust floats",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "So? Morning comes every day.",
+      "image": "close-up of {nina} at an old wooden hotel desk, one eyebrow raised, hands on her hips, closed mouth, an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "she tilts her head and blinks",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "pip",
+      "line": "Not here, miss.",
+      "image": "a tall old window in a dark hotel lobby, outside a deep black night and a huge full moon, {pip} floats in front of it seen from behind",
+      "motion": "slow camera move toward the big moon",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "I opened the guest book. Nobody left. For a hundred years.",
+      "image": "a huge old open guest book on a wooden hotel desk, wavy scribbled lines, thick dust, warm lamp light, no readable letters, no people",
+      "motion": "an old page turns slowly, dust rises into the light",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "And the last name in the book is mine.",
+      "image": "{nina} bends over a huge old open guest book on a wooden desk, shocked huge eyes, closed mouth, an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "she slowly leans closer to the book, her eyes get bigger",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "So is the one above it.",
+      "image": "extreme close-up of an old book page with many rows of the same wavy purple scribble, warm lamp light, no readable letters, no people",
+      "motion": "slow camera move up over the rows",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "And the one above that.",
+      "image": "extreme close-up of {nina}, pale terrified face, huge eyes, closed mouth, in the dark lobby behind her a red telephone glows",
+      "motion": "she freezes and slowly turns her eyes to the side",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    }
+  ]
+}

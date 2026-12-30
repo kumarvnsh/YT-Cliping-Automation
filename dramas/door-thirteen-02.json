@@ -16,17 +16,17 @@
   "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
   "characters": {
     "nina": {
-      "look": "a young clay woman with a short black bob haircut, big round white eyes, a purple hotel uniform with golden buttons and a green ring",
+      "look": "a young clay woman with a chin-length straight black bob haircut, black eyebrows, big round white eyes with black pupils, small round nose, big round ears, rosy cheeks, a purple hotel uniform jacket with long purple sleeves, a round collar and three big round golden buttons",
       "voice": "af_bella",
       "color": "FFD36B"
     },
     "moth": {
-      "look": "a very tall thin grey clay man with two feathery moth antennae on his head, big round yellow eyes and a long grey suit",
+      "look": "a very tall thin clay man with ash grey clay skin, long narrow grey face, grey nose, grey ears, bald grey head, big round bright yellow eyes with small black pupils, dark grey eyebrows, two long curved fern-shaped feathery cream-coloured antennae on the top of his head, a dark grey suit with a white shirt and a black bow tie",
       "voice": "bm_george",
       "color": "9AD8FF"
     },
     "suitcase": {
-      "look": "a huge old brown leather suitcase with two round yellow eyes and a wide open mouth",
+      "look": "one old brown leather suitcase standing upright, one brown leather handle on top, brown leather corner patches with small silver rivets, smooth plain leather front with two big round bright yellow eyes with black pupils side by side",
       "voice": "am_onyx",
       "color": "E8A15C"
     },
@@ -40,7 +40,7 @@
     {
       "who": "nina",
       "line": "I turned around. The suitcase is eating my shoe.",
-      "image": "close-up of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, biting on a small black shoe, in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "image": "{suitcase}, wide open dark mouth below the eyes, chews on one small black shoe, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "the suitcase chews fast and shakes the black shoe from side to side",
       "zoom": "punch",
       "offscreen": true,
@@ -49,15 +49,15 @@
     {
       "who": "nina",
       "line": "The note told me not to look. Too late.",
-      "image": "{nina} presses her back against an old dark green wooden door in a long dark hotel corridor with red carpet and small wall lamps, scared huge eyes, closed mouth",
-      "motion": "she presses herself back against the door, her eyes move quickly",
+      "image": "front view, {nina} stands pressed with her back against one single old dark green wooden door with a dark green wooden frame and a round brass door knob, scared huge eyes, lips pressed tightly together, both arms hang down at her sides, cream walls, dark red carpet, small warm wall lamps, dark hotel corridor at night",
+      "motion": "she trembles and presses herself against the door, only her eyes look quickly to the left and to the right, her mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "suitcase",
       "line": "More.",
-      "image": "extreme close-up of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, brown leather tongue, dark corridor, no people",
+      "image": "extreme close-up of {suitcase}, wide open dark mouth below the eyes, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "the suitcase slowly opens and closes its mouth",
       "zoom": "punch",
       "offscreen": true,
@@ -66,7 +66,7 @@
     {
       "who": "nina",
       "line": "I threw my other shoe. Gone.",
-      "image": "a small black shoe flies through the air toward a huge old brown leather suitcase with two round yellow eyes and a wide open mouth in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "image": "{suitcase}, wide open dark mouth below the eyes, one small black shoe flies toward it, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "the shoe flies into the open mouth of the suitcase, the mouth snaps shut",
       "zoom": "in",
       "offscreen": true,
@@ -75,7 +75,7 @@
     {
       "who": "nina",
       "line": "Then it ate a chair. And a plant.",
-      "image": "a huge old brown leather suitcase with two round yellow eyes and a wide open mouth with a wooden chair leg and green plant leaves sticking out of its mouth, in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "image": "{suitcase}, one wooden chair leg and green plant leaves stick out of its mouth, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "the suitcase chews, the plant leaves wobble",
       "zoom": "in",
       "offscreen": true,
@@ -84,22 +84,22 @@
     {
       "who": "nina",
       "line": "What do you want from me?",
-      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, scared worried face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, scared worried face, lips pressed tightly together, thin closed mouth line, in a long dark hotel corridor with red carpet and small wall lamps, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4792,
+        0.4916,
+        0.5312,
+        0.4892,
+        0.5844,
+        0.4916
       ]
     },
     {
       "who": "suitcase",
-      "line": "Cheese.",
-      "image": "close-up of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, big sad begging eyes looking up, dark corridor, no people",
+      "line": "I want cheese.",
+      "image": "close-up of {suitcase}, big sad begging eyes looking up, closed mouth, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "the suitcase looks up and slowly blinks its yellow eyes",
       "zoom": "in",
       "offscreen": true
@@ -107,7 +107,7 @@
     {
       "who": "nina",
       "line": "Finally. Somebody I understand.",
-      "image": "{nina} kneels on the red carpet and holds out a big piece of yellow cheese to a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, relieved face, closed mouth, in a long dark hotel corridor with red carpet and small wall lamps",
+      "image": "{nina} kneels on the left side and holds out one big piece of yellow cheese to {suitcase} on the right side, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "she holds out the cheese, the suitcase leans closer",
       "zoom": "in",
       "offscreen": true
@@ -115,30 +115,30 @@
     {
       "who": "moth",
       "line": "Ah. You met the luggage from room nine.",
-      "image": "front view close-up of {moth} in a long dark hotel corridor with red carpet and small wall lamps, calm serious face, closed mouth, face large and clearly visible",
-      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {moth}, calm serious face, small closed mouth, in a long dark hotel corridor with red carpet and small wall lamps, arms hang down outside the picture, face large and clearly visible",
+      "motion": "he stands perfectly still, his lips stay sealed in one thin straight line, only his eyes blink",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4458,
+        0.5096,
+        0.5271,
+        0.506,
+        0.6115,
+        0.5081
       ]
     },
     {
       "who": "nina",
       "line": "And where is the guest from room nine?",
-      "image": "close-up of {nina} looking up with a suspicious face, one eyebrow raised, closed mouth, a long dark hotel corridor with red carpet and small wall lamps",
-      "motion": "she tilts her head and narrows her eyes",
+      "image": "front view close-up, {nina}, suspicious face, one eyebrow raised high, narrow eyes looking up, lips pressed tightly together, thin closed mouth line, in a long dark hotel corridor with red carpet and small wall lamps, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she slowly tilts her head and narrows her eyes, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "moth",
       "line": "Still packing.",
-      "image": "{moth} walks away from the camera through a long dark hotel corridor with red carpet and small wall lamps and hugs a small glowing table lamp, seen from behind",
+      "image": "view from behind, the back of a very tall thin clay man with a bald ash grey head, grey ears, two long curved fern-shaped feathery cream-coloured antennae on the top of his head and a long dark grey suit, he walks away from the camera in a long dark hotel corridor with red carpet and small wall lamps, he hugs one small glowing table lamp with a cream-coloured lampshade, warm light around him",
       "motion": "he slowly walks away into the dark corridor with the lamp",
       "zoom": "in",
       "offscreen": true
@@ -146,8 +146,8 @@
     {
       "who": "nina",
       "line": "So I looked. Nobody. Only dust.",
-      "image": "an old dark hotel bedroom full of thick grey dust and spider webs, an empty bed, moonlight through the window, no people",
-      "motion": "dust floats slowly through the moonlight",
+      "image": "one old dark hotel bedroom full of thick grey dust and spider webs, one empty bed with a grey blanket, pale moonlight through one window, empty room",
+      "motion": "locked camera, quiet still life, fine dust floats slowly through the moonlight",
       "zoom": "in",
       "offscreen": true,
       "sound": "sting"
@@ -155,39 +155,39 @@
     {
       "who": "nina",
       "line": "And a breakfast older than my grandma.",
-      "image": "close-up of an old breakfast tray with a grey dusty egg and grey dusty toast covered in spider webs, on a dusty hotel bed, no people",
-      "motion": "a tiny spider walks slowly over the dusty toast",
+      "image": "close-up of one old silver breakfast tray with one grey dusty boiled egg in an egg cup and one slice of grey dusty toast, covered in thin spider webs, on a dusty grey hotel bed, empty dark room, pale moonlight",
+      "motion": "locked camera, quiet still life, one tiny black spider walks slowly over the dusty toast",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "Then the suitcase coughed. Out came a hat.",
-      "image": "a small red round bellboy hat with a golden rim lies on the dark red carpet in front of a huge old brown leather suitcase with two round yellow eyes and a wide open mouth, in a long dark hotel corridor with red carpet and small wall lamps, no people",
+      "image": "one small round red bellboy hat with a golden rim lies on the dark red carpet in front of {suitcase}, wide open dark mouth below the eyes, in a long dark hotel corridor with red carpet and small wall lamps",
       "motion": "the small red hat rolls forward over the carpet",
-      "zoom": "punch",
+      "zoom": "in",
       "offscreen": true,
       "sound": "pop"
     },
     {
       "who": "nina",
       "line": "Whose hat is this?",
-      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, confused face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, confused face, one eyebrow raised, lips pressed tightly together, thin closed mouth line, in a long dark hotel corridor with red carpet and small wall lamps, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4729,
+        0.5072,
+        0.5312,
+        0.5012,
+        0.5875,
+        0.506
       ]
     },
     {
       "who": "pip",
-      "line": "Mine, miss. Please do not scream.",
-      "image": "a small red round bellboy hat with a golden rim floats in the air in the middle of a long dark hotel corridor with red carpet and small wall lamps, a soft pale blue glow under it, no people",
+      "line": "It is mine, miss. Please do not scream.",
+      "image": "one small round red bellboy hat with a golden rim floats in the air in the middle of a long dark hotel corridor with red carpet and small wall lamps, a soft pale blue glow under it, empty corridor",
       "motion": "the red hat floats up and down, the pale blue glow gets brighter",
       "zoom": "in",
       "offscreen": true,
