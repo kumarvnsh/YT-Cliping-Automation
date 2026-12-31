@@ -1,0 +1,195 @@
+{
+  "id": "door-thirteen-05",
+  "series": "NEVER OPEN DOOR 13",
+  "hook": "Never Open Door 13, Part 5",
+  "title": "There are two of me now 👯 Part 5",
+  "description": "One of us is eating my sandwich. 🥪 Why does morning never come? Part 6 is next. 👇",
+  "tags": [
+    "claymation",
+    "mystery",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "nina": {
+      "look": "a young clay woman with a chin-length straight black bob haircut, black eyebrows, big round white eyes with black pupils, small round nose, big round ears, rosy cheeks, a purple hotel uniform jacket with long purple sleeves, a round collar and three big round golden buttons",
+      "voice": "af_bella",
+      "color": "FFD36B"
+    },
+    "moth": {
+      "look": "a very tall thin clay man with ash grey clay skin, long narrow grey face, grey nose, grey ears, bald grey head, big round bright yellow eyes with small black pupils, dark grey eyebrows, two long curved fern-shaped feathery cream-coloured antennae on the top of his head, a dark grey suit with a white shirt and a black bow tie",
+      "voice": "bm_george",
+      "color": "9AD8FF"
+    },
+    "other": {
+      "look": "a young clay woman with a chin-length straight black bob haircut that is messy and has one thick light grey stripe, black eyebrows, big round white eyes with black pupils, small round nose, big round ears, rosy cheeks, a purple hotel uniform jacket with long purple sleeves, a round collar and three big round golden buttons",
+      "voice": "af_bella",
+      "color": "FF9AD5"
+    }
+  },
+  "shots": [
+    {
+      "who": "nina",
+      "line": "There are two of me now. One is eating my sandwich.",
+      "image": "{nina} on the left stares in shock with huge eyes, on the right {other} happily bites into a cheese sandwich with full cheeks, in a small cosy old hotel room with green walls and one warm lamp",
+      "motion": "the woman on the right chews fast, crumbs fall, the woman on the left leans back",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "other",
+      "line": "Hello, Nina. You took your time.",
+      "image": "front view close-up of {other} in a small cosy old hotel room with green walls and one warm lamp, calm tired smile, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "Who are you? And why is your hair grey?",
+      "image": "close-up of {nina} pointing with one small clay hand, confused suspicious face, closed mouth, in a small cosy old hotel room with green walls and one warm lamp",
+      "motion": "she leans closer and narrows her eyes",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "other",
+      "line": "I am you. From a hundred nights ago.",
+      "image": "{other} sits on an old bed in a small cosy old hotel room with green walls and one warm lamp, many empty silver trays stacked in high towers around her",
+      "motion": "she shrugs slowly, one tray tower wobbles",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "other",
+      "line": "Look. One minute to six.",
+      "image": "a huge old round golden wall clock with simple black hands and no numbers on a dark red wall in an old hotel lobby at night with warm lamps and a dark red carpet, the long hand is almost straight up, the short hand points straight down, no people",
+      "motion": "the long hand trembles slightly",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "nina",
+      "line": "Almost morning! Finally.",
+      "image": "a tall old window in a dark hotel lobby, the sky outside turns soft pink at the bottom, dark blue above, no people",
+      "motion": "the pink light slowly grows",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "other",
+      "line": "Just wait.",
+      "image": "front view close-up of {other}, half of her face behind the edge of a dark green door, serious face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "Mister Moth came with a ladder.",
+      "image": "{moth} carries a long wooden ladder through an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "he walks slowly with the ladder over his shoulder",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "He put one long finger on the clock.",
+      "image": "{moth} stands high on a wooden ladder and touches a huge old round golden wall clock with simple black hands and no numbers with one long grey finger",
+      "motion": "he slowly stretches out one long finger to the hand of the clock",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "And he pushed the whole night back.",
+      "image": "close-up of a huge old round golden wall clock with simple black hands and no numbers, dark red wall, no people",
+      "motion": "both clock hands spin fast backwards",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "The pink sky went black again.",
+      "image": "a tall old window in a dark hotel lobby, deep black night sky and a huge full moon outside, dark curtains, no people",
+      "motion": "the pink light fades and it becomes dark night",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "moth",
+      "line": "No morning today. Sleep well, my lamps.",
+      "image": "{moth} kneels in an old hotel lobby at night with warm lamps and a dark red carpet and gently pulls a tiny blanket over a small glowing table lamp, loving smile, closed mouth",
+      "motion": "he slowly pats the little blanket on the lamp",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "He steals the morning. Every night?",
+      "image": "front view close-up of {nina}, half of her face behind the edge of a dark green door, shocked face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "other",
+      "line": "Yes. And then you forget. Even me.",
+      "image": "close-up of {other} with sad big eyes, soft white fog slowly rises around her, closed mouth, dark behind her",
+      "motion": "white fog slowly rises in front of her face",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Forget? Never. I will remember every",
+      "image": "close-up of {nina}, determined face, one small clay fist raised, thick white fog around her head, closed mouth",
+      "motion": "the white fog quickly covers her face",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Hello! It is my first night here.",
+      "image": "front view close-up of {nina} behind an old wooden reception desk in an old hotel lobby at night with warm lamps and a dark red carpet, big friendly empty smile, closed mouth, a red telephone next to her, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    }
+  ]
+}
