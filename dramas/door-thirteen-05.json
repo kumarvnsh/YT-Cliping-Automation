@@ -44,31 +44,31 @@
     {
       "who": "other",
       "line": "Hello, Nina. You took your time.",
-      "image": "front view close-up of {other} in a small cosy old hotel room with green walls and one warm lamp, calm tired smile, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {other}, calm tired friendly look, slightly heavy eyelids, small tired smile, lips pressed tightly together, thin closed mouth line, in a small cosy old hotel room with green walls and one warm lamp, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4865,
+        0.4648,
+        0.5646,
+        0.4736,
+        0.6367,
+        0.4648
       ]
     },
     {
       "who": "nina",
       "line": "Who are you? And why is your hair grey?",
-      "image": "close-up of {nina} pointing with one small clay hand, confused suspicious face, closed mouth, in a small cosy old hotel room with green walls and one warm lamp",
-      "motion": "she leans closer and narrows her eyes",
+      "image": "front view close-up, {nina}, points at the camera with one chunky smooth clay cartoon hand, confused suspicious face, one eyebrow raised, narrow eyes, lips pressed tightly together, thin closed mouth line, in a small cosy old hotel room with green walls and one warm lamp",
+      "motion": "she pokes her pointing finger forward two times and leans closer, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "other",
       "line": "I am you. From a hundred nights ago.",
-      "image": "{other} sits on an old bed in a small cosy old hotel room with green walls and one warm lamp, many empty silver trays stacked in high towers around her",
-      "motion": "she shrugs slowly, one tray tower wobbles",
+      "image": "front view, {other}, sits on an old bed, hands in her lap, tired face, lips pressed tightly together, thin closed mouth line, in a small cosy old hotel room with green walls and one warm lamp, high towers of many stacked empty round silver trays on both sides of her",
+      "motion": "she slowly shrugs her shoulders and tilts her head, the tray towers wobble slightly, her mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -92,23 +92,23 @@
     {
       "who": "other",
       "line": "Just wait.",
-      "image": "front view close-up of {other}, half of her face behind the edge of a dark green door, serious face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {other}, very serious face, lowered eyebrows, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.3735,
+        0.6046,
+        0.4604,
+        0.6001,
+        0.5542,
+        0.601
       ]
     },
     {
       "who": "nina",
       "line": "Mister Moth came with a ladder.",
-      "image": "{moth} carries a long wooden ladder through an old hotel lobby at night with warm lamps and a dark red carpet",
-      "motion": "he walks slowly with the ladder over his shoulder",
+      "image": "full body side view, {moth}, walks and carries one long wooden ladder on his shoulder with both hands, serious closed mouth, in an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "he walks slowly with the ladder on his shoulder, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -140,55 +140,55 @@
     {
       "who": "moth",
       "line": "No morning today. Sleep well, my lamps.",
-      "image": "{moth} kneels in an old hotel lobby at night with warm lamps and a dark red carpet and gently pulls a tiny blanket over a small glowing table lamp, loving smile, closed mouth",
-      "motion": "he slowly pats the little blanket on the lamp",
+      "image": "side view, {moth}, kneels on the dark red carpet and gently lays one tiny blue blanket around the foot of one small glowing table lamp that stands on the floor, loving closed smile, chunky smooth ash grey clay cartoon hands, in an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "he slowly and gently pats the little blue blanket with one hand and looks at the lamp, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "He steals the morning. Every night?",
-      "image": "front view close-up of {nina}, half of her face behind the edge of a dark green door, shocked face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, shocked face, very wide open huge eyes, high raised eyebrows, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she freezes, her eyes slowly get bigger, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.3875,
+        0.5601,
+        0.4625,
+        0.5581,
+        0.5365,
+        0.5589
       ]
     },
     {
       "who": "other",
       "line": "Yes. And then you forget. Even me.",
-      "image": "close-up of {other} with sad big eyes, soft white fog slowly rises around her, closed mouth, dark behind her",
-      "motion": "white fog slowly rises in front of her face",
+      "image": "front view close-up portrait, head and shoulders, {other}, sad big eyes, worried raised eyebrows, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she slowly lowers her head a little and blinks sadly, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "Forget? Never. I will remember every",
-      "image": "close-up of {nina}, determined face, one small clay fist raised, thick white fog around her head, closed mouth",
-      "motion": "the white fog quickly covers her face",
+      "image": "front view close-up, {nina}, determined angry brave face, lowered eyebrows, lips pressed tightly together, thin closed mouth line, one raised small clay fist next to her face, chunky smooth clay cartoon fist, plain dark black background, dark night",
+      "motion": "she shakes her small raised fist, determined, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "Hello! It is my first night here.",
-      "image": "front view close-up of {nina} behind an old wooden reception desk in an old hotel lobby at night with warm lamps and a dark red carpet, big friendly empty smile, closed mouth, a red telephone next to her, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, very friendly happy face, big bright eyes, raised eyebrows, big friendly closed smile, lips pressed tightly together, thin closed mouth line, stands behind an old wooden reception desk, one old red rotary telephone on the desk next to her, in an old hotel lobby at night with warm lamps and a dark red carpet, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and tilts her head happily, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4646,
+        0.4171,
+        0.5625,
+        0.4327,
+        0.6531,
+        0.4135
       ]
     }
   ]

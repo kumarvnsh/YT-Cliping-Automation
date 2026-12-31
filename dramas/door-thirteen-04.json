@@ -61,16 +61,16 @@
     {
       "who": "nina",
       "line": "Just one little look, Pip.",
-      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, curious brave face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, curious brave face, one eyebrow raised, lips pressed tightly together, thin closed mouth line, in a long dark hotel corridor with red carpet and small wall lamps, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4563,
+        0.4435,
+        0.5292,
+        0.4483,
+        0.6042,
+        0.4387
       ]
     },
     {
@@ -92,8 +92,8 @@
     {
       "who": "nina",
       "line": "I opened it. Just a finger wide.",
-      "image": "extreme close-up of the face of {nina} looking through a narrow door gap, a stripe of warm yellow light falls over one big eye, dark around her",
-      "motion": "her eye gets bigger, the stripe of light slowly grows wider",
+      "image": "extreme front view close-up of the face of {nina}, curious wide open eyes, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night, arms hang down outside the picture, face large and clearly visible",
+      "motion": "her eyes slowly get bigger, she leans slightly forward, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true,
       "sound": "gavel"
@@ -109,8 +109,8 @@
     {
       "who": "nina",
       "line": "At the desk sat me. Same hair. Same bad posture.",
-      "image": "{nina} sits slouched and bored behind an old wooden reception desk with a red telephone, her chin on her hand, in an old hotel lobby at night with warm lamps and a dark red carpet",
-      "motion": "she sighs slowly and blinks",
+      "image": "front view, {nina}, sits slouched and very bored behind an old wooden hotel reception desk, one old red rotary telephone stands on the desk, she rests her chin on one hand, elbow on the desk, sleepy half closed eyes, small closed mouth, in an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "she breathes slowly and heavily and blinks sleepily, her head sinks a little into her hand, her mouth stays closed",
       "zoom": "punch",
       "offscreen": true,
       "sound": "sting"
@@ -118,8 +118,8 @@
     {
       "who": "nina",
       "line": "Then Mister Moth walked up to her.",
-      "image": "{moth} stands in front of an old wooden reception desk in an old hotel lobby at night with warm lamps and a dark red carpet and hugs a glowing table lamp, seen from the side",
-      "motion": "he slowly rocks the lamp like a baby",
+      "image": "side view, {moth}, stands in front of an old wooden hotel reception desk and lovingly hugs one small glowing table lamp with a cream-coloured lampshade in both arms, happy closed smile, chunky smooth ash grey clay cartoon hands, in an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "he gently rocks the small lamp from side to side like a baby and looks at it, his mouth stays closed",
       "zoom": "in",
       "offscreen": true
     },
@@ -128,21 +128,21 @@
       "line": "Never open door thirteen. And never touch my lamps.",
       "image": "front view close-up of {moth} in an old hotel lobby at night with warm lamps and a dark red carpet, very serious face, closed mouth, face large and clearly visible",
       "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
-      "zoom": "in",
+      "zoom": "punch",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.4333,
+        0.5252,
+        0.5208,
+        0.518,
+        0.6,
+        0.5264
       ]
     },
     {
       "who": "nina",
       "line": "Wait. He said that to me. Last night.",
-      "image": "extreme close-up of {nina} in the dark, a stripe of yellow light on her face, shocked huge eyes, closed mouth",
-      "motion": "she freezes, her eyes slowly get bigger",
+      "image": "extreme front view close-up of the face of {nina}, shocked very wide open huge eyes, high raised eyebrows, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she freezes, her eyes slowly get bigger, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
@@ -167,24 +167,24 @@
     {
       "who": "nina",
       "line": "I picked it up. My mouth spoke all by itself.",
-      "image": "close-up of {nina} holding an old red telephone receiver to her ear in the dark, scared huge eyes, closed mouth",
-      "motion": "she slowly presses the receiver to her ear, her hand trembles",
+      "image": "front view close-up, {nina}, holds one old red telephone receiver to her ear with one hand, chunky smooth clay cartoon hand, one big green ring on one finger, scared huge eyes, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night",
+      "motion": "she slowly presses the receiver to her ear, her hand trembles slightly, her lips are pressed tightly together",
       "zoom": "in",
       "offscreen": true
     },
     {
       "who": "nina",
       "line": "Three cheese sandwiches, please. And hurry, Nina.",
-      "image": "front view close-up of {nina} in the dark, a stripe of warm light on her face, terrified face, closed mouth, face large and clearly visible",
-      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "image": "front view close-up portrait, head and shoulders, {nina}, terrified face, worried raised eyebrows, huge eyes, lips pressed tightly together, thin closed mouth line, plain dark black background, dark night, arms hang down outside the picture, face large and clearly visible",
+      "motion": "she stands almost still, blinks and slightly tilts her head, her lips are pressed tightly together",
       "zoom": "in",
       "mouth": [
-        0.44,
-        0.47,
-        0.53,
-        0.475,
-        0.62,
-        0.47
+        0.5083,
+        0.5901,
+        0.5875,
+        0.5781,
+        0.6646,
+        0.5889
       ]
     }
   ]
