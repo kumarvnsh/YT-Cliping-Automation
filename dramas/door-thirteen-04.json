@@ -1,0 +1,191 @@
+{
+  "id": "door-thirteen-04",
+  "series": "NEVER OPEN DOOR 13",
+  "hook": "Never Open Door 13, Part 4",
+  "title": "I opened door 13. I saw myself. 🚪 Part 4",
+  "description": "One little look. That was a mistake. 🧀 Remember the first call? Part 5 is next. 👇",
+  "tags": [
+    "claymation",
+    "mystery",
+    "animated series",
+    "funny animation",
+    "short drama",
+    "Shotsnip"
+  ],
+  "animals": false,
+  "style": "Claymation stop motion film still, handmade clay textures with fingerprints, colourful miniature set, cinematic warm light, vertical composition",
+  "characters": {
+    "nina": {
+      "look": "a young clay woman with a chin-length straight black bob haircut, black eyebrows, big round white eyes with black pupils, small round nose, big round ears, rosy cheeks, a purple hotel uniform jacket with long purple sleeves, a round collar and three big round golden buttons",
+      "voice": "af_bella",
+      "color": "FFD36B"
+    },
+    "moth": {
+      "look": "a very tall thin clay man with ash grey clay skin, long narrow grey face, grey nose, grey ears, bald grey head, big round bright yellow eyes with small black pupils, dark grey eyebrows, two long curved fern-shaped feathery cream-coloured antennae on the top of his head, a dark grey suit with a white shirt and a black bow tie",
+      "voice": "bm_george",
+      "color": "9AD8FF"
+    },
+    "pip": {
+      "look": "a small round pale blue clay ghost with a smooth rounded body, a short wavy lower edge, two tiny round stub arms, two big round shiny black eyes, soft pink cheeks and a small kind smile, on his head a round red bellboy hat with a flat top and two golden rims",
+      "voice": "bm_fable",
+      "color": "B8F0E0",
+      "speed": 0.92
+    }
+  },
+  "shots": [
+    {
+      "who": "nina",
+      "line": "A hand is waving at me. It is my hand.",
+      "image": "close-up of a clay hand with a purple sleeve and a big green ring that reaches out of the dark gap of an old dark green wooden door with a golden number 13 and waves, no people",
+      "motion": "the clay hand waves quickly from side to side",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "But both my hands are right here.",
+      "image": "{nina} in a long dark hotel corridor with red carpet and small wall lamps holds up both small clay hands in front of her and stares at them, confused face, closed mouth",
+      "motion": "she looks from one hand to the other",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "pip",
+      "line": "Miss, please remember the rule.",
+      "image": "close-up of {pip} floating in a long dark hotel corridor with red carpet and small wall lamps, worried face",
+      "motion": "the little ghost trembles and floats up and down",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Just one little look, Pip.",
+      "image": "front view close-up of {nina} in a long dark hotel corridor with red carpet and small wall lamps, curious brave face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "The door was warm. It smelled like cheese.",
+      "image": "an old dark green wooden door with a golden number 13 at the end of a long dark hotel corridor with red carpet and small wall lamps, warm yellow light shines out from under the door, no people",
+      "motion": "the light under the door slowly pulses, thin steam rises",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "pip",
+      "line": "I cannot look. I am a very scared ghost.",
+      "image": "{pip} floats in a long dark hotel corridor with red carpet and small wall lamps and pulls the red hat down over his eyes",
+      "motion": "the little ghost pulls the hat over his eyes and shakes",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "I opened it. Just a finger wide.",
+      "image": "extreme close-up of the face of {nina} looking through a narrow door gap, a stripe of warm yellow light falls over one big eye, dark around her",
+      "motion": "her eye gets bigger, the stripe of light slowly grows wider",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "gavel"
+    },
+    {
+      "who": "nina",
+      "line": "And there was our lobby. Again.",
+      "image": "view through a narrow open green door into an old hotel lobby at night with warm lamps and a dark red carpet, an old wooden reception desk with a red telephone, no people",
+      "motion": "slow camera move through the door gap into the warm lobby",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "At the desk sat me. Same hair. Same bad posture.",
+      "image": "{nina} sits slouched and bored behind an old wooden reception desk with a red telephone, her chin on her hand, in an old hotel lobby at night with warm lamps and a dark red carpet",
+      "motion": "she sighs slowly and blinks",
+      "zoom": "punch",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "Then Mister Moth walked up to her.",
+      "image": "{moth} stands in front of an old wooden reception desk in an old hotel lobby at night with warm lamps and a dark red carpet and hugs a glowing table lamp, seen from the side",
+      "motion": "he slowly rocks the lamp like a baby",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "moth",
+      "line": "Never open door thirteen. And never touch my lamps.",
+      "image": "front view close-up of {moth} in an old hotel lobby at night with warm lamps and a dark red carpet, very serious face, closed mouth, face large and clearly visible",
+      "motion": "he stands almost still, blinks and slightly tilts his head, his lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    },
+    {
+      "who": "nina",
+      "line": "Wait. He said that to me. Last night.",
+      "image": "extreme close-up of {nina} in the dark, a stripe of yellow light on her face, shocked huge eyes, closed mouth",
+      "motion": "she freezes, her eyes slowly get bigger",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "I am looking at last night.",
+      "image": "view through a narrow open green door, far away in a warm lit lobby {nina} sits at a desk, around the door it is very dark",
+      "motion": "slow camera move backwards away from the bright gap",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "sting"
+    },
+    {
+      "who": "nina",
+      "line": "And next to me hangs a red phone.",
+      "image": "an old red telephone hangs on a dark green wall in the dark, one stripe of yellow light falls on it, no people",
+      "motion": "the red phone glows and shakes slightly",
+      "zoom": "in",
+      "offscreen": true,
+      "sound": "pop"
+    },
+    {
+      "who": "nina",
+      "line": "I picked it up. My mouth spoke all by itself.",
+      "image": "close-up of {nina} holding an old red telephone receiver to her ear in the dark, scared huge eyes, closed mouth",
+      "motion": "she slowly presses the receiver to her ear, her hand trembles",
+      "zoom": "in",
+      "offscreen": true
+    },
+    {
+      "who": "nina",
+      "line": "Three cheese sandwiches, please. And hurry, Nina.",
+      "image": "front view close-up of {nina} in the dark, a stripe of warm light on her face, terrified face, closed mouth, face large and clearly visible",
+      "motion": "she stands almost still and blinks, her lips are pressed tightly together",
+      "zoom": "in",
+      "mouth": [
+        0.44,
+        0.47,
+        0.53,
+        0.475,
+        0.62,
+        0.47
+      ]
+    }
+  ]
+}
