@@ -114,3 +114,62 @@ def test_both_sources_failing_records_why(tmp_path, monkeypatch):
     assert health['status'] == 'error'
     assert 'not a bot' in health['public_error']
     assert 'quotaExceeded' in health['owner_error']
+
+
+def test_owner_snapshot_clears_stale_public_detail_errors_when_api_populates_details(monkeypatch):
+    item = {'id': 'O63-r98wv0Y', 'status': {'privacyStatus': 'public'},
+            'statistics': {'viewCount': '40', 'likeCount': '5', 'commentCount': '2'},
+            'contentDetails': {'duration': 'PT35S'},
+            'snippet': {'title': 'Baby', 'channelId': 'UC1', 'publishedAt': '2026-12-09T09:27:00Z'}}
+    yt = types.SimpleNamespace(
+        channels=lambda: types.SimpleNamespace(list=lambda **k: _Req({'items': [{'id': 'UC1', 'statistics': {},
+            'contentDetails': {'relatedPlaylists': {'uploads': 'UU1'}}}]})),
+        playlistItems=lambda: types.SimpleNamespace(list=lambda **k: _Req({'items': [{'contentDetails': {'videoId': 'O63-r98wv0Y'}}]})),
+        videos=lambda: types.SimpleNamespace(list=lambda **k: _Req({'items': [item]})))
+    reports = types.SimpleNamespace(reports=lambda: types.SimpleNamespace(query=lambda **k: _Req({})))
+    monkeypatch.setitem(sys.modules, 'google.oauth2.credentials',
+                        types.SimpleNamespace(Credentials=types.SimpleNamespace(from_authorized_user_file=lambda p: None)))
+    monkeypatch.setitem(sys.modules, 'googleapiclient.discovery',
+                        types.SimpleNamespace(build=lambda name, *a, **k: yt if name == 'youtube' else reports))
+    snapshot = {'videos': [
+        {'id': 'O63-r98wv0Y', 'title': None, 'views': 35, 'likes': None, 'comments': None,
+         'published_at': None, 'url': 'https://www.youtube.com/shorts/O63-r98wv0Y',
+         'detail_status': 'unavailable', 'detail_error': 'ValueError'},
+        {'id': 'missing1234', 'title': 'Old', 'views': 10, 'likes': None, 'comments': None,
+         'published_at': None, 'url': 'https://www.youtube.com/shorts/missing1234',
+         'detail_status': 'unavailable', 'detail_error': 'ValueError'},
+    ]}
+    sync_analytics.owner_snapshot({'channel_id': 'UC1'}, snapshot)
+    filled, missing = snapshot['videos']
+    assert 'detail_status' not in filled
+    assert 'detail_error' not in filled
+    assert filled['title'] == 'Baby'
+    assert filled['views'] == 40
+    assert filled['likes'] == 5
+    assert filled['comments'] == 2
+    assert filled['duration'] == 35
+    assert filled['published_at'] == '2026-12-09T09:27:00Z'
+    assert missing['detail_status'] == 'unavailable'
+    assert missing['detail_error'] == 'ValueError'
+
+
+def test_public_snapshot_records_detail_error_message(monkeypatch):
+    class _YDL:
+        def __init__(self, opts):
+            self.opts = opts
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+        def extract_info(self, url, download=False):
+            if self.opts.get('extract_flat'):
+                return {'channel_id': 'UC1', 'channel_follower_count': 10,
+                        'entries': [{'id': 'O63-r98wv0Y', 'title': 'Baby', 'view_count': 12}]}
+            return {'id': 'O63-r98wv0Y', 'channel_id': None}
+    monkeypatch.setitem(sys.modules, 'yt_dlp', types.SimpleNamespace(YoutubeDL=_YDL))
+    snapshot = sync_analytics.public_snapshot({'name': 'Shotsnip', 'url': 'u', 'channel_id': 'UC1'})
+    assert len(snapshot['videos']) == 1
+    video = snapshot['videos'][0]
+    assert video['detail_status'] == 'unavailable'
+    assert video['detail_error'].startswith('ValueError:')
+    assert 'different channel' in video['detail_error']
